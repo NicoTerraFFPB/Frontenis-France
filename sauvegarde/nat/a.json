@@ -54,7 +54,20 @@
  "ls": {},
  "res": {},
  "tcol": {},
- "teams": {},
+ "teams": {
+  "tmx4pc92qhkf": {
+   "n": 1,
+   "name": "Brive 1",
+   "p1": "Nicolas TERRANOVA",
+   "p2": "Flavien JOLY"
+  },
+  "tmx4pclofjko": {
+   "n": 2,
+   "name": "Brive 2",
+   "p1": "Tom PEROL",
+   "p2": "Léo PEROL"
+  }
+ },
  "ts": {},
  "vd": {}
 }
