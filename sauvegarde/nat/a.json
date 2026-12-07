@@ -57,15 +57,45 @@
  "teams": {
   "tmx4pc92qhkf": {
    "n": 1,
-   "name": "Brive 1",
+   "name": "Pilotari Club Briviste 1",
    "p1": "Nicolas TERRANOVA",
    "p2": "Flavien JOLY"
   },
   "tmx4pclofjko": {
    "n": 2,
-   "name": "Brive 2",
+   "name": "Pilotari Club Briviste 2",
    "p1": "Tom PEROL",
    "p2": "Léo PEROL"
+  },
+  "tmxdcdfvb4no": {
+   "n": 3,
+   "name": "Pilotari Club Tarbais - Chêne Vert 1",
+   "p1": "Axel BEAU",
+   "p2": "Théo PUCHEUX"
+  },
+  "tmxdcey6jrnu": {
+   "n": 4,
+   "name": "Biarritz Frontenis Club 1",
+   "p1": "Bastien FERREIRA PINTO",
+   "p2": "Ion AUBE"
+  },
+  "tmxdcfpjzdgw": {
+   "n": 5,
+   "name": "Biarritz Frontenis Club 2",
+   "p1": "Rémi BOURTAYRE",
+   "p2": "Lucas BELASCAIN"
+  },
+  "tmxdcg9v5qsq": {
+   "n": 6,
+   "name": "Biarritz Frontenis Club 3",
+   "p1": "Mathias FORDIN",
+   "p2": "Pablo ETCHEVERRIA"
+  },
+  "tmxdcguo2tcp": {
+   "n": 7,
+   "name": "Biarritz Frontenis Club 4",
+   "p1": "Eneko HOURCADE",
+   "p2": "Robin TOURON"
   }
  },
  "ts": {},
