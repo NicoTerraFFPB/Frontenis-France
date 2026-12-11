@@ -52,11 +52,16 @@ a{color:#FFEB7A}
     };r.readAsText(this.files[0]);
   };
   window.addEventListener("error",function(e){$("log").insertAdjacentHTML("beforeend",'<li class="ko">Erreur : '+(e.message||e)+'</li>')});
-  function put(path,body){
+  var MODE="simple";
+  function put(path,body,mode){
+    mode=mode||MODE;
     return F.token().then(function(t){
       var ac=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ac)ac.abort()},25000);
-      return fetch(F.cfg.dbUrl.replace(/\/+$/,"")+"/"+path+".json?auth="+encodeURIComponent(t),{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),signal:ac?ac.signal:undefined})
-        .then(function(r){clearTimeout(tm);return r.text().then(function(x){if(!r.ok)throw new Error("HTTP "+r.status+" "+x.slice(0,120));})},
+      var u=F.cfg.dbUrl.replace(/\/+$/,"")+"/"+path+".json?auth="+encodeURIComponent(t);
+      var o=mode==="simple"?{method:"POST",headers:{"Content-Type":"text/plain;charset=UTF-8"},body:JSON.stringify(body)}:{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)};
+      if(mode==="simple")u+="&x-http-method-override=PUT";
+      o.signal=ac?ac.signal:undefined;o.cache="no-store";
+      return fetch(u,o).then(function(r){clearTimeout(tm);return r.text().then(function(x){if(!r.ok)throw new Error("HTTP "+r.status+" "+x.slice(0,120));})},
               function(e){clearTimeout(tm);throw new Error(e&&e.name==="AbortError"?"pas de réponse au bout de 25 s":(e&&e.message||"réseau"))});
     });
   }
@@ -66,8 +71,10 @@ a{color:#FFEB7A}
     function line(cls,t){log.insertAdjacentHTML("beforeend",'<li class="'+cls+'">'+t+'</li>')}
     line("","Test de la connexion à Firebase…");
     var t0=Date.now();
-    put("pub/_essai",{t:t0}).then(function(){line("ok","Connexion OK ("+(Date.now()-t0)+" ms). Copie en cours…");next()},
-      function(e){line("ko","Firebase ne répond pas à l'écriture ("+e.message+"). Ferme les autres onglets 30mfrance.fr, recharge cette page et réessaie.");$("go").disabled=false});
+    put("pub/_essai",{t:t0},"simple").then(function(){MODE="simple";line("ok","Connexion OK ("+(Date.now()-t0)+" ms). Copie en cours…");next()},
+      function(e1){line("ko","Essai 1 : "+e1.message+". Essai 2…");var t1=Date.now();
+        put("pub/_essai",{t:t1},"classic").then(function(){MODE="classic";line("ok","Essai 2 OK ("+(Date.now()-t1)+" ms). Copie en cours…");next()},
+          function(e2){line("ko","Essai 2 : "+e2.message+". Envoie cette capture à Claude.");$("go").disabled=false})});
     function next(){
       if(i>=cols.length){
         line("","ages : envoi…");

@@ -106,7 +106,8 @@
   function url(path, t) { return DB + "/" + path + ".json" + (t ? "?auth=" + encodeURIComponent(t) : ""); }
   function rest(method, path, body) {
     return token().then(function (t) {
-      return fetch(url(path, t), { method: method, headers: { "Content-Type": "application/json" }, body: body === undefined ? undefined : JSON.stringify(body) });
+      /* POST + x-http-method-override + text/plain : requête « simple », sans pré-vérification CORS (bloquée sur certains PC) */
+      return fetch(url(path, t) + "&x-http-method-override=" + method, { method: "POST", headers: { "Content-Type": "text/plain;charset=UTF-8" }, body: body === undefined ? "" : JSON.stringify(body) });
     }).then(function (r) {
       if (r.status === 401 || r.status === 403) { tok = null; var e = new Error("Écriture refusée : connecte-toi en admin."); e.code = "permission-denied"; throw e; }
       if (!r.ok) throw new Error("HTTP " + r.status);

@@ -49,7 +49,9 @@
   function tok() { return me ? me.getIdToken() : Promise.reject(new Error("Non connecté")); }
   function call(method, path, body) {
     return tok().then(function (t) {
-      return fetch(DB + "/" + path + ".json?auth=" + encodeURIComponent(t), { method: method, headers: { "Content-Type": "application/json" }, body: body === undefined ? undefined : JSON.stringify(body), cache: "no-store" });
+      var u = DB + "/" + path + ".json?auth=" + encodeURIComponent(t);
+      if (method === "GET") return fetch(u, { cache: "no-store" });
+      return fetch(u + "&x-http-method-override=" + method, { method: "POST", headers: { "Content-Type": "text/plain;charset=UTF-8" }, body: body === undefined ? "" : JSON.stringify(body) });
     }).then(function (r) { if (!r.ok) throw new Error(r.status === 401 ? "Accès refusé" : "Erreur " + r.status); return r.status === 204 ? null : r.json(); });
   }
   function loadUser() { return call("GET", "users/" + me.uid).then(function (d) { uData = d || {}; }, function () { uData = {}; }); }
