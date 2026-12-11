@@ -648,7 +648,7 @@
     var ids = Object.keys(users || {}), req = [], ph = [], ok = [];
     ids.forEach(function (k) { var u = users[k]; u._id = k; if (u.pid) { ok.push(u); if (u.photo_att) ph.push(u); } else if (u.req && u.status !== "refuse") req.push(u); });
     var opts = function (sel) { return '<option value="">— choisir une fiche —</option>' + players.slice().sort(function (a, b) { return norm(a.last).localeCompare(norm(b.last)); }).map(function (p) { return '<option value="' + esc(p.id) + '"' + (p.id === sel ? " selected" : "") + ">" + esc((p.last || "").toUpperCase() + " " + (p.first || "")) + "</option>"; }).join(""); };
-    var h = head("Réservé à l'admin", "Espace joueurs", "Aperçu caché : aucun lien n'y mène pour les visiteurs. Adresse joueurs : <b>30mfrance.fr/#mon-espace</b>.") +
+    var h = head("Réservé à l'admin", "Espace joueurs", "Comptes joueurs, demandes et validations. Adresse à donner aux joueurs : <b>30mfrance.fr/#mon-espace</b>.") +
       (err ? '<div class="card" style="border-color:#FF8A96"><p class="er">Ça n\'a pas marché : ' + esc(err) + "</p></div>" : "") +
       (aMsg && Date.now() - aMsgAt < 10000 ? '<div class="card" style="border-color:#2ECC71"><p class="ms">' + esc(aMsg) + "</p></div>" : "") +
       '<div class="card"><b>Bouton « Mon espace » (porte de vestiaire)</b><p>' + (siteOpen ? "Visible pour tout le monde." : "Caché : seul toi le vois (avec un point jaune).") + '</p><button class="b ' + (siteOpen ? "o" : "ok") + '" data-open="' + (siteOpen ? "0" : "1") + '">' + (siteOpen ? "Le cacher de nouveau" : "Le rendre visible pour tout le monde") + "</button></div>" +
@@ -773,7 +773,7 @@
   /* ---------- menu admin : entrée « Espace joueurs (aperçu) » ---------- */
   F.isAdmin().then(function (ok) {
     if (!ok) return;
-    var add = function () { var dd = document.querySelector("#gnAdm .gn-dd"); if (dd && !dd.querySelector('[data-ad="mj"]')) { var a = document.createElement("a"); a.href = "#admin-joueurs"; a.dataset.ad = "mj"; a.textContent = "Espace joueurs (aperçu)"; dd.appendChild(a); } };
+    var add = function () { var dd = document.querySelector("#gnAdm .gn-dd"); if (dd && !dd.querySelector('[data-ad="mj"]')) { var a = document.createElement("a"); a.href = "#admin-joueurs"; a.dataset.ad = "mj"; a.textContent = "Espace joueurs (comptes et validations)"; dd.appendChild(a); } };
     add(); setInterval(add, 1500);
   });
 

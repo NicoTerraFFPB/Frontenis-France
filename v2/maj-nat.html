@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Planning National A · 30m FRANCE</title>
+<script>window.M30_NOSTREAM=true;window.FB_CFG={apiKey:"AIzaSyDRuA3QNFNAgqmspizUsgmJRsKZba9kXN4",dbUrl:"https://m-france-default-rtdb.europe-west1.firebasedatabase.app",authUrl:"https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword",tokenUrl:"https://securetoken.googleapis.com/v1/token",adminUid:"el9mE60H7Gb7DYj9IW13HP0FGUq2"};</script>
+<script src="/v2/fb.js?v=n1"></script>
+<style>
+body{margin:0;background:#070F1C;color:#fff;font:500 15px system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:22px 16px 60px;display:flex;flex-direction:column;gap:14px}
+h1{margin:0;font-size:26px}
+.card{background:#0B1628;border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.d h2{margin:0;font-size:18px}.d small{color:#9FB2D0}
+table{border-collapse:collapse;width:100%}td{padding:5px 4px;border-top:1px solid rgba(255,255,255,.08);font-size:14px}td.h{width:60px;font-weight:700;color:#FFEB7A}
+button{height:50px;border:0;border-radius:14px;font:700 16px system-ui;cursor:pointer;background:#C8102E;color:#fff}button:disabled{opacity:.4}
+p{margin:0;color:#B9C6DA;font-size:14px;line-height:1.45}.ok{color:#6BE39B}.ko{color:#FF8A96}.tag{display:inline-block;font-size:12px;font-weight:800;padding:2px 8px;border-radius:999px;background:rgba(255,235,122,.15);color:#FFEB7A;margin-left:6px}
+</style>
+</head>
+<body>
+<main>
+<h1>Planning du Championnat National A</h1>
+<p>Remplace le calendrier des journées du National A par le planning ci-dessous (phase aller-retour, 7 équipes, 42 parties). Les équipes, les couleurs et les résultats déjà saisis ne sont pas touchés.</p>
+<div class="card" id="st"><p>Vérification de ta connexion…</p></div>
+<div id="pv"></div>
+<button id="go" disabled>Appliquer ce planning</button>
+<ul id="log"></ul>
+</main>
+<script>
+(function(){
+var F=window.M30FB,$=function(i){return document.getElementById(i)};
+/* planning validé (artefact « Planning National A », 11 déc. 2026) */
+var P=[
+ {key:"dmw6szoq2wft",date:"sam. 19 décembre 2026",place:"Brive",addr:"53 Avenue Léo Lagrange 19100 Brive La Gaillarde",note:"Phase aller",m:[["9h","Brive 2","BFC 4"],["10h","Brive 1","BFC 1"],["11h","BFC 2","BFC 4"],["14h30","Tarbes","BFC 2"],["15h30","BFC 1","BFC 3"],["16h30","Tarbes","BFC 3"]]},
+ {date:"dim. 20 décembre 2026",place:"Brive",addr:"53 Avenue Léo Lagrange 19100 Brive La Gaillarde",note:"Phase aller · parties de rattrapage",bis:true,m:[["9h","Brive 2","Tarbes"],["10h","Brive 1","Tarbes"]]},
+ {key:"dmw6szoq2jeu",date:"sam. 20 février 2027",place:"Portet-sur-Garonne",note:"Phase aller",m:[["11h30","Tarbes","BFC 4"],["12h30","Brive 2","BFC 2"],["13h30","Tarbes","BFC 1"],["14h30","Brive 1","Brive 2"],["15h30","BFC 1","BFC 2"],["16h30","BFC 3","BFC 4"],["17h30","Brive 1","BFC 3"]]},
+ {date:"dim. 21 février 2027",place:"Portet-sur-Garonne",note:"Phase aller · lieu à confirmer",m:[["9h","BFC 2","BFC 3"],["10h","Brive 1","BFC 4"],["11h","Brive 2","BFC 3"],["12h","BFC 1","BFC 4"],["13h","Brive 1","BFC 2"],["14h","Brive 2","BFC 1"]]},
+ {key:"dmw6szoq2q28",date:"sam. 27 mars 2027",place:"Biarritz - Fal",note:"Phase retour",m:[["9h","BFC 1","BFC 2"],["10h","Brive 1","BFC 4"],["11h","Brive 2","Tarbes"],["12h","BFC 2","BFC 3"],["13h","Tarbes","BFC 1"],["14h","Brive 1","Brive 2"],["15h","BFC 3","BFC 4"]]},
+ {key:"dmw6szoq2cdd",date:"sam. 24 avril 2027",place:"Le Haillan",note:"Phase retour",m:[["11h30","Tarbes","BFC 2"],["12h30","Brive 2","BFC 4"],["13h30","Brive 1","Tarbes"],["14h30","Brive 2","BFC 3"],["15h30","Brive 1","BFC 2"]]},
+ {date:"Date à fixer",place:"Biarritz",note:"Phase retour · parties de BFC 1 décalées (absence le 24 avril), date à fixer",bis:true,m:[["","BFC 1","BFC 4"],["","BFC 1","BFC 3"]]},
+ {key:"dmw6szoq2y9b",date:"sam. 19 juin 2027",place:"Lieu à définir",note:"Phase retour",m:[["10h30","BFC 2","BFC 4"],["11h30","Brive 2","BFC 1"],["12h30","Tarbes","BFC 4"],["13h30","Brive 2","BFC 2"],["14h30","Brive 1","BFC 1"],["15h30","Tarbes","BFC 3"],["16h30","Brive 1","BFC 3"]]}
+];
+var nat=null,teamId={},newDays=null;
+function hh(h){var m=/^(\d{1,2})h(\d{2})?$/.exec(h||"");return m?(m[1].length<2?"0":"")+m[1]+":"+(m[2]||"00"):""}
+function rid(p){return p+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function short(name){var n=String(name||"");var k=(n.match(/(\d+)\s*$/)||[])[1]||"";if(/brivis/i.test(n))return "Brive "+k;if(/tarb/i.test(n))return "Tarbes";if(/biarritz/i.test(n))return "BFC "+k;return n}
+F.isAdmin().then(function(a){
+  if(!a){$("st").innerHTML='<p class="ko">Tu n\'es pas connecté en admin.</p><p><a href="/#connexion" style="color:#FFEB7A">Se connecter</a>, puis reviens sur cette page.</p>';return}
+  return F.readPath(F.base("nat")+"/a").then(function(raw){
+    nat=F.dec(raw)||{};
+    var teams=nat.teams||{};Object.keys(teams).forEach(function(id){teamId[short(teams[id].name)]=id});
+    var miss=["Brive 1","Brive 2","Tarbes","BFC 1","BFC 2","BFC 3","BFC 4"].filter(function(n){return !teamId[n]});
+    if(miss.length){$("st").innerHTML='<p class="ko">Équipes introuvables : '+miss.join(", ")+'.</p>';return}
+    var old=nat.days||[],res=nat.res||{},played=Object.keys(res).length;
+    var fin=old.filter(function(d){return d.pool===false});
+    /* parties déjà au calendrier : on garde leur identifiant (et donc leur résultat) si la même affiche est au même jour */
+    var oldMs={};old.forEach(function(d){(d.ms||[]).forEach(function(m){oldMs[d.date+"|"+[m.a,m.b].sort().join("|")]=m.id})});
+    newDays=P.map(function(p){
+      var o=p.key?old.filter(function(d){return d.id===p.key})[0]:null;
+      var d={id:(o&&o.id)||rid("d"),date:p.date,place:p.place,note:p.note,pool:true,ms:[]};
+      if(p.addr||(o&&o.addr))d.addr=p.addr||o.addr;
+      if(p.bis)d.bis=true;
+      d.ms=p.m.map(function(x){var a=teamId[x[1]],b=teamId[x[2]],k=p.date+"|"+[a,b].sort().join("|");return {id:oldMs[k]||rid("m"),a:a,b:b,h:hh(x[0])}});
+      return d;
+    }).concat(fin);
+    $("st").innerHTML='<p class="ok">Connecté en admin. Planning actuel : '+old.length+' journée(s), '+old.reduce(function(n,d){return n+(d.ms||[]).length},0)+' partie(s), '+played+' résultat(s) saisi(s).</p>'+(played?'<p class="ko">Attention : des résultats existent déjà. Ceux des parties gardées au même jour sont conservés, les autres ne s\'afficheront plus.</p>':'');
+    var j=0,lab=function(d){if(d.pool===false)return "Phase finale";if(d.bis)return "Journée "+j+" bis";j++;return "Journée "+j};
+    $("pv").innerHTML=newDays.map(function(d){return '<div class="card d"><h2>'+lab(d)+(d.bis?'<span class="tag">bis</span>':'')+'</h2><small>'+d.date+' · '+d.place+(d.note?' · '+d.note:'')+'</small>'+((d.ms||[]).length?'<table>'+d.ms.map(function(m){return '<tr><td class="h">'+(m.h?m.h.replace(":","h"):"—")+'</td><td>'+short(nat.teams[m.a].name)+' contre '+short(nat.teams[m.b].name)+'</td></tr>'}).join("")+'</table>':'')+'</div>'}).join("");
+    var tot=newDays.reduce(function(n,d){return n+(d.ms||[]).length},0);
+    $("go").textContent="Appliquer ce planning ("+tot+" parties)";$("go").disabled=false;
+  });
+}).catch(function(e){$("st").innerHTML='<p class="ko">Lecture impossible : '+e.message+'</p>'});
+$("go").onclick=function(){
+  var b=this;b.disabled=true;$("log").innerHTML="<li>Enregistrement…</li>";
+  F.rest("PATCH",F.base("nat")+"/a",{days:F.enc(newDays)}).then(function(){$("log").innerHTML='<li class="ok">Planning enregistré. <a href="/#nat-a" style="color:#FFEB7A">Voir le National A</a></li>'},function(e){b.disabled=false;$("log").innerHTML='<li class="ko">Échec : '+e.message+'</li>'});
+};
+})();
+</script>
+</body>
+</html>
