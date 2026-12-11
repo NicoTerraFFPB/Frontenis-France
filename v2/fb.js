@@ -268,7 +268,7 @@
   /* espace joueurs : module à part, chargé après l'appli (sans effet sur elle s'il échoue) */
   (function () {
     var done = false;
-    function go() { if (done || W.M30_NOSTREAM) return; done = true; try { var s = document.createElement("script"); s.src = "/v2/joueurs.js?v=4"; s.async = true; (document.body || document.head).appendChild(s); } catch (e) {} }
+    function go() { if (done || W.M30_NOSTREAM) return; done = true; try { var s = document.createElement("script"); s.src = "/v2/joueurs.js?v=5"; s.async = true; (document.body || document.head).appendChild(s); } catch (e) {} }
     /* sans attendre la fin du chargement des images : l'espace joueurs doit s'ouvrir tout de suite */
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { setTimeout(go, 300); }); else setTimeout(go, 300);
     W.addEventListener("hashchange", function () { if (/^#(mon-espace|admin-joueurs)$/.test(location.hash)) go(); });

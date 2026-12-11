@@ -294,14 +294,21 @@
   /* ---------- espace admin : #admin-joueurs ---------- */
   var users = null, aTimer = 0, aMsg = "";
   function admin() {
+    box.innerHTML = shell(head("Réservé à l'admin", "Espace joueurs", "Chargement des comptes joueurs…")); bind();
     F.isAdmin().then(function (ok) {
       if (!ok) { box.innerHTML = shell(head("Réservé à l'admin", "Espace joueurs", 'Connecte-toi d\'abord : <a href="#connexion">connexion admin</a>.')); bind(); return; }
       aLoad(); clearInterval(aTimer); aTimer = setInterval(function () { if (cur === "adm" && !document.hidden) aLoad(); }, 20000);
     });
   }
-  function aLoad() { F.readPath("users").then(function (d) { users = d || {}; aDraw(); }, function (e) { users = {}; aDraw(e.message); }); }
+  function aLoad() {
+    var slow = setTimeout(function () { if (cur === "adm" && !users) { users = {}; aDraw("la base ne répond pas (lecture des comptes). Recharge la page."); users = null; } }, 15000);
+    F.readPath("users").then(function (d) { clearTimeout(slow); users = d || {}; aDraw(); }, function (e) { clearTimeout(slow); users = {}; aDraw(e.message); });
+  }
   function aDraw(err) {
     if (!box || cur !== "adm") return;
+    try { aDraw2(err); } catch (e) { box.innerHTML = shell(head("Réservé à l'admin", "Espace joueurs", "") + '<div class="card"><p class="er">Erreur d\'affichage : ' + esc(e && e.message) + "</p></div>"); bind(); }
+  }
+  function aDraw2(err) {
     var ids = Object.keys(users || {}), req = [], ph = [], ok = [];
     ids.forEach(function (k) { var u = users[k]; u._id = k; if (u.pid) { ok.push(u); if (u.photo_att) ph.push(u); } else if (u.req && u.status !== "refuse") req.push(u); });
     var opts = function (sel) { return '<option value="">— choisir une fiche —</option>' + players.slice().sort(function (a, b) { return norm(a.last).localeCompare(norm(b.last)); }).map(function (p) { return '<option value="' + esc(p.id) + '"' + (p.id === sel ? " selected" : "") + ">" + esc((p.last || "").toUpperCase() + " " + (p.first || "")) + "</option>"; }).join(""); };
