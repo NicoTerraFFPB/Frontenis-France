@@ -104,6 +104,7 @@
 
   /* ---------- REST ---------- */
   function url(path, t) { return DB + "/" + path + ".json" + (t ? "?auth=" + encodeURIComponent(t) : ""); }
+  function kickPath(path) { var p = String(path).split("/"); var st = streams[p[0]]; if (st && st.kick && p[1]) setTimeout(function () { st.kick(p[1]); }, 50); }
   function rest(method, path, body) {
     return token().then(function (t) {
       /* POST + x-http-method-override + text/plain : requête « simple », sans pré-vérification CORS (bloquée sur certains PC) */
@@ -111,6 +112,7 @@
     }).then(function (r) {
       if (r.status === 401 || r.status === 403) { tok = null; var e = new Error("Écriture refusée : connecte-toi en admin."); e.code = "permission-denied"; throw e; }
       if (!r.ok) throw new Error("HTTP " + r.status);
+      kickPath(path);
       return r.status === 204 ? null : r.json();
     });
   }
@@ -121,8 +123,14 @@
 
   /* ---------- flux en direct (un par racine : pub, pubi, priv) ---------- */
   var streams = {};
+  /* Certains PC (antivirus qui analyse le trafic) retiennent le flux continu : rien n'arrive jamais.
+     On le détecte (aucune réponse en 8 s) et on passe en lecture régulière, collection par collection.
+     Le choix est mémorisé 12 h sur cet appareil. */
+  var SSEKEY = "m30-sse-ko";
+  function sseBad() { try { return Date.now() - (+localStorage.getItem(SSEKEY) || 0) < 12 * 3600e3; } catch (e) { return false; } }
+  function markSseBad() { try { localStorage.setItem(SSEKEY, String(Date.now())); } catch (e) {} }
   function Stream(name) {
-    var S = { name: name, tree: undefined, loaded: false, subs: [], es: null, dead: false, poll: 0, retry: 0, hidAt: 0, denied: false };
+    var S = { name: name, tree: undefined, loaded: false, subs: [], es: null, dead: false, poll: 0, retry: 0, hidAt: 0, denied: false, fast: false, last: {}, size: {}, busy: {}, done: {} };
     var authed = function () { return isAdmin && name !== "pub"; };
     function notify(path) {
       var p = split(path);
@@ -136,49 +144,77 @@
     function flush() { S.subs.forEach(function (s) { if (s.dirty || !s.sent) { s.dirty = false; s.sent = true; s.emit(); } }); }
     function open() {
       if (S.es || document.hidden || S.denied) return;
+      if (sseBad()) { S.fast = true; startPoll(); return; }
       (authed() ? token() : Promise.resolve(null)).then(function (t) {
         if (S.es || document.hidden) return;
         var es; try { es = new EventSource(url(name, t)); } catch (e) { fail(); return; }
         S.es = es;
+        var opened = false, got = false;
+        clearTimeout(S.wd);
+        S.wd = setTimeout(function () { if (S.es === es && !opened && !got) giveUp(); }, 8000);
+        S.wd2 = setTimeout(function () { if (S.es === es && !got) giveUp(); }, 30000);
+        function giveUp() { markSseBad(); close(); S.fast = true; startPoll(); }
+        es.onopen = function () { opened = true; };
         es.addEventListener("put", function (ev) {
+          got = true;
           var m; try { m = JSON.parse(ev.data); } catch (e) { return; }
           S.tree = setAt(S.tree, split(m.path), clone(m.data)); S.loaded = true; S.retry = 0; stopPoll(); notify(m.path);
         });
         es.addEventListener("patch", function (ev) {
+          got = true;
           var m; try { m = JSON.parse(ev.data); } catch (e) { return; }
           var base = split(m.path);
           Object.keys(m.data || {}).forEach(function (k) { S.tree = setAt(S.tree, base.concat(split(k)), clone(m.data[k])); });
           S.loaded = true; notify(m.path);
         });
+        es.addEventListener("keep-alive", function () { got = true; });
         es.addEventListener("auth_revoked", function () { close(); tok = null; setTimeout(open, 200); });
         es.addEventListener("cancel", function () { close(); S.denied = true; S.subs.forEach(function (s) { if (s.err) s.err(new Error("permission-denied")); }); });
-        es.onerror = function () { close(); fail(); };
+        es.onerror = function () { if (S.es !== es) return; close(); fail(); };
       }, function () { fail(); });
     }
-    function close() { if (S.es) { try { S.es.close(); } catch (e) {} S.es = null; } }
+    function close() { clearTimeout(S.wd); clearTimeout(S.wd2); if (S.es) { try { S.es.close(); } catch (e) {} S.es = null; } }
     function fail() {
-      /* refus (limite de connexions) ou coupure : lecture ponctuelle en attendant, nouvel essai du direct */
+      /* refus (limite de connexions) ou coupure : lecture régulière en attendant, nouvel essai du direct */
       startPoll();
+      if (S.fast) return;
       S.retry = Math.min(30000, (S.retry || 1500) * 2);
       clearTimeout(S.rt); S.rt = setTimeout(open, S.retry);
     }
-    function pollOnce() {
-      if (document.hidden) return;
-      readPath(name).then(function (d) { S.tree = d == null ? undefined : d; S.loaded = true; notify(""); }, function (e) {
+    function cols() { var o = {}; S.subs.forEach(function (s) { o[s.parts[0]] = 1; }); return Object.keys(o); }
+    function pollCol(k, force) {
+      if (S.busy[k]) return;
+      var big = (S.size[k] || 0) > 100000, period = S.fast ? (big ? 120000 : 4000) : (big ? 120000 : 15000);
+      if (!force && Date.now() - (S.last[k] || 0) < period) return;
+      S.busy[k] = 1; S.last[k] = Date.now();
+      readPath(name + "/" + k).then(function (d) {
+        S.busy[k] = 0; S.done[k] = 1;
+        try { S.size[k] = d == null ? 0 : JSON.stringify(d).length; } catch (e) {}
+        var cur = S.tree && typeof S.tree === "object" ? S.tree[k] : undefined;
+        var same; try { same = JSON.stringify(cur) === JSON.stringify(d); } catch (e) { same = false; }
+        var first = !S.loaded;
+        S.tree = setAt(S.tree, [k], d == null ? undefined : d);
+        if (cols().every(function (c) { return S.done[c]; })) S.loaded = true;
+        if (!same || first) notify(k); else if (S.loaded) { clearTimeout(S.tm); S.tm = setTimeout(flush, 0); }
+      }, function (e) {
+        S.busy[k] = 0;
         if (e && e.code === "permission-denied") { S.denied = true; stopPoll(); S.subs.forEach(function (s) { if (s.err) s.err(e); }); }
       });
     }
-    function startPoll() { if (!S.poll) { pollOnce(); S.poll = setInterval(pollOnce, 15000); } }
+    function pollOnce(force) { if (document.hidden && !force) return; cols().forEach(function (k) { pollCol(k, force); }); }
+    function startPoll() { if (!S.poll) { pollOnce(true); S.poll = setInterval(pollOnce, 2000); } }
     function stopPoll() { if (S.poll) { clearInterval(S.poll); S.poll = 0; } }
+    S.kick = function (k) { if (S.poll) pollCol(k, true); };
     document.addEventListener("visibilitychange", function () {
       if (document.hidden) { S.hidAt = Date.now(); clearTimeout(S.ht); S.ht = setTimeout(function () { if (document.hidden) { close(); stopPoll(); } }, 60000); }
-      else { clearTimeout(S.ht); if (!S.es) open(); }
+      else { clearTimeout(S.ht); if (S.fast) { startPoll(); pollOnce(true); } else if (!S.es) open(); }
     });
-    W.addEventListener("online", function () { if (!S.es) { S.retry = 0; open(); } });
+    W.addEventListener("online", function () { if (S.fast) pollOnce(true); else if (!S.es) { S.retry = 0; open(); } });
     S.sub = function (col, emit, err) {
-      var s = { parts: [escKey(col)], emit: function () { if (S.loaded) emit(getAt(S.tree, s.parts)); }, err: err, dirty: true, sent: false };
+      var s = { parts: [escKey(col)], emit: function () { if (S.loaded && (!S.poll || S.done[s.parts[0]])) emit(getAt(S.tree, s.parts)); else s.sent = false; }, err: err, dirty: true, sent: false };
       S.subs.push(s);
-      if (S.loaded) { clearTimeout(S.tm); S.tm = setTimeout(flush, 0); } else open();
+      if (S.poll) pollCol(s.parts[0], true);
+      if (S.loaded && !S.poll) { clearTimeout(S.tm); S.tm = setTimeout(flush, 0); } else open();
       return function () { S.subs = S.subs.filter(function (x) { return x !== s; }); };
     };
     S.peek = function (parts) { return S.loaded ? getAt(S.tree, parts) : undefined; };
