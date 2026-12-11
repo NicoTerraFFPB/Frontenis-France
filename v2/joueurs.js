@@ -175,7 +175,7 @@
     return head("Espace joueurs", "Demande envoyée", "L'organisation vérifie que c'est bien toi, puis ouvre ta fiche. Reviens un peu plus tard.") +
       '<div class="card"><span class="tag">En attente de validation</span><p>' + (p ? "Fiche demandée : <b>" + esc(pName(p)) + "</b>" : "Nouvelle fiche : <b>" + esc((r.first || "") + " " + (r.last || "")) + "</b>") + "</p>" +
       (uData.status === "refuse" ? '<p class="er">Ta demande n\'a pas été acceptée. Contacte l\'organisation ou refais une demande.</p>' : "") +
-      '<button class="b o" data-a="cancelReq">Modifier ma demande</button></div><button class="b o" data-a="out">Se déconnecter</button>';
+      '<button class="b r" data-a="refresh">Actualiser</button><button class="b o" data-a="cancelReq">Modifier ma demande</button></div><button class="b o" data-a="out">Se déconnecter</button>';
   }
   var birthCache = null;
   function vProfile() {
@@ -192,6 +192,12 @@
       '<button class="b o" data-a="out">Se déconnecter</button>';
   }
   function av(p) { var ini = ((p.first || "").charAt(0) + (p.last || "").charAt(0)).toUpperCase() || "?"; return '<span class="av">' + (p.photo ? '<img src="' + esc(p.photo) + '" alt="">' : esc(ini)) + "</span>"; }
+
+  /* la page d'attente vérifie toute seule toutes les 10 s si l'admin a validé */
+  setInterval(function () {
+    if (cur !== "me" || !me || !uData || uData.pid || !uData.req || document.hidden) return;
+    loadUser().then(function () { if (uData && (uData.pid || uData.status === "refuse")) { say(); draw(); } });
+  }, 10000);
 
   /* ---------- actions joueur ---------- */
   var handSel = null;
@@ -234,6 +240,7 @@
       ensureUser(Object.assign(cb ? { consent: Date.now() } : {}, { req: { type: "fiche", pid: pick, at: Date.now() }, status: "attente" })).then(draw, function (e) { busy(btn, false); say(errMsg(e)); });
       return;
     }
+    if (a === "refresh") { busy(btn, true); loadUser().then(function () { draw(); if (uData && !uData.pid) say("", "Toujours en attente de validation."); }); return; }
     if (a === "cancelReq") { busy(btn, true); call("PATCH", "users/" + me.uid, { req: null, status: null }).then(loadUser).then(draw, function (e) { busy(btn, false); say(errMsg(e)); }); }
   }
   function submit(f, form) {
@@ -285,7 +292,7 @@
   }
 
   /* ---------- espace admin : #admin-joueurs ---------- */
-  var users = null, aTimer = 0;
+  var users = null, aTimer = 0, aMsg = "";
   function admin() {
     F.isAdmin().then(function (ok) {
       if (!ok) { box.innerHTML = shell(head("Réservé à l'admin", "Espace joueurs", 'Connecte-toi d\'abord : <a href="#connexion">connexion admin</a>.')); bind(); return; }
@@ -299,7 +306,8 @@
     ids.forEach(function (k) { var u = users[k]; u._id = k; if (u.pid) { ok.push(u); if (u.photo_att) ph.push(u); } else if (u.req && u.status !== "refuse") req.push(u); });
     var opts = function (sel) { return '<option value="">— choisir une fiche —</option>' + players.slice().sort(function (a, b) { return norm(a.last).localeCompare(norm(b.last)); }).map(function (p) { return '<option value="' + esc(p.id) + '"' + (p.id === sel ? " selected" : "") + ">" + esc((p.last || "").toUpperCase() + " " + (p.first || "")) + "</option>"; }).join(""); };
     var h = head("Réservé à l'admin", "Espace joueurs", "Aperçu caché : aucun lien n'y mène pour les visiteurs. Adresse joueurs : <b>30mfrance.fr/#mon-espace</b>.") +
-      (err ? '<p class="er">' + esc(err) + "</p>" : "") +
+      (err ? '<div class="card" style="border-color:#FF8A96"><p class="er">Ça n\'a pas marché : ' + esc(err) + "</p></div>" : "") +
+      (aMsg ? '<div class="card" style="border-color:#2ECC71"><p class="ms">' + esc(aMsg) + "</p></div>" : "") +
       '<div class="card"><b>Demandes à valider (' + req.length + ")</b>" + (req.length ? req.map(function (u) {
         var r = u.req || {}, nv = r.type === "nouveau";
         return '<div class="li"><div><b>' + esc(u.name || u.email) + '</b><p style="font-size:13px">' + esc(u.email || "") + "</p></div><p>" + (nv ? "Demande une nouvelle fiche : <b>" + esc((r.first || "") + " " + (r.last || "")) + "</b>" : "Dit être : <b>" + esc(pName(pById(r.pid)) || r.pid) + "</b>") + "</p>" +
@@ -313,19 +321,20 @@
         return '<div class="li" style="flex-direction:row;align-items:center"><span style="flex:1"><b>' + esc(pName(pById(u.pid)) || u.pid) + '</b><br><span style="font-size:13px;color:#8FA3C2">' + esc(u.email || "") + '</span></span><button class="x" data-unl="' + esc(u._id) + '">Délier</button></div>';
       }).join("") : "<p>Aucun compte relié pour l'instant.</p>") + '</div><button class="b o" data-a="reload">Actualiser</button>';
     box.innerHTML = shell(h); bind();
-    var go = function (p) { return p.then(aLoad, function (e) { aDraw(e.message); }); };
+    aMsg = "";
+    var go = function (p, ok, btn) { if (btn) { btn.disabled = true; btn.textContent = "Un instant…"; } return p.then(function () { aMsg = ok || "C'est fait."; aLoad(); }, function (e) { aDraw(e.message); }); };
     box.querySelector("[data-a=reload]").onclick = aLoad;
-    box.querySelectorAll("[data-link]").forEach(function (b) { b.onclick = function () { var id = b.dataset.link, v = box.querySelector('[data-sel="' + id + '"]').value; if (!v) { alertMsg("Choisis la fiche à relier."); return; } go(F.rest("PATCH", "users/" + id, { pid: v, status: "ok", req: null })); }; });
-    box.querySelectorAll("[data-ref]").forEach(function (b) { b.onclick = function () { go(F.rest("PATCH", "users/" + b.dataset.ref, { status: "refuse" })); }; });
+    box.querySelectorAll("[data-link]").forEach(function (b) { b.onclick = function () { var id = b.dataset.link, v = box.querySelector('[data-sel="' + id + '"]').value; if (!v) { alertMsg("Choisis d'abord la fiche à relier dans la liste."); return; } go(F.rest("PATCH", "users/" + id, { pid: v, status: "ok", req: null }), "Validé : le compte est relié à la fiche de " + (pName(pById(v)) || v) + ". Le joueur voit sa fiche dans les 10 secondes.", b); }; });
+    box.querySelectorAll("[data-ref]").forEach(function (b) { b.onclick = function () { go(F.rest("PATCH", "users/" + b.dataset.ref, { status: "refuse" }), "Demande refusée.", b); }; });
     box.querySelectorAll("[data-new]").forEach(function (b) { b.onclick = function () {
       var u = users[b.dataset.new], r = u.req || {}, pid = "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-      go(F.rest("PUT", "pub/players/" + pid, F.enc({ first: r.first || "", last: (r.last || "").toUpperCase() })).then(function () { return F.rest("PATCH", "users/" + b.dataset.new, { pid: pid, status: "ok", req: null }); }));
+      go(F.rest("PUT", "pub/players/" + pid, F.enc({ first: r.first || "", last: (r.last || "").toUpperCase() })).then(function () { return F.rest("PATCH", "users/" + b.dataset.new, { pid: pid, status: "ok", req: null }); }), "Fiche créée et compte validé.", b);
     }; });
-    box.querySelectorAll("[data-phok]").forEach(function (b) { b.onclick = function () { var u = users[b.dataset.phok]; go(F.rest("PUT", "pub/players/" + F.escKey(u.pid) + "/photo", u.photo_att).then(function () { return F.rest("PATCH", "users/" + b.dataset.phok, { photo_att: null, photo_at: null }); })); }; });
-    box.querySelectorAll("[data-phno]").forEach(function (b) { b.onclick = function () { go(F.rest("PATCH", "users/" + b.dataset.phno, { photo_att: null, photo_at: null })); }; });
-    box.querySelectorAll("[data-unl]").forEach(function (b) { b.onclick = function () { if (confirm("Délier ce compte de sa fiche ?")) go(F.rest("PATCH", "users/" + b.dataset.unl, { pid: null, status: null })); }; });
+    box.querySelectorAll("[data-phok]").forEach(function (b) { b.onclick = function () { var u = users[b.dataset.phok]; go(F.rest("PUT", "pub/players/" + F.escKey(u.pid) + "/photo", u.photo_att).then(function () { return F.rest("PATCH", "users/" + b.dataset.phok, { photo_att: null, photo_at: null }); }), "Photo validée : elle est en ligne.", b); }; });
+    box.querySelectorAll("[data-phno]").forEach(function (b) { b.onclick = function () { go(F.rest("PATCH", "users/" + b.dataset.phno, { photo_att: null, photo_at: null }), "Photo refusée.", b); }; });
+    box.querySelectorAll("[data-unl]").forEach(function (b) { b.onclick = function () { if (confirm("Délier ce compte de sa fiche ?")) go(F.rest("PATCH", "users/" + b.dataset.unl, { pid: null, status: null }), "Compte délié.", b); }; });
   }
-  function alertMsg(t) { var p = document.createElement("p"); p.className = "er"; p.textContent = t; box.querySelector(".w").appendChild(p); setTimeout(function () { p.remove(); }, 3000); }
+  function alertMsg(t) { var p = document.createElement("div"); p.className = "card"; p.style.borderColor = "#FF8A96"; p.innerHTML = '<p class="er">' + esc(t) + "</p>"; var w = box.querySelector(".w"); w.insertBefore(p, w.children[1]); box.scrollTop = 0; setTimeout(function () { p.remove(); }, 5000); }
 
   /* ---------- fiche publique : club et présentation ---------- */
   function decorateProfile() {
