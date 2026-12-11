@@ -2,5 +2,6 @@ User-agent: *
 Allow: /
 Disallow: /sauvegarde/
 Disallow: /outil/
+Disallow: /test-direct/
 
 Sitemap: https://30mfrance.fr/sitemap.xml

@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Table de marque · test · 30m FRANCE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#070F1C;--card:#0B1628;--red:#C8102E;--blue:#0055A4;--yel:#FFEB7A;--ice:#B9C6DA;--mute:#8FA3C2;--ok:#2ECC71;--d:"Barlow Condensed","Arial Narrow",sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--ink);color:#fff;font:500 16px Barlow,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+main{max-width:520px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.logo{font:700 20px var(--d)}.logo b{font-size:22px}.logo i{font-style:normal;color:#FF6F7F}
+.tag{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:6px 10px;border-radius:999px;background:rgba(255,235,122,.12);color:var(--yel);border:1px solid rgba(255,235,122,.3)}
+h1{margin:0;font:700 30px/1 var(--d);text-transform:uppercase}
+.card{background:var(--card);border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px}
+label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--ice)}
+input{height:48px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:#070F1C;color:#fff;padding:0 14px;font:600 16px Barlow,sans-serif;width:100%}
+button{font:700 16px Barlow,sans-serif;border:0;border-radius:14px;cursor:pointer;color:#fff;touch-action:manipulation;transition:transform .12s cubic-bezier(.23,1,.32,1)}
+button:active{transform:scale(.96)}
+button:disabled{opacity:.45}
+.primary{height:52px;background:var(--red)}
+.ghost{height:46px;background:transparent;border:1px solid rgba(255,255,255,.25)}
+.err{color:#FF8A96;font-size:14px;min-height:1em;margin:0}
+.teams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.team{border-radius:20px;padding:14px 12px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.team.a{background:linear-gradient(160deg,#12305E,#0B1628)}.team.b{background:linear-gradient(160deg,#5A0F1E,#0B1628)}
+.team input{height:40px;text-align:center;background:rgba(0,0,0,.25);font-size:15px}
+.pts{font:700 88px/1 var(--d);font-variant-numeric:tabular-nums}
+.btns{display:grid;grid-template-columns:1fr 2fr;gap:8px;width:100%}
+.plus{height:72px;font-size:30px;background:var(--yel);color:#0B1628;font-family:var(--d)}
+.minus{height:72px;font-size:26px;background:rgba(255,255,255,.1);font-family:var(--d)}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+.sets{display:flex;gap:8px;flex-wrap:wrap;font:700 18px var(--d);color:var(--ice);min-height:24px;align-items:center}
+.sets span{padding:4px 10px;border-radius:8px;background:rgba(255,255,255,.08)}
+.status{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ice)}
+.status i{width:10px;height:10px;border-radius:50%;background:var(--mute);flex:none}
+.status.ok i{background:var(--ok)}.status.wait i{background:#FFB020}.status.ko i{background:#FF5A6E}
+.small{font-size:13px;color:var(--mute);margin:0}
+a{color:var(--yel)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><span class="logo"><b>30</b><i>m</i> FRANCE</span><span class="tag">Test · table de marque</span></div>
+
+  <section id="login" class="card" hidden>
+    <h1>Connexion</h1>
+    <p class="small">Ton compte Firebase (étape 4c). Ton mot de passe part directement chez Google, il n'est enregistré nulle part sur ce site.</p>
+    <form id="lf" style="display:flex;flex-direction:column;gap:12px">
+      <label>E-mail<input id="em" type="email" autocomplete="username" required></label>
+      <label>Mot de passe<input id="pw" type="password" autocomplete="current-password" required></label>
+      <button class="primary" type="submit" id="lb">Se connecter</button>
+      <p class="err" id="le" role="alert"></p>
+    </form>
+  </section>
+
+  <section id="app" hidden>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="status wait" id="st" role="status" aria-live="polite"><i></i><span>Chargement…</span></div>
+      <div class="card" style="padding:12px 16px"><div class="sets" id="sets"><b style="color:#fff">Manche <span id="mn" style="background:none;padding:0">1</span></b></div></div>
+      <div class="teams">
+        <div class="team a">
+          <input id="na" aria-label="Nom de l'équipe A" value="Équipe A">
+          <div class="pts" id="pa">0</div>
+          <div class="btns"><button class="minus" data-t="a" data-d="-1" aria-label="Retirer un point à A">−1</button><button class="plus" data-t="a" data-d="1" aria-label="Ajouter un point à A">+1</button></div>
+        </div>
+        <div class="team b">
+          <input id="nb" aria-label="Nom de l'équipe B" value="Équipe B">
+          <div class="pts" id="pb">0</div>
+          <div class="btns"><button class="minus" data-t="b" data-d="-1" aria-label="Retirer un point à B">−1</button><button class="plus" data-t="b" data-d="1" aria-label="Ajouter un point à B">+1</button></div>
+        </div>
+      </div>
+      <div class="row">
+        <button class="ghost" id="endSet">Manche terminée</button>
+        <button class="ghost" id="reset">Nouvelle partie</button>
+      </div>
+      <p class="small">Page spectateur à ouvrir sur un autre téléphone : <a href="./" target="_blank" rel="noopener">30mfrance.fr/test-direct</a></p>
+      <button class="ghost" id="out" style="height:40px;font-size:14px">Se déconnecter</button>
+    </div>
+  </section>
+</main>
+<script src="config.js"></script>
+<script>
+(function(){
+  "use strict";
+  var C = window.FB, KEY = "m30-marque";
+  var tok = null, exp = 0, refresh = null;
+  var S = { partie: { a: "Équipe A", b: "Équipe B", pa: 0, pb: 0, manche: 1, manches: [] }, maj: 0 };
+  var sending = false, dirty = false, lastOk = 0;
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* ---------- session ---------- */
+  function saveSess(){ try { localStorage.setItem(KEY, JSON.stringify({ r: refresh })); } catch (e) {} }
+  function loadSess(){ try { var s = JSON.parse(localStorage.getItem(KEY) || "{}"); refresh = s.r || null; } catch (e) {} }
+  function setTok(idToken, expiresIn, rt){ tok = idToken; exp = Date.now() + (Number(expiresIn) - 120) * 1000; if (rt) { refresh = rt; saveSess(); } }
+  function signIn(email, pw){
+    return fetch(C.authUrl + "?key=" + encodeURIComponent(C.apiKey), { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: email, password: pw, returnSecureToken: true }) })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error((j.error && j.error.message) || "ERREUR"); return j; }); })
+      .then(function (j) { setTok(j.idToken, j.expiresIn, j.refreshToken); });
+  }
+  function renew(){
+    if (!refresh) return Promise.reject(new Error("NO_SESSION"));
+    return fetch(C.tokenUrl + "?key=" + encodeURIComponent(C.apiKey), { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: "grant_type=refresh_token&refresh_token=" + encodeURIComponent(refresh) })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error((j.error && j.error.message) || "ERREUR"); return j; }); })
+      .then(function (j) { setTok(j.id_token, j.expires_in, j.refresh_token); });
+  }
+  function token(){ return (tok && Date.now() < exp) ? Promise.resolve(tok) : renew().then(function () { return tok; }); }
+  function msg(code){
+    if (/INVALID_LOGIN_CREDENTIALS|INVALID_PASSWORD|EMAIL_NOT_FOUND/.test(code)) return "E-mail ou mot de passe incorrect.";
+    if (/TOO_MANY_ATTEMPTS/.test(code)) return "Trop d'essais : patiente quelques minutes.";
+    if (/Failed to fetch|NetworkError|Load failed/i.test(code)) return "Pas de connexion internet.";
+    return "Connexion impossible (" + code + ").";
+  }
+
+  /* ---------- base ---------- */
+  var url = function (t) { return C.dbUrl.replace(/\/+$/, "") + "/" + C.path + ".json" + (t ? "?auth=" + encodeURIComponent(t) : ""); };
+  function load(){
+    return fetch(url(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      if (d && d.partie) { S = d; S.partie.manches = arr(S.partie.manches); }
+    }).catch(function () {});
+  }
+  function arr(x){ if (!x) return []; if (Array.isArray(x)) return x.filter(Boolean); return Object.keys(x).sort(function (a, b) { return a - b; }).map(function (k) { return x[k]; }); }
+  function push(){
+    dirty = true; status("wait", "Envoi…");
+    if (sending) return;
+    sending = true; dirty = false;
+    S.maj = Date.now();
+    var body = JSON.stringify(S);
+    token().then(function (t) {
+      return fetch(url(t), { method: "PUT", headers: { "Content-Type": "application/json" }, body: body });
+    }).then(function (r) {
+      if (r.status === 401 || r.status === 403) { tok = null; throw new Error("AUTH"); }
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      lastOk = Date.now(); sending = false;
+      if (dirty) push(); else status("ok", "Envoyé · " + new Date(lastOk).toLocaleTimeString("fr-FR"));
+    }).catch(function (e) {
+      sending = false; dirty = true;
+      status("ko", e.message === "AUTH" ? "Session expirée : nouvel essai…" : "Pas envoyé, nouvel essai dans 3 s…");
+      setTimeout(function () { if (dirty) push(); }, 3000);
+    });
+  }
+  global_online();
+  function global_online(){ window.addEventListener("online", function () { if (dirty) push(); }); }
+
+  /* ---------- écran ---------- */
+  function status(k, t){ var s = $("st"); s.className = "status " + k; s.lastChild.textContent = t; }
+  function paint(){
+    var p = S.partie;
+    $("pa").textContent = p.pa; $("pb").textContent = p.pb; $("mn").textContent = p.manche;
+    if (document.activeElement !== $("na")) $("na").value = p.a;
+    if (document.activeElement !== $("nb")) $("nb").value = p.b;
+    var box = $("sets"); while (box.children.length > 1) box.removeChild(box.lastChild);
+    p.manches.forEach(function (m) { var s = document.createElement("span"); s.textContent = m[0] + "-" + m[1]; box.appendChild(s); });
+  }
+  document.querySelectorAll("[data-t]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var k = "p" + b.dataset.t; S.partie[k] = Math.max(0, S.partie[k] + Number(b.dataset.d));
+      if (navigator.vibrate) navigator.vibrate(15);
+      paint(); push();
+    });
+  });
+  ["na", "nb"].forEach(function (id) {
+    $(id).addEventListener("change", function () { S.partie[id === "na" ? "a" : "b"] = $(id).value.trim() || (id === "na" ? "Équipe A" : "Équipe B"); push(); });
+  });
+  $("endSet").addEventListener("click", function () {
+    var p = S.partie; if (p.pa === 0 && p.pb === 0) return;
+    p.manches.push([p.pa, p.pb]); p.pa = 0; p.pb = 0; p.manche = p.manches.length + 1; paint(); push();
+  });
+  $("reset").addEventListener("click", function () {
+    if (!confirm("Remettre la partie à zéro ?")) return;
+    S.partie.pa = 0; S.partie.pb = 0; S.partie.manche = 1; S.partie.manches = []; paint(); push();
+  });
+  $("out").addEventListener("click", function () { try { localStorage.removeItem(KEY); } catch (e) {} tok = null; refresh = null; show(false); });
+
+  $("lf").addEventListener("submit", function (e) {
+    e.preventDefault(); $("le").textContent = ""; $("lb").disabled = true; $("lb").textContent = "Connexion…";
+    signIn($("em").value.trim(), $("pw").value).then(function () { $("pw").value = ""; start(); })
+      .catch(function (err) { $("le").textContent = msg(err.message); })
+      .then(function () { $("lb").disabled = false; $("lb").textContent = "Se connecter"; });
+  });
+
+  function show(app){ $("login").hidden = app; $("app").hidden = !app; }
+  function start(){ show(true); status("wait", "Lecture du score…"); load().then(function () { paint(); status("ok", "Prêt"); }); }
+
+  loadSess();
+  if (refresh) renew().then(start).catch(function () { show(false); }); else show(false);
+})();
+</script>
+</body>
+</html>

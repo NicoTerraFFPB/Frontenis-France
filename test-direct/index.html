@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Score en direct · test · 30m FRANCE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#070F1C;--card:#0B1628;--red:#C8102E;--yel:#FFEB7A;--ice:#B9C6DA;--mute:#8FA3C2;--d:"Barlow Condensed","Arial Narrow",sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:radial-gradient(120% 80% at 70% 0%,#10213D,#070F1C 60%);color:#fff;font:500 16px Barlow,system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 18px 90px;display:flex;flex-direction:column;gap:18px}
+.logo{font:700 20px var(--d)}.logo b{font-size:22px}.logo i{font-style:normal;color:#FF6F7F}
+.k{font:600 14px var(--d);letter-spacing:.18em;text-transform:uppercase;color:#FF8A96}
+h1{margin:4px 0 0;font:700 clamp(34px,8vw,56px)/.95 var(--d);text-transform:uppercase}
+.board{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;background:var(--card);border:1px solid rgba(255,255,255,.1);border-radius:26px;padding:22px 14px}
+.side{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;min-width:0}
+.name{font:700 clamp(18px,4.6vw,26px)/1.05 var(--d);text-transform:uppercase;overflow-wrap:anywhere}
+.pts{font:700 clamp(96px,26vw,170px)/.9 var(--d);font-variant-numeric:tabular-nums;display:inline-block}
+.pts.bump{animation:bump .9s cubic-bezier(.23,1,.32,1)}
+@keyframes bump{0%{transform:scale(1.28);color:var(--yel);text-shadow:0 0 30px rgba(255,235,122,.6)}100%{transform:scale(1);color:#fff;text-shadow:none}}
+.vs{font:700 22px var(--d);color:var(--mute)}
+.a .name{color:#9CC3FF}.b .name{color:#FF9AA6}
+.sets{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;font:700 20px var(--d);color:var(--ice)}
+.sets span{padding:5px 12px;border-radius:10px;background:rgba(255,255,255,.08)}
+.sets b{color:#fff}
+.small{font-size:13px;color:var(--mute);margin:0;text-align:center}
+.empty{text-align:center;color:var(--ice);padding:40px 10px}
+@media (prefers-reduced-motion:reduce){.pts.bump{animation:none}}
+</style>
+</head>
+<body>
+<main>
+  <span class="logo"><b>30</b><i>m</i> FRANCE</span>
+  <div><div class="k">Page de test</div><h1>Score en direct</h1></div>
+  <div id="empty" class="empty">En attente d'un score… Ouvre la table de marque pour en saisir un.</div>
+  <div id="board" hidden>
+    <div class="board">
+      <div class="side a"><div class="name" id="na"></div><div class="pts" id="pa">0</div></div>
+      <div class="vs">–</div>
+      <div class="side b"><div class="name" id="nb"></div><div class="pts" id="pb">0</div></div>
+    </div>
+    <div class="sets" id="sets" style="margin-top:16px"></div>
+  </div>
+  <p class="small" id="maj"></p>
+</main>
+<script src="config.js"></script>
+<script src="live-direct.js"></script>
+<script>
+(function(){
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var prev = { pa: null, pb: null };
+  function arr(x){ if (!x) return []; if (Array.isArray(x)) return x.filter(Boolean); return Object.keys(x).sort(function (a, b) { return a - b; }).map(function (k) { return x[k]; }); }
+  function bump(el){ el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump"); }
+  function render(d){
+    var p = d && d.partie;
+    $("empty").hidden = !!p; $("board").hidden = !p;
+    if (!p) return;
+    $("na").textContent = p.a || "Équipe A"; $("nb").textContent = p.b || "Équipe B";
+    ["pa", "pb"].forEach(function (k) {
+      var v = Number(p[k]) || 0, el = $(k);
+      if (prev[k] !== null && v !== prev[k]) bump(el);
+      el.textContent = v; prev[k] = v;
+    });
+    var s = $("sets"); s.textContent = "";
+    var b = document.createElement("b"); b.textContent = "Manche " + (p.manche || 1); s.appendChild(b);
+    arr(p.manches).forEach(function (m) { var x = document.createElement("span"); x.textContent = m[0] + "-" + m[1]; s.appendChild(x); });
+    if (d.maj) $("maj").textContent = "Dernier point saisi à " + new Date(d.maj).toLocaleTimeString("fr-FR");
+  }
+  LiveDirect.start({ dbUrl: FB.dbUrl, path: FB.path, onData: function (d) { render(d); } });
+})();
+</script>
+</body>
+</html>
