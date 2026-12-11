@@ -156,10 +156,10 @@
   }
   var pick = null, qy = "";
   function vClaim() {
-    var list = !playersReady ? "<p>Chargement des joueurs…</p>" : players.filter(function (p) { return !qy || norm(pName(p)).indexOf(norm(qy)) >= 0; })
+    var list = !playersReady ? "<p>Chargement des joueurs…</p>" : players.filter(function (p) { var n = norm(pName(p) + " " + (p.name || "")); return norm(qy).split(/[\s-]+/).filter(Boolean).every(function (w) { return n.indexOf(w) >= 0; }); })
       .sort(function (a, b) { return norm(a.last).localeCompare(norm(b.last)); }).slice(0, 12).map(function (p) {
         return '<button class="pl' + (pick === p.id ? " on" : "") + '" data-pick="' + esc(p.id) + '">' + av(p) + '<span style="flex:1"><b>' + esc((p.last || "").toUpperCase() + " " + (p.first || "")) + "</b></span></button>";
-      }).join("") || "<p>Aucun joueur ne correspond.</p>";
+      }).join("") || (players.length ? "<p>Aucun joueur ne correspond.</p>" : "<p>Aucune fiche joueur dans la base pour l'instant.</p>");
     var needConsent = !(uData && uData.consent);
     return head("Première connexion", "Qui es-tu ?", "Retrouve ta fiche joueur : tu gardes tes points, tes stats et ton palmarès.") +
       '<div class="card"><label>Rechercher ton nom<input data-q type="search" value="' + esc(qy) + '" placeholder="Ex. : Terranova"></label><div style="display:flex;flex-direction:column;gap:8px">' + list + "</div>" +
