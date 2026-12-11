@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /sauvegarde/
+Disallow: /outil/
+
+Sitemap: https://30mfrance.fr/sitemap.xml
