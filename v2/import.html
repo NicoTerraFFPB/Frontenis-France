@@ -50,24 +50,35 @@ a{color:#FFEB7A}
       }catch(e){$("sum").innerHTML='<li class="ko">Ce n\'est pas le bon fichier (il faut 30m-france-donnees.json).</li>'}
     };r.readAsText(this.files[0]);
   };
+  window.addEventListener("error",function(e){$("log").insertAdjacentHTML("beforeend",'<li class="ko">Erreur : '+(e.message||e)+'</li>')});
+  function put(path,body){
+    return F.token().then(function(t){
+      var ac=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ac)ac.abort()},25000);
+      return fetch(F.cfg.dbUrl.replace(/\/+$/,"")+"/"+path+".json?auth="+encodeURIComponent(t),{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),signal:ac?ac.signal:undefined})
+        .then(function(r){clearTimeout(tm);return r.text().then(function(x){if(!r.ok)throw new Error("HTTP "+r.status+" "+x.slice(0,120));})},
+              function(e){clearTimeout(tm);throw new Error(e&&e.name==="AbortError"?"pas de réponse au bout de 25 s":(e&&e.message||"réseau"))});
+    });
+  }
   $("go").onclick=function(){
-    var c=data.collections||{},cols=Object.keys(c),i=0,log=$("log");$("go").disabled=true;log.innerHTML='<li id="wait">Copie en cours… (quelques secondes)</li>';
-    var slow=setTimeout(function(){log.insertAdjacentHTML("beforeend",'<li class="ko">C\'est long : vérifie ta connexion internet. Si rien ne bouge, recharge la page et relance.</li>')},45000);
-    var ages={};
+    var log=$("log");$("go").disabled=true;log.innerHTML="";
+    var c=(data&&data.collections)||{},cols=Object.keys(c),i=0,ages={},bad=0;
+    function line(cls,t){log.insertAdjacentHTML("beforeend",'<li class="'+cls+'">'+t+'</li>')}
+    line("","Copie en cours…");
     function next(){
       if(i>=cols.length){
-        F.rest("PUT","pub/ages",Object.keys(ages).length?ages:null).then(function(){
-          clearTimeout(slow);var w=$("wait");if(w)w.remove();
-          log.insertAdjacentHTML("beforeend",'<li class="ok">Terminé. <a href="/v2/">Ouvrir le site de test</a></li>')},function(e){clearTimeout(slow);log.insertAdjacentHTML("beforeend",'<li class="ko">ages : échec ('+e.message+')</li>')});
+        line("","ages : envoi…");
+        put("pub/ages",Object.keys(ages).length?ages:null).then(function(){line("ok",bad?"Terminé avec "+bad+" échec(s) : envoie une capture à Claude.":'Terminé. <a href="/v2/">Ouvrir le site de test</a>');$("go").disabled=false},
+          function(e){line("ko","ages : échec ("+e.message+")");$("go").disabled=false});
         return}
       var col=cols[i++],node={};
-      Object.keys(c[col]).forEach(function(id){node[F.escKey(id)]=F.enc(c[col][id]);
-        if(col==="birth"){var a=F.ageOf(c[col][id].d);if(a!=null)ages[F.escKey(id)]=a}});
-      F.rest("PUT",F.base(col),Object.keys(node).length?node:null).then(function(){
-        log.insertAdjacentHTML("beforeend",'<li class="ok">'+col+' : copié</li>');next();
-      },function(e){log.insertAdjacentHTML("beforeend",'<li class="ko">'+col+' : échec ('+e.message+')</li>');next()});
+      try{
+        Object.keys(c[col]).forEach(function(id){node[F.escKey(id)]=F.enc(c[col][id]);
+          if(col==="birth"){var a=F.ageOf(c[col][id].d);if(a!=null)ages[F.escKey(id)]=a}});
+      }catch(e){bad++;line("ko",col+" : préparation impossible ("+e.message+")");return next()}
+      put(F.base(col),Object.keys(node).length?node:null).then(function(){line("ok",col+" : copié");next()},
+        function(e){bad++;line("ko",col+" : échec ("+e.message+")");next()});
     }
-    next();
+    try{next()}catch(e){line("ko","Erreur : "+e.message);$("go").disabled=false}
   };
 })();
 </script>
