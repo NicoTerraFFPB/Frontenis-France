@@ -2,7 +2,7 @@
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
 <title>Diagnostic · 30m FRANCE</title>
 <script>window.M30_NOSTREAM=true;window.FB_CFG={apiKey:"AIzaSyDRuA3QNFNAgqmspizUsgmJRsKZba9kXN4",dbUrl:"https://m-france-default-rtdb.europe-west1.firebasedatabase.app",authUrl:"https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword",tokenUrl:"https://securetoken.googleapis.com/v1/token",adminUid:"el9mE60H7Gb7DYj9IW13HP0FGUq2"};</script>
-<script src="/v2/fb.js?v=d1"></script>
+<script src="/v2/fb.js?v=d2"></script>
 <style>body{margin:0;background:#070F1C;color:#fff;font:500 15px system-ui,sans-serif}main{max-width:640px;margin:0 auto;padding:20px 16px;display:flex;flex-direction:column;gap:12px}h1{margin:0;font-size:24px}
 li{margin:4px 0}.ok{color:#6BE39B}.ko{color:#FF8A96}.mu{color:#9FB2D0}button{height:46px;border:0;border-radius:12px;background:#C8102E;color:#fff;font:700 15px system-ui;padding:0 16px;cursor:pointer}</style></head>
 <body><main><h1>Diagnostic du site</h1><p class="mu">Fais une capture de cette page une fois les tests finis et envoie-la à Claude.</p><ul id="r"></ul>
@@ -32,6 +32,7 @@ function admin(){
   });
 }
 function sse(){
+  if(ko){li("mu","Direct : test sauté (cet appareil est en lecture régulière, pour ne pas ouvrir de connexion bloquée)");return}
   var l=li("mu","Direct (flux continu) : test 10 s…"),t0=Date.now(),done=false,es;
   try{es=new EventSource(DB+"/pub/intlcfg.json")}catch(e){l.className="ko";l.textContent="Direct : impossible ("+e.message+")";return}
   es.addEventListener("put",function(){if(done)return;done=true;es.close();l.className="ok";l.textContent="Direct : OK, données reçues en "+(Date.now()-t0)+" ms"});

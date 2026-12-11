@@ -117,7 +117,8 @@
     });
   }
   function readPath(path) {
-    var go = function (t) { return fetch(url(path, t), { cache: "no-store" }).then(function (r) { if (!r.ok) { var e = new Error("HTTP " + r.status); e.code = r.status === 401 ? "permission-denied" : "unavailable"; throw e; } return r.json(); }); };
+    /* délai max 15 s : une requête bloquée ne doit pas occuper une connexion du navigateur indéfiniment */
+    var go = function (t) { var ac = W.AbortController ? new AbortController() : null, tm = setTimeout(function () { if (ac) ac.abort(); }, 15000); return fetch(url(path, t), { cache: "no-store", signal: ac ? ac.signal : undefined }).then(function (r) { clearTimeout(tm); return r; }, function (e) { clearTimeout(tm); var x = new Error("Pas de réponse de la base"); x.code = "unavailable"; throw x; }).then(function (r) { if (!r.ok) { var e = new Error("HTTP " + r.status); e.code = r.status === 401 ? "permission-denied" : "unavailable"; throw e; } return r.json(); }); };
     return isAdmin ? token().then(go) : go(null);
   }
 
@@ -127,7 +128,7 @@
      On le détecte (aucune réponse en 8 s) et on passe en lecture régulière, collection par collection.
      Le choix est mémorisé 12 h sur cet appareil. */
   var SSEKEY = "m30-sse-ko";
-  function sseBad() { try { return Date.now() - (+localStorage.getItem(SSEKEY) || 0) < 12 * 3600e3; } catch (e) { return false; } }
+  function sseBad() { try { return Date.now() - (+localStorage.getItem(SSEKEY) || 0) < 30 * 24 * 3600e3; } catch (e) { return false; } }
   function markSseBad() { try { localStorage.setItem(SSEKEY, String(Date.now())); } catch (e) {} }
   function Stream(name) {
     var S = { name: name, tree: undefined, loaded: false, subs: [], es: null, dead: false, poll: 0, retry: 0, hidAt: 0, denied: false, fast: false, last: {}, size: {}, busy: {}, done: {} };
