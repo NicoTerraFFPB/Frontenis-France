@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Journal des points · 30m FRANCE</title>
+<script>window.M30_NOSTREAM=true;window.FB_CFG={apiKey:"AIzaSyDRuA3QNFNAgqmspizUsgmJRsKZba9kXN4",dbUrl:"https://m-france-default-rtdb.europe-west1.firebasedatabase.app",authUrl:"https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword",tokenUrl:"https://securetoken.googleapis.com/v1/token",adminUid:"el9mE60H7Gb7DYj9IW13HP0FGUq2"};</script>
+<script src="/v2/fb.js?v=j1"></script>
+<style>
+body{margin:0;background:#070F1C;color:#fff;font:500 15px system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:22px 16px 60px;display:flex;flex-direction:column;gap:14px}
+h1{margin:0;font-size:26px}h2{margin:0;font-size:17px}
+.card{background:#0B1628;border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input{height:46px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:#070F1C;color:#fff;padding:0 12px;font:600 16px system-ui;color-scheme:dark}
+button{height:46px;border:0;border-radius:12px;font:700 15px system-ui;cursor:pointer;background:#C8102E;color:#fff;padding:0 16px}button.alt{background:#152844}button:disabled{opacity:.4}
+p{margin:0;color:#B9C6DA;font-size:14px;line-height:1.45}.ko{color:#FF8A96}
+table{border-collapse:collapse;width:100%}td,th{padding:5px 4px;border-top:1px solid rgba(255,255,255,.08);font-size:13px;text-align:left}th{color:#9FB2D0;font-weight:600}
+td.h{font-variant-numeric:tabular-nums;color:#FFEB7A;white-space:nowrap}
+</style>
+</head>
+<body>
+<main>
+<h1>Journal des points</h1>
+<p>Chaque appui sur la table de marque (+1, −1, Valider la manche, Début) est enregistré avec l'heure exacte. C'est la base pour découper les vidéos point par point et, plus tard, pour l'analyse automatique.</p>
+<div class="card" id="st"><p>Vérification de ta connexion…</p></div>
+<div class="card">
+  <div class="row"><input type="date" id="day" aria-label="Jour"><button id="load">Afficher</button></div>
+  <div class="row"><button class="alt" id="csv" disabled>Télécharger (tableur CSV)</button><button class="alt" id="json" disabled>Télécharger (JSON)</button></div>
+  <p id="sum"></p>
+</div>
+<div id="out"></div>
+</main>
+<script>
+(function(){
+var F=window.M30FB,$=function(i){return document.getElementById(i)},rows=[];
+function p2(n){return("0"+n).slice(-2)}
+function today(){var d=new Date();return d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate())}
+function hms(t){var d=new Date(t);return p2(d.getHours())+":"+p2(d.getMinutes())+":"+p2(d.getSeconds())+"."+("00"+d.getMilliseconds()).slice(-3)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+var EV={pt:"Point",set:"Manche validée",debut:"Début",["debut-annule"]:"Début annulé"};
+/* numéro de manche et équipe qui marque, recalculés dans l'ordre chronologique */
+function enrich(list){
+  var sets={},names={};
+  list.sort(function(a,b){return a.t-b.t});
+  list.forEach(function(x){
+    var id=(x.tid?x.tid+"/":"")+x.m;
+    if(x.na)names[id]=[x.na,x.nb];
+    x.manche=(sets[id]||0)+1;
+    if(x.e==="set")sets[id]=(sets[id]||0)+1;
+    var n=names[id]||[];x.na=x.na||n[0]||"";x.nb=x.nb||n[1]||"";
+    x.equipe=x.sd?(x.sd==="a"?x.na:x.nb):"";
+  });
+  return list;
+}
+function show(){
+  var by={};rows.forEach(function(x){var id=(x.tid?x.tid+"/":"")+x.m;(by[id]=by[id]||[]).push(x)});
+  var ids=Object.keys(by),pts=rows.filter(function(x){return x.e==="pt"&&x.d>0}).length;
+  $("sum").textContent=rows.length?rows.length+" appuis, "+pts+" points marqués, "+ids.length+" partie"+(ids.length>1?"s":""):"Aucun appui enregistré ce jour-là.";
+  $("csv").disabled=$("json").disabled=!rows.length;
+  $("out").innerHTML=ids.map(function(id){var l=by[id],f=l[0];
+    return '<div class="card"><h2>'+esc(f.na)+' – '+esc(f.nb)+' <small style="color:#9FB2D0">'+(f.c==="nat"?"National A":"Circuit Open")+'</small></h2><table><tr><th>Heure</th><th>Manche</th><th>Événement</th><th>Score</th></tr>'+
+      l.map(function(x){return'<tr><td class="h">'+hms(x.t)+'</td><td>'+x.manche+'</td><td>'+esc(EV[x.e]||x.e)+(x.e==="pt"?" · "+esc(x.equipe)+(x.d<0?" (retiré)":""):"")+'</td><td>'+(x.a!=null?x.a+" – "+x.b:"")+'</td></tr>'}).join("")+'</table></div>'}).join("");
+}
+function load(){
+  var d=$("day").value||today();$("sum").textContent="Chargement…";
+  F.readPath("priv/journal/"+d).then(function(v){
+    rows=enrich(Object.keys(v||{}).map(function(k){return v[k]}));show();
+  },function(e){$("sum").innerHTML='<span class="ko">Lecture impossible ('+esc(e.message)+').</span>'});
+}
+function dl(name,type,txt){var u=URL.createObjectURL(new Blob([txt],{type:type})),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},5000)}
+$("csv").onclick=function(){
+  var H=["heure","t_ms","competition","etape","partie","equipe_a","equipe_b","manche","evenement","equipe","plus_moins","score_a","score_b"];
+  var q=function(s){s=String(s==null?"":s);return/[;"\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+  var t=H.join(";")+"\n"+rows.map(function(x){return[hms(x.t),x.t,x.c==="nat"?"National A":"Circuit Open",x.tid||"",x.m,x.na,x.nb,x.manche,EV[x.e]||x.e,x.equipe,x.d||"",x.a,x.b].map(q).join(";")}).join("\n");
+  dl("journal-points-"+($("day").value||today())+".csv","text/csv;charset=utf-8","﻿"+t);
+};
+$("json").onclick=function(){dl("journal-points-"+($("day").value||today())+".json","application/json",JSON.stringify(rows,null,1))};
+$("load").onclick=load;
+$("day").value=today();
+F.isAdmin().then(function(ok){
+  if(!ok){$("st").innerHTML='<p class="ko">Connecte-toi en admin : <a style="color:#fff" href="/#connexion">30mfrance.fr/#connexion</a>, puis reviens sur cette page.</p>';$("load").disabled=true;return}
+  $("st").innerHTML="<p>Connecté en admin. Les points s'enregistrent depuis le téléphone de la table de marque, s'il est connecté en admin lui aussi.</p>";
+  load();
+});
+})();
+</script>
+</body>
+</html>
