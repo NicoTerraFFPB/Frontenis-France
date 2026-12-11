@@ -26,7 +26,7 @@ a{color:#FFEB7A}
   <div class="card" id="auth"><p>Vérification de ta connexion…</p></div>
   <div class="card" id="step" hidden>
     <p><b>1.</b> Choisis le fichier <b>30m-france-donnees.json</b> envoyé par Claude.</p>
-    <input type="file" id="f" accept=".json,application/json">
+    <input type="file" id="f">
     <ul id="sum"></ul>
     <p><b>2.</b> Copie. Les collections listées sont remplacées dans Firebase ; l'appli sur Claude n'est pas touchée.</p>
     <button class="go" id="go" disabled>Copier dans Firebase</button>
@@ -41,20 +41,24 @@ a{color:#FFEB7A}
     $("auth").innerHTML='<p class="ok">Connecté en admin.</p>';$("step").hidden=false;
   });
   $("f").onchange=function(){
-    var r=new FileReader();r.onload=function(){
+    if(!this.files[0])return;$("sum").innerHTML='<li>Lecture du fichier…</li>';$("go").disabled=true;
+    var r=new FileReader();r.onerror=function(){$("sum").innerHTML='<li class="ko">Impossible de lire ce fichier.</li>'};r.onload=function(){
       try{data=JSON.parse(r.result);var c=data.collections||{};
         $("sum").innerHTML=Object.keys(c).map(function(k){return "<li>"+k+" : "+Object.keys(c[k]).length+" fiche(s)</li>"}).join("");
         $("go").disabled=false;
-      }catch(e){$("sum").innerHTML='<li class="ko">Fichier illisible.</li>'}
+      if(!Object.keys(c).length)throw 0;
+      }catch(e){$("sum").innerHTML='<li class="ko">Ce n\'est pas le bon fichier (il faut 30m-france-donnees.json).</li>'}
     };r.readAsText(this.files[0]);
   };
   $("go").onclick=function(){
-    var c=data.collections||{},cols=Object.keys(c),i=0,log=$("log");$("go").disabled=true;log.innerHTML="";
+    var c=data.collections||{},cols=Object.keys(c),i=0,log=$("log");$("go").disabled=true;log.innerHTML='<li id="wait">Copie en cours… (quelques secondes)</li>';
+    var slow=setTimeout(function(){log.insertAdjacentHTML("beforeend",'<li class="ko">C\'est long : vérifie ta connexion internet. Si rien ne bouge, recharge la page et relance.</li>')},45000);
     var ages={};
     function next(){
       if(i>=cols.length){
         F.rest("PUT","pub/ages",Object.keys(ages).length?ages:null).then(function(){
-          log.insertAdjacentHTML("beforeend",'<li class="ok">Terminé. <a href="/v2/">Ouvrir le site de test</a></li>')});
+          clearTimeout(slow);var w=$("wait");if(w)w.remove();
+          log.insertAdjacentHTML("beforeend",'<li class="ok">Terminé. <a href="/v2/">Ouvrir le site de test</a></li>')},function(e){clearTimeout(slow);log.insertAdjacentHTML("beforeend",'<li class="ko">ages : échec ('+e.message+')</li>')});
         return}
       var col=cols[i++],node={};
       Object.keys(c[col]).forEach(function(id){node[F.escKey(id)]=F.enc(c[col][id]);
