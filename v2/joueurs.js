@@ -129,6 +129,13 @@
     ".mj-door .mj-dot{display:none;position:absolute;top:7px;right:6px;width:8px;height:8px;border-radius:50%;background:#FFEB7A;box-shadow:0 0 0 2px #0B1628}",
     ".mj-door.mj-prev .mj-dot{display:block}",
     ".mj-door:hover{background:rgba(255,255,255,.08)}",
+    "@media (max-width:899px){#gnav .mj-door{display:none!important}}",
+    ".mj-d30{position:relative;margin-left:auto;display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 14px 0 11px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff!important;text-decoration:none;font:700 14px Barlow,system-ui,sans-serif;white-space:nowrap;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}",
+    ".mj-d30:hover{background:rgba(255,255,255,.16)}.mj-d30 svg{width:20px;height:20px}",
+    ".mj-d30 .mj-dot{display:none;position:absolute;top:-2px;right:-2px;width:10px;height:10px;border-radius:50%;background:#FFEB7A;box-shadow:0 0 0 2px #0B1628}.mj-d30.mj-prev .mj-dot{display:block}",
+    "#v-30m .m30-top .m30-w{display:flex;align-items:center;gap:10px}",
+    "@media (max-width:560px){#v-30m .m30-w:has(.m30-priv) .mj-d30{padding:0 10px}#v-30m .m30-w:has(.m30-priv) .mj-d30 span{display:none}}",
+    "#gnav .gn-in>.gn-bl{min-width:0;overflow:hidden}#gnav .gn-in>.gn-bl .gn-brand{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
     ".mj-fl{display:block;margin-top:8px;font-size:12px;opacity:.8}.mj-fl a{color:inherit;text-decoration:underline;text-underline-offset:2px}",
     "@media print{#mj,.mj-door,.mj-fl{display:none}}"
   ].join("");
@@ -481,7 +488,25 @@
       tools.insertBefore(el, tools.firstChild);
     }
     el.classList.toggle("mj-prev", !siteOpen);
+    door30(show); doorSheet(show);
   }
+  /* accueil 30m FRANCE : bouton « Mon espace » en haut à droite */
+  function door30(show) {
+    var w = document.querySelector("#v-30m .m30-top .m30-w"); if (!w) return;
+    var el = w.querySelector(".mj-d30");
+    if (!show) { if (el) el.remove(); return; }
+    if (!el) { el = document.createElement("a"); el.className = "mj-d30"; el.href = "#mon-espace"; el.innerHTML = DOOR + "<span>Mon espace</span><i class=\"mj-dot\" aria-hidden=\"true\"></i>"; w.appendChild(el); }
+    el.classList.toggle("mj-prev", !siteOpen);
+  }
+  /* téléphone : entrée « Mon espace » dans le menu « Plus » de la barre du bas */
+  function doorSheet(show) {
+    var sh = document.getElementById("tbSheet"); if (!sh) return;
+    var plus = sh.querySelector('a[href="#joueurs"]'), el = sh.querySelector(".mj-dsh");
+    if (!show || !plus) { if (el && !show) el.remove(); return; }
+    if (!el) { el = document.createElement("a"); el.className = "tb-l mj-dsh"; el.href = "#mon-espace"; el.textContent = "Mon espace joueur"; plus.parentNode.insertBefore(el, plus); }
+  }
+  (function () { var sh = document.getElementById("tbSheet"); if (sh && W.MutationObserver) new MutationObserver(function () { doorSheet(siteOpen || amAdmin); }).observe(sh, { childList: true, subtree: true });
+    if (W.MutationObserver) new MutationObserver(function (ms) { for (var i = 0; i < ms.length; i++) for (var j = 0; j < ms[i].addedNodes.length; j++) { var n = ms[i].addedNodes[j]; if (n.id === "v-30m" || (n.querySelector && n.querySelector(".m30-top"))) { door30(siteOpen || amAdmin); return; } } }).observe(document.body, { childList: true, subtree: true }); })();
   setInterval(door, 2000);
   function foot() {
     var f = document.querySelector("footer.foot .wrap"); if (!f || f.querySelector(".mj-fl")) return;
