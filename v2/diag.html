@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Diagnostic · 30m FRANCE</title>
+<script>window.M30_NOSTREAM=true;window.FB_CFG={apiKey:"AIzaSyDRuA3QNFNAgqmspizUsgmJRsKZba9kXN4",dbUrl:"https://m-france-default-rtdb.europe-west1.firebasedatabase.app",authUrl:"https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword",tokenUrl:"https://securetoken.googleapis.com/v1/token",adminUid:"el9mE60H7Gb7DYj9IW13HP0FGUq2"};</script>
+<script src="/v2/fb.js?v=d1"></script>
+<style>body{margin:0;background:#070F1C;color:#fff;font:500 15px system-ui,sans-serif}main{max-width:640px;margin:0 auto;padding:20px 16px;display:flex;flex-direction:column;gap:12px}h1{margin:0;font-size:24px}
+li{margin:4px 0}.ok{color:#6BE39B}.ko{color:#FF8A96}.mu{color:#9FB2D0}button{height:46px;border:0;border-radius:12px;background:#C8102E;color:#fff;font:700 15px system-ui;padding:0 16px;cursor:pointer}</style></head>
+<body><main><h1>Diagnostic du site</h1><p class="mu">Fais une capture de cette page une fois les tests finis et envoie-la à Claude.</p><ul id="r"></ul>
+<button id="rz">Réinitialiser cet appareil (mode direct) puis recharger</button></main>
+<script>
+(function(){
+var F=window.M30FB,DB=F.cfg.dbUrl.replace(/\/+$/,""),r=document.getElementById("r");
+function li(c,t){var e=document.createElement("li");e.className=c;e.textContent=t;r.appendChild(e);return e}
+function tget(u,ms){var ac=new AbortController(),tm=setTimeout(function(){ac.abort()},ms||15000),t0=Date.now();
+  return fetch(u,{cache:"no-store",signal:ac.signal}).then(function(x){clearTimeout(tm);return x.text().then(function(b){return {st:x.status,len:b.length,ms:Date.now()-t0,b:b}})},function(e){clearTimeout(tm);throw new Error(e.name==="AbortError"?"pas de réponse en "+(ms||15000)/1000+" s":e.message)})}
+li("mu","Navigateur : "+navigator.userAgent.replace(/\s+/g," ").slice(0,120));
+var ko=null;try{ko=localStorage.getItem("m30-sse-ko")}catch(e){}
+li("mu","Mode lecture régulière mémorisé : "+(ko?"oui (depuis "+new Date(+ko).toLocaleTimeString("fr-FR")+")":"non"));
+li("mu","Session admin enregistrée : "+(function(){try{return localStorage.getItem("m30-admin")?"oui":"non"}catch(e){return "?"}})());
+var cols=["tournaments","entries","players","nat","intl","intlcfg","ages","siteconf"],i=0;
+function next(){
+  if(i>=cols.length)return admin();
+  var c=cols[i++],l=li("mu","pub/"+c+" : …");
+  tget(DB+"/pub/"+c+".json").then(function(x){l.className=x.st===200?"ok":"ko";l.textContent="pub/"+c+" : "+(x.st===200?(x.b==="null"?"vide":Math.round(x.len/1024*10)/10+" Ko")+" en "+x.ms+" ms":"erreur "+x.st+" "+x.b.slice(0,80));next()},
+    function(e){l.className="ko";l.textContent="pub/"+c+" : "+e.message;next()});
+}
+function admin(){
+  F.isAdmin().then(function(a){
+    if(!a){li("mu","Admin : pas connecté sur cet appareil (tests admin sautés)");return sse()}
+    var l=li("mu","Admin : lecture de priv/birth…");
+    F.token().then(function(t){return tget(DB+"/priv/birth.json?auth="+encodeURIComponent(t))}).then(function(x){l.className=x.st===200?"ok":"ko";l.textContent="Admin priv/birth : "+(x.st===200?"OK en "+x.ms+" ms":"erreur "+x.st+" "+x.b.slice(0,80));sse()},function(e){l.className="ko";l.textContent="Admin priv/birth : "+e.message;sse()});
+  });
+}
+function sse(){
+  var l=li("mu","Direct (flux continu) : test 10 s…"),t0=Date.now(),done=false,es;
+  try{es=new EventSource(DB+"/pub/intlcfg.json")}catch(e){l.className="ko";l.textContent="Direct : impossible ("+e.message+")";return}
+  es.addEventListener("put",function(){if(done)return;done=true;es.close();l.className="ok";l.textContent="Direct : OK, données reçues en "+(Date.now()-t0)+" ms"});
+  es.onerror=function(){if(done)return;done=true;es.close();l.className="ko";l.textContent="Direct : erreur de connexion"};
+  setTimeout(function(){if(done)return;done=true;es.close();l.className="ko";l.textContent="Direct : rien reçu en 10 s (bloqué, sans doute l'antivirus)"},10000);
+}
+document.getElementById("rz").onclick=function(){try{localStorage.removeItem("m30-sse-ko")}catch(e){}location.href="/v2/"};
+next();
+})();
+</script></body></html>
