@@ -27,6 +27,13 @@
     playersReady = true; pWait.splice(0).forEach(function (f) { f(); });
     if (cur === "me") draw(); else if (cur === "adm" && users) aDraw(); decorateProfile();
   });
+  var tours = [], entries = [];
+  F.db.collection("tournaments").onSnapshot(function (sn) { tours = sn.docs.map(function (d) { var x = d.data() || {}; x.id = d.id; return x; }).sort(function (a, b) { return (a.stage || 0) - (b.stage || 0); }); if (cur === "me" && uData && uData.pid) draw(); else if (cur === "adm" && users) aDraw(); });
+  F.db.collection("entries").onSnapshot(function (sn) { entries = sn.docs.map(function (d) { var x = d.data() || {}; x.id = d.id; return x; }); if (cur === "me" && uData && uData.pid) draw(); else if (cur === "adm" && users) aDraw(); });
+  function regOf(t) { var out = []; entries.forEach(function (e) { var r = e.regs && e.regs[t.id]; if (r) out.push({ id: e.id, p1: r.p1, p2: r.p2 }); }); return out; }
+  function teamWith(t, pid) { var r = regOf(t); for (var i = 0; i < r.length; i++) { if (r[i].p1 === pid) return r[i].p2; if (r[i].p2 === pid) return r[i].p1; } if (t.teams) for (var k in t.teams) { var x = t.teams[k]; if (x && x.p1 === pid) return x.p2; if (x && x.p2 === pid) return x.p1; } return null; }
+  function upcoming() { return tours.filter(function (t) { return !t.pools; }); }
+  function tLabel(t) { return (t.name || ("Étape " + (t.stage || ""))) + (t.date ? " · " + t.date : ""); }
   function pById(id) { for (var i = 0; i < players.length; i++) if (players[i].id === id) return players[i]; return null; }
   function pName(p) { return p ? ((p.first || "") + " " + (p.last || "")).trim() || p.name || "" : ""; }
   function norm(s) { return String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); }
@@ -195,15 +202,40 @@
       '<label>Club<input name="club" maxlength="60" value="' + esc(p.club || "") + '"></label>' +
       '<label>Présentation (300 caractères max.)<textarea name="bio" maxlength="300">' + esc(p.bio || "") + "</textarea></label>" +
       '<label>Date de naissance (privée : seul ton âge s\'affiche)<input name="b" type="date" value="' + esc(birthCache || "") + '"></label>' +
-      '<button class="b r" type="submit">Enregistrer</button></form>' +
+      '<button class="b r" type="submit">Enregistrer</button></form>' + vInsc() +
       '<button class="b o" data-a="out">Se déconnecter</button>' + delBtn();
+  }
+  function vInsc() {
+    var pid = uData.pid, ins = uData.insc || {}, list = upcoming();
+    var h = '<div class="card"><b>M\'inscrire à une compétition</b><p style="font-size:13px">Circuit Open : choisis ton partenaire, l\'organisation valide ton inscription.</p>';
+    if (!list.length) return h + "<p>Aucune étape à venir pour le moment.</p></div>";
+    list.forEach(function (t) {
+      var mate = teamWith(t, pid), rq = ins[t.id], open = t.regOpen !== false;
+      h += '<div class="li"><b>' + esc(tLabel(t)) + "</b>";
+      if (mate) h += '<span class="tag" style="background:rgba(46,204,113,.15);color:#6BE39B">Inscrit avec ' + esc(pName(pById(mate)) || "ton partenaire") + "</span>";
+      else if (rq && rq.status === "attente") h += '<span class="tag">Demande envoyée avec ' + esc(pName(pById(rq.partner)) || "?") + " · en attente</span>" + '<button class="b o" data-cancel="' + esc(t.id) + '">Annuler ma demande</button>';
+      else if (!open) h += "<p>Inscriptions fermées pour le moment.</p>";
+      else {
+        if (rq && rq.status === "refuse") h += '<p class="er">Ta demande précédente n\'a pas été acceptée. Contacte l\'organisation si besoin.</p>';
+        var taken = {}; regOf(t).forEach(function (r) { taken[r.p1] = 1; taken[r.p2] = 1; });
+        var opts = players.filter(function (p) { return p.id !== pid && !taken[p.id]; }).sort(function (a, b) { return norm(a.last).localeCompare(norm(b.last)); })
+          .map(function (p) { return '<option value="' + esc(p.id) + '">' + esc((p.last || "").toUpperCase() + " " + (p.first || "")) + "</option>"; }).join("");
+        h += '<label>Mon partenaire<select data-mate="' + esc(t.id) + '"><option value="">— choisir —</option>' + opts + "</select></label>" +
+          '<p style="font-size:13px">Ton partenaire n\'est pas dans la liste ? Écris à l\'organisation.</p>' +
+          '<button class="b r" data-ask="' + esc(t.id) + '">Demander l\'inscription</button>';
+      }
+      h += "</div>";
+    });
+    return h + "</div>";
   }
   function delBtn() { return '<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px"><a href="/donnees-personnelles/" target="_blank" rel="noopener">Données personnelles</a><a href="#" data-a="del" style="color:#FF8A96">Supprimer mon compte</a></div>'; }
   function av(p) { var ini = ((p.first || "").charAt(0) + (p.last || "").charAt(0)).toUpperCase() || "?"; return '<span class="av">' + (p.photo ? '<img src="' + esc(p.photo) + '" alt="">' : esc(ini)) + "</span>"; }
 
   /* la page d'attente vérifie toute seule toutes les 10 s si l'admin a validé */
   setInterval(function () {
-    if (cur !== "me" || !me || !uData || uData.pid || !uData.req || document.hidden) return;
+    if (cur !== "me" || !me || !uData || document.hidden) return;
+    if (uData.pid) { var w = uData.insc || {}, pend = Object.keys(w).some(function (k) { return w[k] && w[k].status === "attente"; }); if (!pend) return; var before = JSON.stringify(w); loadUser().then(function () { if (JSON.stringify(uData.insc || {}) !== before) draw(); }); return; }
+    if (!uData.req) return;
     loadUser().then(function () { if (uData && (uData.pid || uData.status === "refuse")) { say(); draw(); } });
   }, 10000);
 
@@ -223,6 +255,14 @@
     box.querySelectorAll("[data-pick]").forEach(function (b) { b.onclick = function () { pick = b.dataset.pick; draw(); }; });
     var q = $("#mj [data-q]"); if (q) q.oninput = function () { qy = q.value; var pos = q.selectionStart; draw(); var n = $("#mj [data-q]"); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) {} } };
     box.querySelectorAll("[data-hand]").forEach(function (b) { b.onclick = function () { handSel = b.dataset.hand; box.querySelectorAll("[data-hand]").forEach(function (x) { x.classList.toggle("on", x === b); }); }; });
+    box.querySelectorAll("[data-ask]").forEach(function (b) { b.onclick = function (e) {
+      e.preventDefault(); var tid = b.dataset.ask, sel = box.querySelector('[data-mate="' + tid + '"]'), mate = sel && sel.value;
+      if (!mate) { say("Choisis d'abord ton partenaire."); return; }
+      busy(b, true); call("PUT", "users/" + me.uid + "/insc/" + F.escKey(tid), { partner: mate, at: Date.now(), status: "attente" }).then(loadUser).then(function () { draw(); say("", "Demande envoyée. Tu verras ici quand elle sera validée."); }, function (er) { busy(b, false); say(errMsg(er)); });
+    }; });
+    box.querySelectorAll("[data-cancel]").forEach(function (b) { b.onclick = function (e) {
+      e.preventDefault(); busy(b, true); call("DELETE", "users/" + me.uid + "/insc/" + F.escKey(b.dataset.cancel)).then(loadUser).then(function () { draw(); say("", "Demande annulée."); }, function (er) { busy(b, false); say(errMsg(er)); });
+    }; });
     var ph = $("#mj [data-photo]"); if (ph) ph.onchange = function () { if (ph.files[0]) photo(ph.files[0]); };
   }
   function act(a, btn) {
@@ -342,6 +382,7 @@
           (nv ? '<button class="b ok" data-new="' + esc(u._id) + '">Créer la fiche et valider</button><span style="font-size:13px;color:#8FA3C2">ou relier à une fiche existante :</span>' : "") +
           '<select data-sel="' + esc(u._id) + '">' + opts(nv ? "" : r.pid) + '</select><div class="row"><button class="b ok" data-link="' + esc(u._id) + '">Valider</button><button class="b o" data-ref="' + esc(u._id) + '">Refuser</button></div></div>';
       }).join("") : "<p>Aucune demande en attente.</p>") + "</div>" +
+      vAdmInsc() +
       '<div class="card"><b>Photos à valider (' + ph.length + ")</b>" + (ph.length ? ph.map(function (u) {
         return '<div class="li"><div class="row" style="align-items:center"><img class="ph" src="' + esc(u.photo_att) + '" alt=""><div><b>' + esc(pName(pById(u.pid)) || u.name) + '</b></div></div><div class="row"><button class="b ok" data-phok="' + esc(u._id) + '">Valider la photo</button><button class="b o" data-phno="' + esc(u._id) + '">Refuser</button></div></div>';
       }).join("") : "<p>Aucune photo en attente.</p>") + "</div>" +
@@ -351,6 +392,18 @@
     box.innerHTML = shell(h); bind();
     var go = function (p, ok, btn) { if (btn) { btn.disabled = true; btn.textContent = "Un instant…"; } return p.then(function () { aMsg = ok || "C'est fait."; aMsgAt = Date.now(); aLoad(); }, function (e) { aDraw(e.message); }); };
     box.querySelector("[data-a=reload]").onclick = aLoad;
+    var IL = admInscList();
+    box.querySelectorAll("[data-iok]").forEach(function (b) { b.onclick = function () {
+      var r = IL[+b.dataset.iok], t = tours.filter(function (x) { return x.id === r.tid; })[0];
+      if (!t) { alertMsg("Étape introuvable."); return; }
+      if (t.pools) { alertMsg("Les poules de cette étape sont déjà tirées : ajoute l'équipe à la main si besoin."); return; }
+      var a = teamWith(t, r.pid), c = teamWith(t, r.mate);
+      if (a || c) { alertMsg((a ? pName(pById(r.pid)) : pName(pById(r.mate))) + " est déjà inscrit sur cette étape."); return; }
+      var id = "j" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), regs = {}; regs[r.tid] = { p1: r.pid, p2: r.mate, createdAt: Date.now() };
+      go(F.rest("PUT", "pub/entries/" + F.escKey(id), F.enc({ regs: regs, by: "espace-joueurs" })).then(function () { return F.rest("PATCH", "users/" + r.uid + "/insc/" + r.tk, { status: "ok" }); }),
+        "Inscription validée : " + pName(pById(r.pid)) + " et " + pName(pById(r.mate)) + " sont inscrits.", b);
+    }; });
+    box.querySelectorAll("[data-ino]").forEach(function (b) { b.onclick = function () { var r = IL[+b.dataset.ino]; go(F.rest("PATCH", "users/" + r.uid + "/insc/" + r.tk, { status: "refuse" }), "Demande d'inscription refusée.", b); }; });
     var ob = box.querySelector("[data-open]");
     if (ob) ob.onclick = function () { var v = ob.dataset.open === "1"; if (v && !confirm("Rendre le bouton « Mon espace » visible pour tous les visiteurs ?")) return; go(F.rest("PATCH", "pub/siteconf/site", { espace: v }), v ? "Le bouton « Mon espace » est visible pour tout le monde." : "Le bouton « Mon espace » est de nouveau caché.", ob); };
     box.querySelectorAll("[data-link]").forEach(function (b) { b.onclick = function () { var id = b.dataset.link, v = box.querySelector('[data-sel="' + id + '"]').value; if (!v) { alertMsg("Choisis d'abord la fiche à relier dans la liste."); return; } go(F.rest("PATCH", "users/" + id, { pid: v, status: "ok", req: null }), "Validé : le compte est relié à la fiche de " + (pName(pById(v)) || v) + ". Le joueur voit sa fiche dans les 10 secondes.", b); }; });
@@ -362,6 +415,21 @@
     box.querySelectorAll("[data-phok]").forEach(function (b) { b.onclick = function () { var u = users[b.dataset.phok]; go(F.rest("PATCH", "pub/players/" + F.escKey(u.pid), { photo: u.photo_att, photo_j: 1 }).then(function () { return F.rest("PATCH", "users/" + b.dataset.phok, { photo_att: null, photo_at: null }); }), "Photo validée : elle est en ligne.", b); }; });
     box.querySelectorAll("[data-phno]").forEach(function (b) { b.onclick = function () { go(F.rest("PATCH", "users/" + b.dataset.phno, { photo_att: null, photo_at: null }), "Photo refusée.", b); }; });
     box.querySelectorAll("[data-unl]").forEach(function (b) { b.onclick = function () { if (confirm("Délier ce compte de sa fiche ?")) go(F.rest("PATCH", "users/" + b.dataset.unl, { pid: null, status: null }), "Compte délié.", b); }; });
+  }
+  function admInscList() {
+    var out = [];
+    Object.keys(users || {}).forEach(function (k) { var u = users[k]; if (!u || !u.pid || !u.insc) return;
+      Object.keys(u.insc).forEach(function (tk) { var r = u.insc[tk]; if (r && r.status === "attente") out.push({ uid: k, tk: tk, tid: F.unescKey(tk), pid: u.pid, mate: r.partner, at: r.at || 0 }); }); });
+    return out.sort(function (a, b) { return a.at - b.at; });
+  }
+  function vAdmInsc() {
+    var L = admInscList();
+    return '<div class="card"><b>Demandes d\'inscription (' + L.length + ")</b>" + (L.length ? L.map(function (r, i) {
+      var t = tours.filter(function (x) { return x.id === r.tid; })[0];
+      var n = t ? regOf(t).length : 0;
+      return '<div class="li"><b>' + esc((pName(pById(r.pid)) || r.pid) + " + " + (pName(pById(r.mate)) || r.mate)) + "</b><p>" + esc(t ? tLabel(t) : r.tid) + (t ? " · " + n + " équipe(s) déjà inscrite(s) sur " + (t.maxTeams || 12) : "") + "</p>" +
+        '<div class="row"><button class="b ok" data-iok="' + i + '">Valider l\'inscription</button><button class="b o" data-ino="' + i + '">Refuser</button></div></div>';
+    }).join("") : "<p>Aucune demande en attente. Tu peux toujours inscrire une équipe toi-même : page de l\'étape › Organisation › Ajouter une équipe.</p>") + "</div>";
   }
   function alertMsg(t) { var p = document.createElement("div"); p.className = "card"; p.style.borderColor = "#FF8A96"; p.innerHTML = '<p class="er">' + esc(t) + "</p>"; var w = box.querySelector(".w"); w.insertBefore(p, w.children[1]); box.scrollTop = 0; setTimeout(function () { p.remove(); }, 5000); }
 
