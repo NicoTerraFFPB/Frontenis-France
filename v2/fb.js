@@ -1,0 +1,298 @@
+/* =====================================================================
+   30m FRANCE · Pont entre l'appli et Firebase (Realtime Database)
+   Remplace window.claude.use("db" | "user" | "downloads" | …) de Claude
+   par Firebase, sans toucher au code de l'appli.
+
+   Organisation de la base :
+     pub/<collection>/<id>   lisible par tous (résultats, joueurs, National A…)
+     priv/<collection>/<id>  lisible par l'admin seul (dates de naissance, À faire, …)
+     live                    score en direct (table de marque de test)
+   Écriture : compte admin seul (règles Firebase).
+   ===================================================================== */
+(function (W) {
+  "use strict";
+  var C = W.FB_CFG || {};
+  var PRIV = { birth: 1, todo: 1, pps_prive: 1, gallery: 1, files3d: 1 };
+  var SKEY = "m30-admin";
+  var DB = String(C.dbUrl || "").replace(/\/+$/, "");
+  function root(col) { return PRIV[col] ? "priv" : "pub"; }
+  function base(col) { return root(col) + "/" + escKey(col); }
+
+  /* ---------- encodage (Firebase n'aime ni les tableaux vides, ni null, ni certaines clés) ---------- */
+  function escKey(k) {
+    k = String(k);
+    if (k === "" || /^[0-9]+$/.test(k) || /[.$#\[\]\/%~\u0000-\u001f\u007f]/.test(k) || k.indexOf("__") === 0)
+      return "~" + encodeURIComponent(k).replace(/\./g, "%2E").replace(/~/g, "%7E").replace(/\*/g, "%2A");
+    return k;
+  }
+  function unescKey(k) { return k.charAt(0) === "~" ? decodeURIComponent(k.slice(1)) : k; }
+  function enc(v) {
+    if (v === null) return { __n: 1 };
+    if (v === undefined) return undefined;
+    if (typeof v === "number") return isFinite(v) ? v : { __n: 1 };
+    if (typeof v !== "object") return v;
+    if (Array.isArray(v)) {
+      var a = { __a: v.length };
+      for (var i = 0; i < v.length; i++) { var e = enc(v[i]); a["i" + i] = e === undefined ? { __n: 1 } : e; }
+      return a;
+    }
+    var o = {}, n = 0;
+    Object.keys(v).forEach(function (k) { var e = enc(v[k]); if (e !== undefined) { o[escKey(k)] = e; n++; } });
+    if (!n) o.__o = 1;
+    return o;
+  }
+  function dec(v) {
+    if (v === null || typeof v !== "object") return v;
+    if (v.__n) return null;
+    if (v.__a !== undefined) {
+      var a = new Array(Number(v.__a) || 0);
+      for (var i = 0; i < a.length; i++) a[i] = ("i" + i) in v ? dec(v["i" + i]) : null;
+      return a;
+    }
+    var o = {};
+    Object.keys(v).forEach(function (k) { if (k.indexOf("__") !== 0) o[unescKey(k)] = dec(v[k]); });
+    return o;
+  }
+  function clone(v) { return v == null ? v : JSON.parse(JSON.stringify(v)); }
+  function getAt(t, parts) { for (var i = 0; i < parts.length; i++) { if (!t || typeof t !== "object") return undefined; t = t[parts[i]]; } return t; }
+  function setAt(t, parts, val) {
+    if (!parts.length) return val;
+    t = (t && typeof t === "object") ? t : {};
+    var n = t;
+    for (var i = 0; i < parts.length - 1; i++) { if (!n[parts[i]] || typeof n[parts[i]] !== "object") n[parts[i]] = {}; n = n[parts[i]]; }
+    if (val === null || val === undefined) delete n[parts[parts.length - 1]]; else n[parts[parts.length - 1]] = val;
+    return t;
+  }
+  function split(p) { return String(p || "").split("/").filter(Boolean); }
+  /* différences entre deux arbres encodés → mise à jour multi-chemins */
+  function diff(a, b, pre, out) {
+    if (out.n > 400) return out;
+    var ao = a && typeof a === "object", bo = b && typeof b === "object";
+    if (!ao || !bo) { if (JSON.stringify(a) !== JSON.stringify(b)) { out.ops[pre] = b === undefined ? null : b; out.n++; } return out; }
+    Object.keys(b).forEach(function (k) { diff(a[k], b[k], pre ? pre + "/" + k : k, out); });
+    Object.keys(a).forEach(function (k) { if (!(k in b)) { out.ops[pre ? pre + "/" + k : k] = null; out.n++; } });
+    return out;
+  }
+
+  /* ---------- session admin ---------- */
+  var tok = null, exp = 0, refresh = null, uid = null, ready = null;
+  try { var s0 = JSON.parse(localStorage.getItem(SKEY) || "{}"); refresh = s0.r || null; uid = s0.u || null; } catch (e) {}
+  function save() { try { localStorage.setItem(SKEY, JSON.stringify({ r: refresh, u: uid })); } catch (e) {} }
+  function setTok(id, sec, rt, u) { tok = id; exp = Date.now() + (Number(sec) - 120) * 1000; if (rt) refresh = rt; if (u) uid = u; save(); }
+  function postJ(url, body, form) {
+    return fetch(url, { method: "POST", headers: { "Content-Type": form ? "application/x-www-form-urlencoded" : "application/json" }, body: body })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error((j.error && j.error.message) || ("HTTP " + r.status)); return j; }); });
+  }
+  function signIn(email, pw) {
+    return postJ(C.authUrl + "?key=" + encodeURIComponent(C.apiKey), JSON.stringify({ email: email, password: pw, returnSecureToken: true }))
+      .then(function (j) { setTok(j.idToken, j.expiresIn, j.refreshToken, j.localId); return j.localId; });
+  }
+  function renew() {
+    if (!refresh) return Promise.reject(new Error("NO_SESSION"));
+    return postJ(C.tokenUrl + "?key=" + encodeURIComponent(C.apiKey), "grant_type=refresh_token&refresh_token=" + encodeURIComponent(refresh), true)
+      .then(function (j) { setTok(j.id_token, j.expires_in, j.refresh_token, j.user_id); return tok; });
+  }
+  function token() { return (tok && Date.now() < exp) ? Promise.resolve(tok) : renew(); }
+  function signOut() { tok = null; refresh = null; uid = null; try { localStorage.removeItem(SKEY); } catch (e) {} }
+  function adminReady() {
+    if (!ready) ready = refresh ? renew().then(function () { return uid === C.adminUid; }, function (e) {
+      if (/TOKEN_EXPIRED|INVALID_REFRESH_TOKEN|USER_DISABLED|USER_NOT_FOUND|NO_SESSION/.test(String(e && e.message))) signOut();
+      return false;
+    }) : Promise.resolve(false);
+    return ready;
+  }
+
+  /* ---------- REST ---------- */
+  function url(path, t) { return DB + "/" + path + ".json" + (t ? "?auth=" + encodeURIComponent(t) : ""); }
+  function rest(method, path, body) {
+    return token().then(function (t) {
+      return fetch(url(path, t), { method: method, headers: { "Content-Type": "application/json" }, body: body === undefined ? undefined : JSON.stringify(body) });
+    }).then(function (r) {
+      if (r.status === 401 || r.status === 403) { tok = null; var e = new Error("Écriture refusée : connecte-toi en admin."); e.code = "permission-denied"; throw e; }
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.status === 204 ? null : r.json();
+    });
+  }
+  function readPath(path) {
+    var go = function (t) { return fetch(url(path, t), { cache: "no-store" }).then(function (r) { if (!r.ok) { var e = new Error("HTTP " + r.status); e.code = r.status === 401 ? "permission-denied" : "unavailable"; throw e; } return r.json(); }); };
+    return isAdmin ? token().then(go) : go(null);
+  }
+
+  /* ---------- flux en direct (un par racine : pub, pubi, priv) ---------- */
+  var streams = {};
+  function Stream(name) {
+    var S = { name: name, tree: undefined, loaded: false, subs: [], es: null, dead: false, poll: 0, retry: 0, hidAt: 0, denied: false };
+    var authed = function () { return isAdmin && name !== "pub"; };
+    function notify(path) {
+      var p = split(path);
+      S.subs.forEach(function (s) {
+        var a = s.parts, n = Math.min(a.length, p.length), hit = true;
+        for (var i = 0; i < n; i++) if (a[i] !== p[i]) { hit = false; break; }
+        if (hit) s.dirty = true;
+      });
+      clearTimeout(S.tm); S.tm = setTimeout(flush, 25);
+    }
+    function flush() { S.subs.forEach(function (s) { if (s.dirty || !s.sent) { s.dirty = false; s.sent = true; s.emit(); } }); }
+    function open() {
+      if (S.es || document.hidden || S.denied) return;
+      (authed() ? token() : Promise.resolve(null)).then(function (t) {
+        if (S.es || document.hidden) return;
+        var es; try { es = new EventSource(url(name, t)); } catch (e) { fail(); return; }
+        S.es = es;
+        es.addEventListener("put", function (ev) {
+          var m; try { m = JSON.parse(ev.data); } catch (e) { return; }
+          S.tree = setAt(S.tree, split(m.path), clone(m.data)); S.loaded = true; S.retry = 0; stopPoll(); notify(m.path);
+        });
+        es.addEventListener("patch", function (ev) {
+          var m; try { m = JSON.parse(ev.data); } catch (e) { return; }
+          var base = split(m.path);
+          Object.keys(m.data || {}).forEach(function (k) { S.tree = setAt(S.tree, base.concat(split(k)), clone(m.data[k])); });
+          S.loaded = true; notify(m.path);
+        });
+        es.addEventListener("auth_revoked", function () { close(); tok = null; setTimeout(open, 200); });
+        es.addEventListener("cancel", function () { close(); S.denied = true; S.subs.forEach(function (s) { if (s.err) s.err(new Error("permission-denied")); }); });
+        es.onerror = function () { close(); fail(); };
+      }, function () { fail(); });
+    }
+    function close() { if (S.es) { try { S.es.close(); } catch (e) {} S.es = null; } }
+    function fail() {
+      /* refus (limite de connexions) ou coupure : lecture ponctuelle en attendant, nouvel essai du direct */
+      startPoll();
+      S.retry = Math.min(30000, (S.retry || 1500) * 2);
+      clearTimeout(S.rt); S.rt = setTimeout(open, S.retry);
+    }
+    function pollOnce() {
+      if (document.hidden) return;
+      readPath(name).then(function (d) { S.tree = d == null ? undefined : d; S.loaded = true; notify(""); }, function (e) {
+        if (e && e.code === "permission-denied") { S.denied = true; stopPoll(); S.subs.forEach(function (s) { if (s.err) s.err(e); }); }
+      });
+    }
+    function startPoll() { if (!S.poll) { pollOnce(); S.poll = setInterval(pollOnce, 15000); } }
+    function stopPoll() { if (S.poll) { clearInterval(S.poll); S.poll = 0; } }
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) { S.hidAt = Date.now(); clearTimeout(S.ht); S.ht = setTimeout(function () { if (document.hidden) { close(); stopPoll(); } }, 60000); }
+      else { clearTimeout(S.ht); if (!S.es) open(); }
+    });
+    W.addEventListener("online", function () { if (!S.es) { S.retry = 0; open(); } });
+    S.sub = function (col, emit, err) {
+      var s = { parts: [escKey(col)], emit: function () { if (S.loaded) emit(getAt(S.tree, s.parts)); }, err: err, dirty: true, sent: false };
+      S.subs.push(s);
+      if (S.loaded) { clearTimeout(S.tm); S.tm = setTimeout(flush, 0); } else open();
+      return function () { S.subs = S.subs.filter(function (x) { return x !== s; }); };
+    };
+    S.peek = function (parts) { return S.loaded ? getAt(S.tree, parts) : undefined; };
+    return S;
+  }
+  function stream(name) { return streams[name] || (streams[name] = Stream(name)); }
+
+  /* ---------- objets façon Firestore pour l'appli ---------- */
+  var agesPub = {};
+  function snapOf(col, node) {
+    var docs = [];
+    if (node && typeof node === "object") Object.keys(node).forEach(function (k) {
+      if (k.indexOf("__") === 0) return;
+      var id = unescKey(k), d = dec(node[k]);
+      if (col === "players" && d && d.age == null && agesPub[id] != null) d.age = agesPub[id];
+      docs.push({ id: id, data: function () { return clone(d); } });
+    });
+    return { docs: docs, size: docs.length, empty: !docs.length, forEach: function (f) { docs.forEach(f); } };
+  }
+  function docRef(col, id) {
+    var path = base(col) + "/" + escKey(id);
+    return {
+      id: id,
+      get: function () { return readPath(path).then(function (v) { var d = dec(v); return { id: id, exists: v != null, data: function () { return clone(d); } }; }); },
+      set: function (data) {
+        var st = streams[root(col)], nv = enc(data), old = st && st.loaded ? st.peek([escKey(col), escKey(id)]) : undefined;
+        if (old && typeof old === "object" && nv && typeof nv === "object") {
+          var d = diff(old, nv, "", { ops: {}, n: 0 });
+          if (!d.n) return Promise.resolve();
+          if (d.n <= 400 && !("" in d.ops)) return rest("PATCH", path, d.ops).then(function () {});
+        }
+        return rest("PUT", path, nv).then(function () {});
+      },
+      update: function (obj) {
+        var ops = {};
+        Object.keys(obj || {}).forEach(function (k) { var e = enc(obj[k]); ops[escKey(k)] = e === undefined ? null : e; });
+        return rest("PATCH", path, ops).then(function () {});
+      },
+      delete: function () { return rest("DELETE", path).then(function () {}); }
+    };
+  }
+  var db = {
+    collection: function (col) {
+      return {
+        get: function () { return readPath(base(col)).then(function (v) { return snapOf(col, v); }); },
+        onSnapshot: function (fn, err) {
+          return stream(root(col)).sub(col, function (node) { try { fn(snapOf(col, node)); } catch (e) { if (W.console) console.error(e); } }, err);
+        },
+        doc: function (id) { return docRef(col, id); }
+      };
+    },
+    doc: function (p) { var a = String(p).split("/"); return docRef(a[0], a.slice(1).join("/")); }
+  };
+
+  /* âges publics : calculés côté admin à partir des dates de naissance (qui restent privées) */
+  function ageOf(d) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(d || "")); if (!m) return null; var n = new Date(), a = n.getFullYear() - +m[1] - ((n.getMonth() + 1 < +m[2] || (n.getMonth() + 1 === +m[2] && n.getDate() < +m[3])) ? 1 : 0); return a >= 5 && a < 100 ? a : null; }
+  function watchAges() {
+    stream("pub").sub("ages", function (node) { agesPub = {}; if (node) Object.keys(node).forEach(function (k) { agesPub[unescKey(k)] = node[k]; }); });
+    if (!isAdmin) return;
+    stream("priv").sub("birth", function (node) {
+      var want = {};
+      if (node) Object.keys(node).forEach(function (k) { var b = dec(node[k]); var a = ageOf(b && b.d); if (a != null) want[k] = a; });
+      var cur = stream("pub").peek([escKey("ages")]) || {}, ops = {}, n = 0;
+      Object.keys(want).forEach(function (k) { if (cur[k] !== want[k]) { ops[k] = want[k]; n++; } });
+      Object.keys(cur).forEach(function (k) { if (!(k in want)) { ops[k] = null; n++; } });
+      if (n) rest("PATCH", "pub/ages", ops).catch(function () {});
+    });
+  }
+
+  /* ---------- window.claude ---------- */
+  var isAdmin = false;
+  var started = adminReady().then(function (ok) { isAdmin = !!ok; if (isAdmin) document.documentElement.classList.add("m30-admin"); watchAges(); return isAdmin; });
+  var visitor = (function () { try { var v = localStorage.getItem("m30-v"); if (!v) { v = "v" + Math.random().toString(36).slice(2, 12); localStorage.setItem("m30-v", v); } return v; } catch (e) { return "visiteur"; } })();
+  var api = {
+    db: function () { return db; },
+    user: function () { return { id: function () { return started.then(function (a) { return a ? C.adminUid : visitor; }); }, canEdit: function () { return started; }, name: function () { return started.then(function (a) { return a ? "Admin" : ""; }); } }; },
+    downloads: function () {
+      return { save: function (o) {
+        var u = URL.createObjectURL(o.data), a = document.createElement("a");
+        a.href = u; a.download = o.filename || "fichier"; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(u); }, 5000); return Promise.resolve();
+      } };
+    }
+  };
+  W.claude = { use: function (name) { return started.then(function () { return api[name] ? api[name]() : null; }); } };
+  W.M30FB = { enc: enc, dec: dec, escKey: escKey, base: base, rest: rest, token: token, signIn: signIn, signOut: signOut, isAdmin: function () { return started; }, readPath: readPath, ageOf: ageOf };
+
+  /* ---------- connexion admin : 30mfrance.fr/…/#connexion ---------- */
+  function loginUI() {
+    if (document.getElementById("m30-login")) return;
+    var d = document.createElement("div"); d.id = "m30-login";
+    d.innerHTML = '<style>#m30-login{position:fixed;inset:0;z-index:99999;background:rgba(7,15,28,.94);display:grid;place-items:center;padding:20px;font:500 16px Barlow,system-ui,sans-serif;color:#fff}#m30-login form{width:min(380px,100%);background:#0B1628;border:1px solid rgba(255,255,255,.12);border-radius:22px;padding:22px;display:flex;flex-direction:column;gap:12px}#m30-login h2{margin:0;font:700 30px "Barlow Condensed",sans-serif;text-transform:uppercase}#m30-login label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:#B9C6DA}#m30-login input{height:48px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:#070F1C;color:#fff;padding:0 14px;font:600 16px Barlow,sans-serif}#m30-login button{height:50px;border:0;border-radius:14px;font:700 16px Barlow,sans-serif;cursor:pointer}#m30-login .go{background:#C8102E;color:#fff}#m30-login .no{background:transparent;color:#B9C6DA;border:1px solid rgba(255,255,255,.2)}#m30-login p{margin:0;font-size:13px;color:#8FA3C2}#m30-login .er{color:#FF8A96;min-height:1em}</style>' +
+      '<form><h2>Connexion admin</h2><p>Compte Firebase de 30m FRANCE. Le mot de passe part directement chez Google.</p>' +
+      '<label>E-mail<input type="email" name="e" autocomplete="username" required></label>' +
+      '<label>Mot de passe<input type="password" name="p" autocomplete="current-password" required></label>' +
+      '<button class="go" type="submit">Se connecter</button><button class="no" type="button">Annuler</button><p class="er" role="alert"></p></form>';
+    document.body.appendChild(d);
+    var f = d.querySelector("form"), er = d.querySelector(".er"), go = d.querySelector(".go");
+    d.querySelector(".no").onclick = function () { location.hash = "accueil"; d.remove(); };
+    f.onsubmit = function (e) {
+      e.preventDefault(); er.textContent = ""; go.disabled = true; go.textContent = "Connexion…";
+      signIn(f.e.value.trim(), f.p.value).then(function (u) {
+        if (u !== C.adminUid) { signOut(); throw new Error("NOT_ADMIN"); }
+        location.hash = "accueil"; location.reload();
+      }).catch(function (x) {
+        var m = String(x && x.message);
+        er.textContent = /INVALID_LOGIN|INVALID_PASSWORD|EMAIL_NOT_FOUND/.test(m) ? "E-mail ou mot de passe incorrect." : /NOT_ADMIN/.test(m) ? "Ce compte n'est pas administrateur." : /TOO_MANY/.test(m) ? "Trop d'essais : patiente quelques minutes." : "Connexion impossible (" + m + ").";
+        go.disabled = false; go.textContent = "Se connecter";
+      });
+    };
+  }
+  function route() {
+    var h = (location.hash || "").replace(/^#/, "");
+    if (h === "connexion") { if (document.body) loginUI(); else document.addEventListener("DOMContentLoaded", loginUI); }
+    if (h === "deconnexion") { signOut(); location.hash = "accueil"; location.reload(); }
+  }
+  W.addEventListener("hashchange", route); route();
+})(window);

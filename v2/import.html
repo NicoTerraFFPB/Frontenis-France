@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Import des données · 30m FRANCE</title>
+<script>window.FB_CFG={apiKey:"AIzaSyDRuA3QNFNAgqmspizUsgmJRsKZba9kXN4",dbUrl:"https://m-france-default-rtdb.europe-west1.firebasedatabase.app",authUrl:"https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword",tokenUrl:"https://securetoken.googleapis.com/v1/token",adminUid:"el9mE60H7Gb7DYj9IW13HP0FGUq2"};</script>
+<script src="/v2/fb.js"></script>
+<style>
+body{margin:0;background:#070F1C;color:#fff;font:500 16px system-ui,sans-serif}
+main{max-width:560px;margin:0 auto;padding:24px 18px;display:flex;flex-direction:column;gap:14px}
+h1{margin:0;font-size:26px}
+.card{background:#0B1628;border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px}
+button,.file{height:50px;border:0;border-radius:14px;font:700 16px system-ui,sans-serif;cursor:pointer}
+.go{background:#C8102E;color:#fff}.go:disabled{opacity:.4}
+p{margin:0;color:#B9C6DA;font-size:14px;line-height:1.45}
+ul{margin:0;padding-left:18px;color:#DCE4F0;font-size:14px}
+.ok{color:#6BE39B}.ko{color:#FF8A96}
+a{color:#FFEB7A}
+</style>
+</head>
+<body>
+<main>
+  <h1>Copier les données dans Firebase</h1>
+  <div class="card" id="auth"><p>Vérification de ta connexion…</p></div>
+  <div class="card" id="step" hidden>
+    <p><b>1.</b> Choisis le fichier <b>30m-france-donnees.json</b> envoyé par Claude.</p>
+    <input type="file" id="f" accept=".json,application/json">
+    <ul id="sum"></ul>
+    <p><b>2.</b> Copie. Les collections listées sont remplacées dans Firebase ; l'appli sur Claude n'est pas touchée.</p>
+    <button class="go" id="go" disabled>Copier dans Firebase</button>
+    <ul id="log"></ul>
+  </div>
+</main>
+<script>
+(function(){
+  var F=window.M30FB,data=null,$=function(i){return document.getElementById(i)};
+  F.isAdmin().then(function(a){
+    if(!a){$("auth").innerHTML='<p class="ko">Tu n\'es pas connecté en admin.</p><p><a href="/v2/#connexion">Se connecter</a>, puis reviens sur cette page.</p>';return}
+    $("auth").innerHTML='<p class="ok">Connecté en admin.</p>';$("step").hidden=false;
+  });
+  $("f").onchange=function(){
+    var r=new FileReader();r.onload=function(){
+      try{data=JSON.parse(r.result);var c=data.collections||{};
+        $("sum").innerHTML=Object.keys(c).map(function(k){return "<li>"+k+" : "+Object.keys(c[k]).length+" fiche(s)</li>"}).join("");
+        $("go").disabled=false;
+      }catch(e){$("sum").innerHTML='<li class="ko">Fichier illisible.</li>'}
+    };r.readAsText(this.files[0]);
+  };
+  $("go").onclick=function(){
+    var c=data.collections||{},cols=Object.keys(c),i=0,log=$("log");$("go").disabled=true;log.innerHTML="";
+    var ages={};
+    function next(){
+      if(i>=cols.length){
+        F.rest("PUT","pub/ages",Object.keys(ages).length?ages:null).then(function(){
+          log.insertAdjacentHTML("beforeend",'<li class="ok">Terminé. <a href="/v2/">Ouvrir le site de test</a></li>')});
+        return}
+      var col=cols[i++],node={};
+      Object.keys(c[col]).forEach(function(id){node[F.escKey(id)]=F.enc(c[col][id]);
+        if(col==="birth"){var a=F.ageOf(c[col][id].d);if(a!=null)ages[F.escKey(id)]=a}});
+      F.rest("PUT",F.base(col),Object.keys(node).length?node:null).then(function(){
+        log.insertAdjacentHTML("beforeend",'<li class="ok">'+col+' : copié</li>');next();
+      },function(e){log.insertAdjacentHTML("beforeend",'<li class="ko">'+col+' : échec ('+e.message+')</li>');next()});
+    }
+    next();
+  };
+})();
+</script>
+</body>
+</html>

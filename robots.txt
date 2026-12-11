@@ -3,5 +3,6 @@ Allow: /
 Disallow: /sauvegarde/
 Disallow: /outil/
 Disallow: /test-direct/
+Disallow: /v2/
 
 Sitemap: https://30mfrance.fr/sitemap.xml
