@@ -41,6 +41,12 @@ body = re.sub(r'(["\'])documents/', r'\1/documents/', body)
 body = body.replace('"https://nicoterraffpb.github.io/Frontenis-France/"', '"https://30mfrance.fr/"')
 body = body.replace("https://nicoterraffpb.github.io/Frontenis-France/", "https://30mfrance.fr/")
 body = body.replace('const ES_URL="https://claude.ai/artifact/LE4HTNqmDcFey1LVWgsv3f"', "const ES_URL=location.origin+location.pathname")
+# le module joueurs lit les statistiques calculées par l'appli (classement, victoires, prochaines parties)
+HOOK = "\nstart();\n})();"
+if body.count(HOOK) == 1:
+    body = body.replace(HOOK, "\ntry{window.M30APP={playerData:playerData,upcoming:upcoming,ready:ready};}catch(e){}" + HOOK)
+else:
+    print("ATTENTION : point d'accroche M30APP introuvable")
 n = body.count('id="snap"')
 open(OUT, "w", encoding="utf-8").write(head + body + "\n</body></html>\n")
 print("ok", len(head + body), "octets ; bloc snap :", n)

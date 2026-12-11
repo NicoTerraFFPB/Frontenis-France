@@ -63,7 +63,12 @@
       auth = app.auth(); auth.languageCode = "fr";
       return new Promise(function (ok) {
         var first = true;
-        auth.onAuthStateChanged(function (u) { me = u; uData = null; if (u) loadUser().then(function () { if (first) { first = false; ok(auth); } draw(); }); else { if (first) { first = false; ok(auth); } draw(); } });
+        auth.onAuthStateChanged(function (u) {
+          me = u; uData = null; ext = { bourse: {}, recv: {}, sentSt: {}, at: 0 }; birthCache = null; tab = "acc";
+          try { if (u) localStorage.setItem("m30-joueur", "1"); else localStorage.removeItem("m30-joueur"); } catch (e) {}
+          if (u) loadUser().then(function () { if (first) { first = false; ok(auth); } draw(); if (uData && uData.pid) loadExtra().then(function () { if (cur === "me") draw(); }); });
+          else { if (first) { first = false; ok(auth); } draw(); badge(); }
+        });
       });
     });
     return authP;
@@ -137,6 +142,55 @@
     "@media (max-width:560px){#v-30m .m30-w:has(.m30-priv) .mj-d30{padding:0 10px}#v-30m .m30-w:has(.m30-priv) .mj-d30 span{display:none}}",
     "#gnav .gn-in>.gn-bl{min-width:0;overflow:hidden}#gnav .gn-in>.gn-bl .gn-brand{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
     ".mj-fl{display:block;margin-top:8px;font-size:12px;opacity:.8}.mj-fl a{color:inherit;text-decoration:underline;text-underline-offset:2px}",
+    "#mj .w.mj-in{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}",
+    "#mj h1,#mj h2,#mj h3{color:inherit!important;border:0!important;background:none!important;padding:0!important;box-shadow:none!important;-webkit-text-fill-color:currentColor}#mj h1::before,#mj h1::after,#mj h2::before,#mj h2::after{content:none!important;display:none!important}",
+    "#mj .w.mj-in>.er:not(:empty),#mj .w.mj-in>.ms:not(:empty){position:fixed;left:16px;right:16px;bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:3;max-width:528px;margin:0 auto;padding:12px 16px;border-radius:14px;background:#13284A;box-shadow:0 10px 30px rgba(0,0,0,.45);font-weight:600}",
+    "#mj .w.mj-in>.ms:not(:empty){background:#0F3A24;color:#B8F5CF}#mj .w.mj-in>.er:not(:empty){background:#4A1220;color:#FFC2CA}",
+    "#mj .k{display:block}#mj .mj-sec{margin:6px 0 -4px}",
+    ".mj-n{position:absolute;top:2px;right:0;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#FF4A5E;color:#fff;font:800 11px/18px Barlow,system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px #0B1628}",
+    ".mj-d30 .mj-n{top:-6px;right:-6px}.mj-dsh{position:relative}.mj-dsh .mj-n{position:static;margin-left:8px;display:inline-block}",
+    ".mj-door .mj-n~.mj-dot,.mj-d30 .mj-n~.mj-dot{display:none!important}",
+    "#mj .av.sm{width:46px;height:46px;font-size:18px}",
+    "#mj .mj-hd{display:flex;align-items:center;gap:12px}#mj .mj-hi{flex:1;display:flex;flex-direction:column;line-height:1.15}#mj .mj-hi span{font-size:13px;color:#8FA3C2}#mj .mj-hi b{font:700 24px 'Barlow Condensed','Arial Narrow',sans-serif;text-transform:uppercase;letter-spacing:.02em}",
+    "#mj .mj-bell{position:relative;width:46px;height:46px;border-radius:14px;border:0;background:rgba(255,255,255,.08);color:#fff;display:grid;place-items:center;cursor:pointer}#mj .mj-bell.on{background:#FFEB7A;color:#0B1628}",
+    "#mj .mj-bell i{position:absolute;top:6px;right:6px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#FF4A5E;color:#fff;font:800 11px/17px Barlow,sans-serif;font-style:normal;box-shadow:0 0 0 2px #070F1C}",
+    "#mj .mj-tb{position:fixed;left:0;right:0;bottom:0;z-index:2;display:grid;grid-template-columns:repeat(3,1fr);padding:8px 8px calc(10px + env(safe-area-inset-bottom,0px));background:rgba(11,22,40,.96);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid rgba(255,255,255,.1)}",
+    "#mj .mj-tb button{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0;border:0;background:none;color:#8FA3C2;font:600 12px Barlow,sans-serif;cursor:pointer;border-radius:12px}#mj .mj-tb button.on{color:#FFEB7A}#mj .mj-tb svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}",
+    "#mj .mj-tb button i{position:absolute;top:0;left:calc(50% + 6px);min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#FF4A5E;color:#fff;font:800 11px/17px Barlow,sans-serif;font-style:normal}",
+    "@media (min-width:640px){#mj .mj-tb{left:50%;right:auto;width:560px;transform:translateX(-50%);border:1px solid rgba(255,255,255,.1);border-bottom:0;border-radius:18px 18px 0 0}}",
+    "#mj .mj-season{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:14px;padding:20px;border-radius:22px;background:linear-gradient(140deg,#13284A,#0B1628 60%);border:1px solid rgba(255,255,255,.1);color:#fff;text-decoration:none}",
+    "#mj .mj-wm{position:absolute;right:-8px;top:-34px;font:700 170px/1 'Barlow Condensed','Arial Narrow',sans-serif;color:rgba(255,255,255,.04);pointer-events:none}",
+    "#mj .mj-g2{display:grid;grid-template-columns:1fr 1fr;gap:14px 12px}#mj .mj-g2>div{display:flex;flex-direction:column;gap:2px}#mj .mj-g2 b{font:700 40px/1 'Barlow Condensed','Arial Narrow',sans-serif}#mj .mj-g2 b.y{color:#FFEB7A}#mj .mj-g2 b sup{font-size:18px}#mj .mj-g2 b small{font-size:20px;color:#8FA3C2}#mj .mj-g2 span{font-size:13px;color:#B9C6DA}",
+    "#mj .mj-line{display:flex;align-items:center;gap:8px;font-size:14px;color:#DCE4F0}#mj .mj-more{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:#FFEB7A}",
+    "#mj .mj-cta{display:flex;flex-direction:column;gap:8px;padding:20px;border-radius:22px;background:linear-gradient(150deg,#D4153A,#A00D25);box-shadow:0 16px 36px rgba(200,16,46,.35)}",
+    "#mj .mj-cta-h{display:flex;justify-content:space-between;align-items:center}#mj .mj-live{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}#mj .mj-live::before{content:'';width:8px;height:8px;border-radius:50%;background:#fff;animation:mjp 1.6s infinite}",
+    "@keyframes mjp{50%{opacity:.25}}@media (prefers-reduced-motion:reduce){#mj .mj-live::before{animation:none}}",
+    "#mj .mj-pill{font:700 18px 'Barlow Condensed',sans-serif;background:rgba(0,0,0,.22);padding:3px 11px;border-radius:999px}",
+    "#mj .mj-cta h2{margin:2px 0 0;font:700 34px/.95 'Barlow Condensed','Arial Narrow',sans-serif;text-transform:uppercase}#mj .mj-cta>span{font-size:15px}#mj .mj-cta .mj-sub{font-size:13px;opacity:.85}",
+    "#mj .mj-ins{display:flex;flex-direction:column;gap:8px;margin-top:6px}#mj .mj-ins select{background:rgba(0,0,0,.25);border-color:rgba(255,255,255,.35)}#mj .mj-ins .b.g{justify-content:space-between;padding:0 18px}",
+    "#mj .mj-link{border:0;background:none;color:#fff;font:700 14px Barlow,sans-serif;display:flex;align-items:center;gap:6px;padding:6px 0;cursor:pointer;text-align:left}",
+    "#mj .mj-next{display:flex;flex-direction:column;gap:10px;padding:18px 20px;border-radius:22px;background:#0B1628;border:1px solid rgba(255,235,122,.25)}#mj .mj-cd{display:flex;align-items:center;gap:16px}#mj .mj-cd>b{font:700 44px/1 'Barlow Condensed',sans-serif;color:#FFEB7A;white-space:nowrap}#mj .mj-cd div{display:flex;flex-direction:column}#mj .mj-cd div span{font-size:13px;color:#B9C6DA}",
+    "#mj .mj-list{display:flex;flex-direction:column;gap:8px}#mj .mj-it,#mj .mj-sk{display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:16px;background:rgba(255,255,255,.05)}",
+    "#mj .mj-dt{width:50px;flex:none;text-align:center;display:flex;flex-direction:column}#mj .mj-dt b{font:700 24px/1 'Barlow Condensed',sans-serif}#mj .mj-dt span{font-size:12px;color:#8FA3C2}",
+    "#mj .mj-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}#mj .mj-tx>b{font-size:15px}#mj .mj-tx>span,#mj .mj-tx small{font-size:13px;color:#B9C6DA}",
+    "#mj .mj-st{flex:none;font-size:12px;font-weight:800;padding:5px 10px;border-radius:999px}#mj .mj-st.ok{background:rgba(46,204,113,.15);color:#6BE39B}#mj .mj-st.wait{background:rgba(255,176,32,.15);color:#FFD27A}#mj .mj-st.no{background:rgba(255,74,94,.15);color:#FF8A96}",
+    "#mj .mj-x{width:32px;height:32px;flex:none;border:0;border-radius:10px;background:rgba(255,255,255,.08);color:#fff;font-size:18px;cursor:pointer}",
+    "#mj .mj-prof{display:flex;align-items:center;gap:14px;text-align:left;padding:16px;border-radius:18px;border:1px dashed rgba(255,235,122,.4);background:rgba(255,235,122,.06);color:#fff;cursor:pointer;font:inherit}#mj .mj-prof div{flex:1;display:flex;flex-direction:column;gap:4px}#mj .mj-prof span{font-size:13px;color:#B9C6DA}",
+    "#mj .mj-prof i{width:46px;height:46px;flex:none;border-radius:50%;background:conic-gradient(#FFEB7A var(--p),rgba(255,255,255,.12) 0);-webkit-mask:radial-gradient(circle 16px,transparent 98%,#000 100%);mask:radial-gradient(circle 16px,transparent 98%,#000 100%)}",
+    "#mj .mj-hero2{display:flex;flex-direction:column;gap:6px}#mj .mj-hero2 h1{font-size:34px}",
+    "#mj .mj-invite{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:22px 18px;border-radius:24px;background:#0B1628;border:1px solid rgba(255,235,122,.45);box-shadow:0 0 0 6px rgba(255,235,122,.06)}",
+    "#mj .mj-invite h2{margin:0;font:700 30px/1 'Barlow Condensed',sans-serif;text-transform:uppercase}#mj .mj-invite p{margin:0}#mj .mj-invite .row{width:100%}",
+    "#mj .mj-duo{display:flex}#mj .mj-duo .av{width:58px;height:58px;border:4px solid #0B1628;font-size:22px}#mj .mj-duo .av+.av{margin-left:-14px;background:#C8102E}",
+    "#mj .mj-note{font-style:italic;color:#DCE4F0!important}",
+    "#mj .mj-chips{display:flex;gap:8px;overflow-x:auto}#mj .mj-chips button{flex:none;height:38px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:none;color:#fff;font:700 14px Barlow,sans-serif;cursor:pointer}#mj .mj-chips button.on{background:#fff;color:#0B1628}",
+    "#mj .mj-et{display:flex;flex-direction:column;padding:2px 2px 0}#mj .mj-et b{font:700 24px 'Barlow Condensed',sans-serif;text-transform:uppercase}#mj .mj-et span{font-size:13px;color:#B9C6DA}",
+    "#mj .mj-me.on{border-color:rgba(46,204,113,.45);background:rgba(46,204,113,.06)}#mj .mj-sw{display:flex;align-items:center;gap:12px}#mj .mj-sw div{flex:1;display:flex;flex-direction:column;gap:2px}#mj .mj-sw span{font-size:13px;color:#B9C6DA}",
+    "#mj .mj-tg{width:56px;height:32px;flex:none;border-radius:16px;border:0;background:rgba(255,255,255,.2);position:relative;cursor:pointer;transition:background .2s}#mj .mj-tg i{position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .2s cubic-bezier(.23,1,.32,1)}#mj .mj-tg.on{background:#2ECC71}#mj .mj-tg.on i{transform:translateX(24px)}",
+    "#mj .mj-wa{display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:18px;background:rgba(37,211,102,.1);border:1px solid rgba(37,211,102,.35)}#mj .mj-wa p{margin:0;color:#DCE4F0}#mj .b.wa{background:#25D366;color:#06210F}",
+    "#mj .mj-chs{display:flex;flex-wrap:wrap;gap:5px}#mj .mj-chs em{font-style:normal;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.08);color:#DCE4F0}",
+    "#mj .mj-sm{flex:none;height:38px;padding:0 14px;border-radius:12px;border:0;background:#FFEB7A;color:#0B1628;font:800 14px Barlow,sans-serif;cursor:pointer}#mj .mj-sm.off{background:rgba(255,255,255,.1);color:#fff;font-weight:700}",
+    "#mj .mj-nt{display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:16px;background:rgba(255,255,255,.04);border:0;color:#fff;text-align:left;font:inherit;cursor:pointer}#mj .mj-nt.new{background:rgba(255,235,122,.08);box-shadow:inset 3px 0 0 #FFEB7A}",
+    "#mj .mj-ni{width:40px;height:40px;flex:none;border-radius:12px;display:grid;place-items:center;font-size:18px;background:rgba(255,255,255,.08)}#mj .mj-ni.ok{color:#6BE39B}#mj .mj-ni.no{color:#FF8A96}",
     "@media print{#mj,.mj-door,.mj-fl{display:none}}"
   ].join("");
   document.head.appendChild(css);
@@ -168,6 +222,7 @@
     else if (uData.req) h = vWaiting();
     else h = vClaim();
     box.innerHTML = shell(h + '<p class="er" role="alert">' + esc(msg.er) + '</p><p class="ms" role="status">' + esc(msg.ms) + "</p>");
+    var wv = box.querySelector(".w"); if (wv && me && uData && uData.pid) wv.classList.add("mj-in");
     bind();
   }
   function head(k, t, p) { return '<div style="display:flex;flex-direction:column;gap:8px"><span class="k">' + k + "</span><h1>" + t + "</h1>" + (p ? "<p>" + p + "</p>" : "") + "</div>"; }
@@ -213,10 +268,198 @@
       (uData.status === "refuse" ? '<p class="er">Ta demande n\'a pas été acceptée. Contacte l\'organisation ou refais une demande.</p>' : "") +
       '<button class="b r" data-a="refresh">Actualiser</button><button class="b o" data-a="cancelReq">Modifier ma demande</button></div><button class="b o" data-a="out">Se déconnecter</button>' + delBtn();
   }
-  var birthCache = null;
+  var birthCache = null, tab = "acc", ext = { bourse: {}, recv: {}, sentSt: {}, at: 0 }, lastInvite = null;
+  /* ---------- données en plus pour le joueur relié : bourse, invitations ---------- */
+  function openTours() { return upcoming().filter(function (t) { return regState(t) === "open"; }); }
+  function loadExtra() {
+    if (!me || !uData || !uData.pid) return Promise.resolve();
+    var pid = uData.pid, tids = upcoming().map(function (t) { return t.id; }), sent = uData.sent || {};
+    var jobs = [call("GET", "bourse").then(function (d) { ext.bourse = d || {}; }, function () {})];
+    var recv = {}, sst = {};
+    tids.forEach(function (tid) {
+      var k = F.escKey(tid);
+      jobs.push(call("GET", "invit/" + k + "/" + F.escKey(pid)).then(function (d) { if (d) recv[tid] = d; }, function () {}));
+      Object.keys(sent[k] || {}).forEach(function (to) {
+        jobs.push(call("GET", "invit/" + k + "/" + to + "/" + F.escKey(pid)).then(function (d) { (sst[tid] = sst[tid] || {})[F.unescKey(to)] = d || { status: "annulee" }; }, function () {}));
+      });
+    });
+    return Promise.all(jobs).then(function () {
+      ext.recv = recv; ext.sentSt = sst; ext.at = Date.now();
+      /* invitation que j'ai envoyée et qui a été acceptée : je sors de la bourse de cette étape */
+      Object.keys(sst).forEach(function (tid) { Object.keys(sst[tid]).forEach(function (to) { if (sst[tid][to].status === "ok" && ext.bourse[F.escKey(tid)] && ext.bourse[F.escKey(tid)][F.escKey(pid)]) { call("DELETE", "bourse/" + F.escKey(tid) + "/" + F.escKey(pid)).catch(function () {}); delete ext.bourse[F.escKey(tid)][F.escKey(pid)]; } }); });
+      badge();
+    });
+  }
+  function pendingInv() {
+    var out = [];
+    Object.keys(ext.recv).forEach(function (tid) { var r = ext.recv[tid]; Object.keys(r || {}).forEach(function (f) { if (r[f] && r[f].status === "attente") out.push({ tid: tid, from: F.unescKey(f), at: r[f].at || 0, note: r[f].note || "" }); }); });
+    return out;
+  }
+  function notifs() {
+    if (!uData || !uData.pid) return [];
+    var out = [], tn = function (tid) { var t = tours.filter(function (x) { return x.id === tid; })[0]; return t ? (t.name || "l'étape") : "l'étape"; };
+    pendingInv().forEach(function (v) { out.push({ at: v.at, ic: "inv", t: "<b>" + esc(pName(pById(v.from)) || "Un joueur") + "</b> veut jouer avec toi à " + esc(tn(v.tid)), go: "bourse", hot: 1 }); });
+    var ins = uData.insc || {};
+    Object.keys(ins).forEach(function (k) { var r = ins[k]; if (!r || !r.maj) return; var tid = F.unescKey(k);
+      if (r.status === "ok") out.push({ at: r.maj, ic: "ok", t: "Ton inscription à " + esc(tn(tid)) + " avec <b>" + esc(pName(pById(r.partner)) || "ton partenaire") + "</b> est validée", go: "acc" });
+      if (r.status === "refuse") out.push({ at: r.maj, ic: "no", t: "Ta demande d'inscription à " + esc(tn(tid)) + " n'a pas été acceptée", go: "acc" }); });
+    Object.keys(ext.sentSt).forEach(function (tid) { Object.keys(ext.sentSt[tid]).forEach(function (to) { var r = ext.sentSt[tid][to]; if (!r || !r.maj) return;
+      if (r.status === "ok") out.push({ at: r.maj, ic: "ok", t: "<b>" + esc(pName(pById(to))) + "</b> a accepté ton invitation pour " + esc(tn(tid)), go: "acc" });
+      if (r.status === "non") out.push({ at: r.maj, ic: "no", t: "<b>" + esc(pName(pById(to))) + "</b> ne peut pas jouer avec toi à " + esc(tn(tid)), go: "bourse" }); }); });
+    if (uData.photo_ok) out.push({ at: uData.photo_ok, ic: "ph", t: "Ta photo est en ligne sur ta fiche", go: "fiche" });
+    if (uData.linked_at) out.push({ at: uData.linked_at, ic: "hi", t: "Bienvenue ! Ta fiche joueur est reliée à ton compte", go: "acc" });
+    return out.sort(function (a, b) { return b.at - a.at; });
+  }
+  function unread() { var vu = (uData && uData.vu) || 0; return notifs().filter(function (n) { return n.hot || n.at > vu; }).length; }
+  function badge() {
+    var n = me && uData && uData.pid ? unread() : 0;
+    document.querySelectorAll(".mj-door,.mj-d30,.mj-dsh").forEach(function (el) {
+      var b = el.querySelector(".mj-n");
+      if (!n) { if (b) b.remove(); return; }
+      if (!b) { b = document.createElement("b"); b.className = "mj-n"; el.appendChild(b); }
+      b.textContent = n > 9 ? "9+" : String(n);
+    });
+  }
+  /* ---------- petits outils d'affichage ---------- */
+  var MOIS2 = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+  function firstDay(txt) { var m = /(\d{1,2})(?:er)?\s+(?:(?:et|&|-|au)\s+\d{1,2}\s+)?([a-zéû]+)\s+(\d{4})/i.exec(String(txt || "")); if (!m) return null; var k = MOIS.indexOf(m[2].toLowerCase()); return k < 0 ? null : new Date(+m[3], MN[k], +m[1]); }
+  function jMinus(d) { if (!d) return ""; var t = new Date(); t.setHours(0, 0, 0, 0); var n = Math.round((d - t) / 864e5); return n > 1 ? "J-" + n : n === 1 ? "Demain" : n === 0 ? "Aujourd'hui" : ""; }
+  function ord(n) { return n == null ? "–" : n + (n === 1 ? "<sup>er</sup>" : "<sup>e</sup>"); }
+  function initials(p) { return (((p && p.first) || "").charAt(0) + ((p && p.last) || "").charAt(0)).toUpperCase() || "?"; }
+  function avS(p, cls) { return '<span class="av ' + (cls || "") + '">' + (p && p.photo ? '<img src="' + esc(p.photo) + '" alt="">' : esc(initials(p))) + "</span>"; }
+  var IC = {
+    bell: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg>',
+    home: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5.5 9.5V20h13V9.5"/></svg>',
+    hand: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3.2"/><circle cx="16.5" cy="9" r="2.6"/><path d="M2.5 20c.6-3.6 2.8-5.6 5.5-5.6s4.9 2 5.5 5.6"/><path d="M14 14.6c.8-.5 1.6-.7 2.5-.7 2.4 0 4.2 1.8 4.8 5"/></svg>',
+    user: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>',
+    trophy: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFEB7A" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6"/></svg>',
+    arrow: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+    wa: '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>'
+  };
+  function wa(text) { return "https://wa.me/?text=" + encodeURIComponent(text + " https://30mfrance.fr/#mon-espace"); }
+
+  /* ---------- Mon espace : en-tête + onglets ---------- */
   function vProfile() {
+    var p = pById(uData.pid) || {}, n = unread(), inv = pendingInv().length;
+    if (birthCache === null) { birthCache = ""; call("GET", "priv/birth/" + F.escKey(uData.pid)).then(function (b) { birthCache = (b && b.d) || ""; var i = $("#mj input[name=b]"); if (i && !i.value) i.value = birthCache; if (cur === "me" && tab === "acc") draw(); }, function () {}); }
+    if (!ext.at && !ext.loading) { ext.loading = 1; loadExtra().then(function () { ext.loading = 0; if (cur === "me") draw(); }); }
+    var body = tab === "bourse" ? vBourse() : tab === "fiche" ? vFiche() : tab === "notif" ? vNotif() : vHome();
+    return '<div class="mj-hd">' + avS(p, "sm") + '<div class="mj-hi"><span>Salut</span><b>' + esc(p.first || pName(p) || "") + '</b></div>' +
+      '<button class="mj-bell' + (tab === "notif" ? " on" : "") + '" data-tab="notif" aria-label="Notifications">' + IC.bell + (n ? '<i>' + (n > 9 ? "9+" : n) + "</i>" : "") + "</button></div>" +
+      body +
+      '<nav class="mj-tb" aria-label="Mon espace">' +
+      '<button data-tab="acc" class="' + (tab === "acc" ? "on" : "") + '">' + IC.home + "Accueil</button>" +
+      '<button data-tab="bourse" class="' + (tab === "bourse" ? "on" : "") + '">' + IC.hand + "Partenaires" + (inv ? "<i>" + inv + "</i>" : "") + "</button>" +
+      '<button data-tab="fiche" class="' + (tab === "fiche" ? "on" : "") + '">' + IC.user + "Ma fiche</button></nav>";
+  }
+  function myStats() { try { var A = W.M30APP; return A && A.ready() ? A.playerData(uData.pid) : null; } catch (e) { return null; } }
+  function myGames() { try { var A = W.M30APP; return A && A.ready() ? (A.upcoming(uData.pid) || []) : []; } catch (e) { return []; } }
+  function vHome() {
+    var pid = uData.pid, p = pById(pid) || {}, d = myStats(), ins = uData.insc || {}, h = "";
+    /* ma saison */
+    var st = d && d.st || {}, best = d && d.best;
+    h += '<a class="mj-season" href="#joueur-' + esc(pid) + '"><span class="mj-wm" aria-hidden="true">30</span><span class="k">Ma saison 26/27</span>' +
+      '<div class="mj-g2"><div><b class="y">' + (d ? (d.total || 0) : "–") + '</b><span>points Circuit Open</span></div><div><b>' + (d ? ord(d.rank) : "–") + '</b><span>au classement général</span></div>' +
+      '<div><b>' + (d ? (st.w || 0) + '<small>/' + (st.j || 0) + "</small>" : "–") + '</b><span>victoires' + (st.pct != null ? " · " + st.pct + " %" : "") + '</span></div><div><b>' + (best ? ord(best.place) : "–") + '</b><span>' + (best ? "meilleur résultat" : "pas encore de résultat") + "</span></div></div>" +
+      (d && d.nat ? '<div class="mj-line">' + IC.trophy + "National A · " + esc(d.nat.team) + (d.nat.rank ? " · " + d.nat.rank + (d.nat.rank === 1 ? "er" : "e") : "") + "</div>" : "") +
+      '<span class="mj-more">Toutes mes stats ' + IC.arrow + "</span></a>";
+    /* inscriptions ouvertes */
+    openTours().forEach(function (t) {
+      var mate = teamWith(t, pid), rq = ins[F.escKey(t.id)] || ins[t.id], r = REG[t.stage], end = r ? new Date(r.to[0], r.to[1], r.to[2]) : null;
+      if (mate || (rq && rq.status === "attente")) return;
+      h += '<div class="mj-cta"><div class="mj-cta-h"><span class="mj-live">Inscriptions ouvertes</span>' + (end ? '<span class="mj-pill">' + jMinus(end) + "</span>" : "") + "</div>" +
+        "<h2>" + esc(t.name || "Circuit Open") + "</h2><span>" + esc(t.date || "") + (t.place ? " · " + esc(t.place) : "") + "</span>" + (end ? '<span class="mj-sub">Clôture le ' + end.getDate() + " " + MOIS2[end.getMonth()] + "</span>" : "") +
+        '<div class="mj-ins">' + mateSelect(t) + '<button class="b g" data-ask="' + esc(t.id) + '">Inscrire mon équipe ' + IC.arrow + "</button></div>" +
+        '<button class="mj-link" data-tab="bourse">Pas de partenaire ? Va dans la bourse aux partenaires ' + IC.arrow + "</button></div>";
+    });
+    /* prochaines compétitions */
+    var items = [];
+    upcoming().forEach(function (t) {
+      var mate = teamWith(t, pid), rq = ins[F.escKey(t.id)] || ins[t.id];
+      if (mate) items.push({ d: firstDay(t.date), t: t.name, s: t.date + (t.place ? " · " + t.place : ""), tag: "Inscrit", cls: "ok", sub: "avec " + pName(pById(mate)) });
+      else if (rq && rq.status === "attente") items.push({ d: firstDay(t.date), t: t.name, s: t.date, tag: "En attente", cls: "wait", sub: "avec " + pName(pById(rq.partner)), cancel: t.id });
+      else if (rq && rq.status === "refuse") items.push({ d: firstDay(t.date), t: t.name, s: t.date, tag: "Refusée", cls: "no", sub: "contacte l'organisation" });
+    });
+    if (d && d.nat && natDays.length) natDays.forEach(function (x) { var dd = firstDay(x.date); if (dd && dd >= new Date(Date.now() - 864e5)) items.push({ d: dd, t: "National A · " + (x.place || ""), s: x.date, tag: "Équipe", cls: "ok", sub: d.nat.team }); });
+    items = items.filter(function (x) { return !x.d || x.d >= new Date(Date.now() - 2 * 864e5); }).sort(function (a, b) { return (a.d || 9e15) - (b.d || 9e15); });
+    if (items.length) {
+      var nx = items[0];
+      h += '<div class="mj-next"><span class="k">Ma prochaine compétition</span><div class="mj-cd"><b>' + (jMinus(nx.d) || "Bientôt") + "</b><div><b>" + esc(nx.t) + "</b><span>" + esc(nx.s) + "</span></div></div></div>";
+      h += '<span class="k mj-sec">Mes compétitions</span><div class="mj-list">' + items.map(function (x) {
+        return '<div class="mj-it"><div class="mj-dt"><b>' + (x.d ? x.d.getDate() : "?") + "</b><span>" + (x.d ? MOIS2[x.d.getMonth()] : "") + '</span></div><div class="mj-tx"><b>' + esc(x.t) + "</b><span>" + esc(x.sub || x.s) + '</span></div><span class="mj-st ' + x.cls + '">' + x.tag + "</span>" +
+          (x.cancel ? '<button class="mj-x" data-cancel="' + esc(x.cancel) + '" aria-label="Annuler la demande">×</button>' : "") + "</div>";
+      }).join("") + "</div>";
+    }
+    /* prochaines parties (jour de compétition) */
+    var g = myGames().slice(0, 3);
+    if (g.length) h += '<span class="k mj-sec">Mes prochaines parties</span><div class="mj-list">' + g.map(function (x) {
+      return '<div class="mj-it"><div class="mj-dt"><b>' + esc((x.h || "–").replace(":", "h")) + "</b><span>" + esc(x.day || "") + '</span></div><div class="mj-tx"><b>Contre ' + esc(x.opp) + "</b><span>" + esc(x.comp + " · " + x.round) + "</span></div></div>";
+    }).join("") + "</div>";
+    /* profil à compléter */
+    var have = [!!p.photo || !!uData.photo_att, !!p.club, !!p.hand, !!p.bio, !!birthCache], pc = Math.round(100 * have.filter(Boolean).length / have.length);
+    if (pc < 100) h += '<button class="mj-prof" data-tab="fiche"><div><b>Profil complété à ' + pc + ' %</b><span>' + (have[0] ? "" : "Ajoute ta photo, ") + "ton club, ta main forte et un mot de présentation : c'est ce que les autres joueurs voient.</span></div><i style=\"--p:" + pc + '%"></i></button>';
+    return h;
+  }
+  var natDays = [];
+  F.db.collection("nat").onSnapshot(function (sn) { var a = null; sn.docs.forEach(function (d) { if (d.id === "a") a = d.data(); }); natDays = (a && a.days) || []; });
+  function mateSelect(t, excl) {
+    var pid = uData.pid, taken = {}; regOf(t).forEach(function (r) { taken[r.p1] = 1; taken[r.p2] = 1; });
+    var opts = players.filter(function (p) { return p.id !== pid && !taken[p.id] && p.id !== excl; }).sort(function (a, b) { return norm(a.last).localeCompare(norm(b.last)); })
+      .map(function (p) { return '<option value="' + esc(p.id) + '">' + esc((p.last || "").toUpperCase() + " " + (p.first || "")) + "</option>"; }).join("");
+    return '<select data-mate="' + esc(t.id) + '" aria-label="Mon partenaire"><option value="">Choisir mon partenaire</option>' + opts + "</select>";
+  }
+
+  /* ---------- bourse aux partenaires ---------- */
+  var bTid = null;
+  function vBourse() {
+    var pid = uData.pid, list = openTours(), h = '<div class="mj-hero2"><span class="k">Bourse aux partenaires</span><h1>Trouve ton binôme</h1><p>Signale que tu cherches un partenaire, ou invite un joueur. Quand il accepte, la demande d\'inscription part à l\'organisation.</p></div>';
+    var inv = pendingInv();
+    if (inv.length) h += inv.map(function (v) {
+      var f = pById(v.from) || {}, t = tours.filter(function (x) { return x.id === v.tid; })[0] || {};
+      return '<div class="mj-invite"><span class="mj-duo">' + avS(f) + avS(pById(pid)) + '</span><h2>On joue ensemble&nbsp;?</h2><p><b>' + esc(pName(f)) + "</b> t'invite pour " + esc(t.name || "l'étape") + (t.date ? " · " + esc(t.date) : "") + "</p>" + (v.note ? '<p class="mj-note">« ' + esc(v.note) + " »</p>" : "") +
+        '<div class="row"><button class="b ok" data-acc="' + esc(v.tid) + "|" + esc(v.from) + '">Accepter</button><button class="b o" data-ref="' + esc(v.tid) + "|" + esc(v.from) + '">Refuser</button></div></div>';
+    }).join("");
+    if (!list.length) return h + '<div class="card"><p>Aucune inscription ouverte pour le moment. La bourse rouvrira avec les prochaines inscriptions.</p></div>';
+    if (!bTid || !list.some(function (t) { return t.id === bTid; })) bTid = list[0].id;
+    var t = list.filter(function (x) { return x.id === bTid; })[0], tk = F.escKey(t.id), mate = teamWith(t, pid), ins = uData.insc || {}, rq = ins[tk] || ins[t.id];
+    if (list.length > 1) h += '<div class="mj-chips">' + list.map(function (x) { return '<button data-bt="' + esc(x.id) + '" class="' + (x.id === bTid ? "on" : "") + '">' + esc(x.name || x.id) + "</button>"; }).join("") + "</div>";
+    h += '<div class="mj-et"><b>' + esc(t.name || "") + "</b><span>" + esc(t.date || "") + (t.place ? " · " + esc(t.place) : "") + "</span></div>";
+    if (mate) return h + '<div class="card"><span class="tag" style="background:rgba(46,204,113,.15);color:#6BE39B">Tu es inscrit avec ' + esc(pName(pById(mate))) + "</span><p>Bonne étape !</p></div>";
+    if (rq && rq.status === "attente") return h + '<div class="card"><span class="tag">Demande d\'inscription envoyée avec ' + esc(pName(pById(rq.partner))) + "</span><p>L'organisation valide bientôt ton équipe.</p></div>";
+    var B = ext.bourse[tk] || {}, mine = B[F.escKey(pid)], sent = (ext.sentSt[t.id] || {}), taken = {};
+    regOf(t).forEach(function (r) { taken[r.p1] = 1; taken[r.p2] = 1; });
+    h += '<div class="card mj-me' + (mine ? " on" : "") + '"><div class="mj-sw"><div><b>Je cherche un partenaire</b><span>' + (mine ? "Tu es visible des autres joueurs." : "Les autres joueurs connectés te verront dans la liste.") + "</span></div>" +
+      '<button class="mj-tg' + (mine ? " on" : "") + '" data-seek="' + (mine ? "0" : "1") + '" role="switch" aria-checked="' + (mine ? "true" : "false") + '" aria-label="Je cherche un partenaire"><i></i></button></div>' +
+      '<label>Un petit mot (facultatif)<input data-seeknote maxlength="140" value="' + esc((mine && mine.note) || "") + '" placeholder="Ex. : gaucher, dispo pour les deux jours"></label>' + (mine ? '<button class="b o" data-seek="2">Mettre à jour mon mot</button>' : "") + "</div>";
+    if (lastInvite && lastInvite.tid === t.id) h += '<div class="mj-wa"><p>Invitation envoyée à <b>' + esc(pName(pById(lastInvite.to))) + '</b>. Préviens-le :</p><a class="b wa" target="_blank" rel="noopener" href="' + esc(wa("Salut " + ((pById(lastInvite.to) || {}).first || "") + ", je t'ai invité à jouer " + (t.name || "l'étape") + " avec moi. Réponds-moi dans Mon espace :")) + '">' + IC.wa + "Prévenir sur WhatsApp</a></div>";
+    var seekers = Object.keys(B).map(F.unescKey).filter(function (x) { return x !== pid && !taken[x]; });
+    h += '<span class="k mj-sec">Ils cherchent un partenaire (' + seekers.length + ")</span>";
+    h += seekers.length ? '<div class="mj-list">' + seekers.map(function (x) {
+      var q = pById(x) || {}, e = B[F.escKey(x)] || {}, s = sent[x];
+      var chips = [q.club, q.hand === "G" ? "Gaucher" : q.hand === "D" ? "Droitier" : "", q.age ? q.age + " ans" : ""].filter(Boolean).map(function (c) { return "<em>" + esc(c) + "</em>"; }).join("");
+      return '<div class="mj-sk">' + avS(q) + '<div class="mj-tx"><b>' + esc(pName(q) || "Joueur") + "</b>" + (chips ? '<span class="mj-chs">' + chips + "</span>" : "") + (e.note ? '<span class="mj-note">« ' + esc(e.note) + " »</span>" : "") + "</div>" +
+        (s && s.status === "attente" ? '<button class="mj-sm off" data-unsend="' + esc(t.id) + "|" + esc(x) + '">Invité · annuler</button>' : s && s.status === "non" ? '<span class="mj-st no">Refusé</span>' : '<button class="mj-sm" data-inv="' + esc(t.id) + "|" + esc(x) + '">Inviter</button>') + "</div>";
+    }).join("") + "</div>" : '<div class="card"><p>Personne pour l\'instant. Active « Je cherche un partenaire » pour apparaître ici.</p></div>';
+    var others = Object.keys(sent).filter(function (x) { return seekers.indexOf(x) < 0 && sent[x] && sent[x].status === "attente"; });
+    if (others.length) h += '<span class="k mj-sec">Mes invitations envoyées</span><div class="mj-list">' + others.map(function (x) { return '<div class="mj-sk">' + avS(pById(x)) + '<div class="mj-tx"><b>' + esc(pName(pById(x))) + '</b><span>En attente de sa réponse</span></div><button class="mj-sm off" data-unsend="' + esc(t.id) + "|" + esc(x) + '">Annuler</button></div>'; }).join("") + "</div>";
+    h += '<div class="card"><b>Inviter un autre joueur</b>' + mateSelect(t) + '<button class="b r" data-invsel="' + esc(t.id) + '">Envoyer l\'invitation</button></div>';
+    return h;
+  }
+
+  /* ---------- notifications ---------- */
+  function vNotif() {
+    var L = notifs(), vu = (uData && uData.vu) || 0;
+    if (!ext.vuSet) { ext.vuSet = 1; ext.vuPrev = vu; call("PUT", "users/" + me.uid + "/vu", Date.now()).then(function () { uData.vu = Date.now(); badge(); }, function () {}); }
+    var ICN = { inv: "🤝", ok: "✓", no: "✕", ph: "📷", hi: "👋" };
+    return '<div class="mj-hero2"><span class="k">Notifications</span><h1>Quoi de neuf ?</h1></div>' + (L.length ? '<div class="mj-list">' + L.map(function (n) {
+      return '<button class="mj-nt' + (n.hot || n.at > (ext.vuPrev || 0) ? " new" : "") + '" data-tab="' + n.go + '"><span class="mj-ni ' + n.ic + '">' + ICN[n.ic] + '</span><span class="mj-tx"><span>' + n.t + "</span><small>" + ago(n.at) + "</small></span></button>";
+    }).join("") + "</div>" : '<div class="card"><p>Rien de nouveau pour le moment.</p></div>');
+  }
+  function ago(t) { var s = (Date.now() - t) / 1000; if (s < 3600) return "il y a " + Math.max(1, Math.round(s / 60)) + " min"; if (s < 86400) return "il y a " + Math.round(s / 3600) + " h"; var d = new Date(t); return "le " + d.getDate() + " " + MOIS2[d.getMonth()]; }
+
+  /* ---------- ma fiche ---------- */
+  function vFiche() {
     var p = pById(uData.pid) || {}, hand = p.hand || "", pend = uData.photo_att;
-    if (birthCache === null) { birthCache = ""; call("GET", "priv/birth/" + F.escKey(uData.pid)).then(function (b) { birthCache = (b && b.d) || ""; var i = $("#mj input[name=b]"); if (i && !i.value) i.value = birthCache; }, function () {}); }
     return '<div class="card big" style="flex-direction:row;align-items:center">' + av(p) + '<div style="display:flex;flex-direction:column;gap:4px;min-width:0"><span class="k">Ma fiche</span><h1 style="font-size:30px">' + esc(pName(p) || "Joueur") + '</h1><a href="#joueur-' + esc(uData.pid) + '">Voir ma fiche publique</a></div></div>' +
       '<div class="card"><b>Ma photo</b>' + (pend ? '<div class="row" style="align-items:center"><img class="ph" src="' + esc(pend) + '" alt="Photo en attente"><span class="tag">En attente de validation</span></div>' : "") +
       '<label class="b o" style="flex-direction:row;cursor:pointer">Choisir une photo<input type="file" accept="image/*" data-photo hidden></label><p style="font-size:13px">Une photo de face, bien éclairée. Elle apparaît après validation par l\'organisation.</p></div>' +
@@ -224,31 +467,8 @@
       '<label>Club<input name="club" maxlength="60" value="' + esc(p.club || "") + '"></label>' +
       '<label>Présentation (300 caractères max.)<textarea name="bio" maxlength="300">' + esc(p.bio || "") + "</textarea></label>" +
       '<label>Date de naissance (privée : seul ton âge s\'affiche)<input name="b" type="date" value="' + esc(birthCache || "") + '"></label>' +
-      '<button class="b r" type="submit">Enregistrer</button></form>' + vInsc() +
+      '<button class="b r" type="submit">Enregistrer</button></form>' +
       '<button class="b o" data-a="out">Se déconnecter</button>' + delBtn();
-  }
-  function vInsc() {
-    var pid = uData.pid, ins = uData.insc || {}, list = upcoming();
-    var h = '<div class="card"><b>M\'inscrire à une compétition</b><p style="font-size:13px">Circuit Open : choisis ton partenaire, l\'organisation valide ton inscription.</p>';
-    if (!list.length) return h + "<p>Aucune étape à venir pour le moment.</p></div>";
-    list.forEach(function (t) {
-      var mate = teamWith(t, pid), rq = ins[t.id], st = regState(t), open = st === "open";
-      h += '<div class="li"><b>' + esc(tLabel(t)) + "</b>";
-      if (mate) h += '<span class="tag" style="background:rgba(46,204,113,.15);color:#6BE39B">Inscrit avec ' + esc(pName(pById(mate)) || "ton partenaire") + "</span>";
-      else if (rq && rq.status === "attente") h += '<span class="tag">Demande envoyée avec ' + esc(pName(pById(rq.partner)) || "?") + " · en attente</span>" + '<button class="b o" data-cancel="' + esc(t.id) + '">Annuler ma demande</button>';
-      else if (!open) h += "<p>" + (st === "soon" ? "Inscriptions bientôt ouvertes (après l'étape précédente)." : "Inscriptions fermées.") + "</p>";
-      else {
-        if (rq && rq.status === "refuse") h += '<p class="er">Ta demande précédente n\'a pas été acceptée. Contacte l\'organisation si besoin.</p>';
-        var taken = {}; regOf(t).forEach(function (r) { taken[r.p1] = 1; taken[r.p2] = 1; });
-        var opts = players.filter(function (p) { return p.id !== pid && !taken[p.id]; }).sort(function (a, b) { return norm(a.last).localeCompare(norm(b.last)); })
-          .map(function (p) { return '<option value="' + esc(p.id) + '">' + esc((p.last || "").toUpperCase() + " " + (p.first || "")) + "</option>"; }).join("");
-        h += '<label>Mon partenaire<select data-mate="' + esc(t.id) + '"><option value="">— choisir —</option>' + opts + "</select></label>" +
-          '<p style="font-size:13px">Ton partenaire n\'est pas dans la liste ? Écris à l\'organisation.</p>' +
-          '<button class="b r" data-ask="' + esc(t.id) + '">Demander l\'inscription</button>';
-      }
-      h += "</div>";
-    });
-    return h + "</div>";
   }
   function delBtn() { return '<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px"><a href="/donnees-personnelles/" target="_blank" rel="noopener">Données personnelles</a><a href="#" data-a="del" style="color:#FF8A96">Supprimer mon compte</a></div>'; }
   function av(p) { var ini = ((p.first || "").charAt(0) + (p.last || "").charAt(0)).toUpperCase() || "?"; return '<span class="av">' + (p.photo ? '<img src="' + esc(p.photo) + '" alt="">' : esc(ini)) + "</span>"; }
@@ -256,14 +476,21 @@
   /* la page d'attente vérifie toute seule toutes les 10 s si l'admin a validé */
   setInterval(function () {
     if (cur !== "me" || !me || !uData || document.hidden) return;
-    if (uData.pid) { var w = uData.insc || {}, pend = Object.keys(w).some(function (k) { return w[k] && w[k].status === "attente"; }); if (!pend) return; var before = JSON.stringify(w); loadUser().then(function () { if (JSON.stringify(uData.insc || {}) !== before) draw(); }); return; }
+    if (uData.pid) { var before = JSON.stringify([uData, ext.recv, ext.sentSt, ext.bourse]); loadUser().then(loadExtra).then(function () { if (JSON.stringify([uData, ext.recv, ext.sentSt, ext.bourse]) !== before && !(document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && box && box.contains(document.activeElement))) draw(); }); return; }
     if (!uData.req) return;
     loadUser().then(function () { if (uData && (uData.pid || uData.status === "refuse")) { say(); draw(); } });
-  }, 10000);
+  }, 15000);
+  /* hors de Mon espace : pastille sur la porte toutes les minutes */
+  setInterval(function () { if (cur !== "me" && me && uData && uData.pid && !document.hidden) loadUser().then(loadExtra); }, 60000);
+  try { if (localStorage.getItem("m30-joueur")) setTimeout(function () { getAuth(); }, 1500); } catch (e) {}
 
   /* ---------- actions joueur ---------- */
   var handSel = null;
-  function say(er, ms) { msg.er = er || ""; msg.ms = ms || ""; var a = $("#mj .er"), b = $("#mj .ms"); if (a) a.textContent = msg.er; if (b) b.textContent = msg.ms; }
+  var sayT = 0;
+  function say(er, ms) {
+    msg.er = er || ""; msg.ms = ms || ""; var a = $("#mj .er"), b = $("#mj .ms"); if (a) a.textContent = msg.er; if (b) b.textContent = msg.ms;
+    clearTimeout(sayT); if (msg.er || msg.ms) sayT = setTimeout(function () { if (me && uData && uData.pid) say(); }, msg.er ? 7000 : 4000);
+  }
   function busy(btn, on, txt) { if (!btn) return; if (on) { btn.dataset.t = btn.textContent; btn.disabled = true; btn.textContent = txt || "Un instant…"; } else { btn.disabled = false; if (btn.dataset.t) btn.textContent = btn.dataset.t; } }
   function ensureUser(extra) {
     var o = { email: me.email || "", name: me.displayName || (uData && uData.name) || "", created: (uData && uData.created) || Date.now() };
@@ -280,10 +507,37 @@
     box.querySelectorAll("[data-ask]").forEach(function (b) { b.onclick = function (e) {
       e.preventDefault(); var tid = b.dataset.ask, sel = box.querySelector('[data-mate="' + tid + '"]'), mate = sel && sel.value;
       if (!mate) { say("Choisis d'abord ton partenaire."); return; }
-      busy(b, true); call("PUT", "users/" + me.uid + "/insc/" + F.escKey(tid), { partner: mate, at: Date.now(), status: "attente" }).then(loadUser).then(function () { draw(); say("", "Demande envoyée. Tu verras ici quand elle sera validée."); }, function (er) { busy(b, false); say(errMsg(er)); });
+      busy(b, true); call("PUT", "users/" + me.uid + "/insc/" + F.escKey(tid), { partner: mate, at: Date.now(), status: "attente" }).then(loadUser).then(function () { draw(); say("", "Demande envoyée. Tu seras prévenu ici quand elle sera validée."); }, function (er) { busy(b, false); say(errMsg(er)); });
     }; });
     box.querySelectorAll("[data-cancel]").forEach(function (b) { b.onclick = function (e) {
       e.preventDefault(); busy(b, true); call("DELETE", "users/" + me.uid + "/insc/" + F.escKey(b.dataset.cancel)).then(loadUser).then(function () { draw(); say("", "Demande annulée."); }, function (er) { busy(b, false); say(errMsg(er)); });
+    }; });
+    box.querySelectorAll("[data-tab]").forEach(function (b) { b.onclick = function (e) { e.preventDefault(); if (b.dataset.tab !== "notif") ext.vuSet = 0; tab = b.dataset.tab; lastInvite = tab === "bourse" ? lastInvite : null; say(); draw(); var w = box.querySelector(".w"); box.scrollTop = 0; if (tab === "bourse" || tab === "notif") loadExtra().then(function () { if (cur === "me") draw(); }); }; });
+    box.querySelectorAll("[data-bt]").forEach(function (b) { b.onclick = function () { bTid = b.dataset.bt; lastInvite = null; draw(); }; });
+    box.querySelectorAll("[data-seek]").forEach(function (b) { b.onclick = function (e) {
+      e.preventDefault(); var v = b.dataset.seek, path = "bourse/" + F.escKey(bTid) + "/" + F.escKey(uData.pid), inp = box.querySelector("[data-seeknote]"), note = inp ? inp.value.trim().slice(0, 140) : "";
+      busy(b, true);
+      (v === "0" ? call("DELETE", path) : call("PUT", path, { note: note, at: Date.now() })).then(function () { return loadExtra(); }).then(function () { draw(); say("", v === "0" ? "Tu n'apparais plus dans la bourse." : v === "2" ? "Ton mot est à jour." : "C'est noté : les autres joueurs te voient maintenant."); }, function (er) { busy(b, false); say(errMsg(er)); });
+    }; });
+    function invite(tid, to, b) {
+      var k = F.escKey(tid), me_ = F.escKey(uData.pid), inp = box.querySelector("[data-seeknote]");
+      busy(b, true);
+      call("PUT", "invit/" + k + "/" + F.escKey(to) + "/" + me_, { at: Date.now(), status: "attente", note: inp ? inp.value.trim().slice(0, 140) : "" })
+        .then(function () { return call("PUT", "users/" + me.uid + "/sent/" + k + "/" + F.escKey(to), Date.now()); })
+        .then(loadUser).then(loadExtra).then(function () { lastInvite = { tid: tid, to: to }; draw(); say("", "Invitation envoyée."); }, function (er) { busy(b, false); say(errMsg(er)); });
+    }
+    box.querySelectorAll("[data-inv]").forEach(function (b) { b.onclick = function (e) { e.preventDefault(); var x = b.dataset.inv.split("|"); invite(x[0], x[1], b); }; });
+    box.querySelectorAll("[data-invsel]").forEach(function (b) { b.onclick = function (e) { e.preventDefault(); var tid = b.dataset.invsel, sel = box.querySelector('[data-mate="' + tid + '"]'); if (!sel || !sel.value) { say("Choisis d'abord le joueur à inviter."); return; } invite(tid, sel.value, b); }; });
+    box.querySelectorAll("[data-unsend]").forEach(function (b) { b.onclick = function (e) {
+      e.preventDefault(); var x = b.dataset.unsend.split("|"), k = F.escKey(x[0]); busy(b, true);
+      call("DELETE", "invit/" + k + "/" + F.escKey(x[1]) + "/" + F.escKey(uData.pid)).then(function () { return call("DELETE", "users/" + me.uid + "/sent/" + k + "/" + F.escKey(x[1])); }).then(loadUser).then(loadExtra).then(function () { lastInvite = null; draw(); say("", "Invitation annulée."); }, function (er) { busy(b, false); say(errMsg(er)); });
+    }; });
+    box.querySelectorAll("[data-acc],[data-ref]").forEach(function (b) { b.onclick = function (e) {
+      e.preventDefault(); var yes = !!b.dataset.acc, x = (b.dataset.acc || b.dataset.ref).split("|"), k = F.escKey(x[0]), from = x[1], now = Date.now(); busy(b, true);
+      var p = call("PATCH", "invit/" + k + "/" + F.escKey(uData.pid) + "/" + F.escKey(from), { status: yes ? "ok" : "non", maj: now });
+      if (yes) p = p.then(function () { return call("PUT", "users/" + me.uid + "/insc/" + k, { partner: from, at: now, status: "attente", via: "bourse" }); })
+        .then(function () { return call("DELETE", "bourse/" + k + "/" + F.escKey(uData.pid)).catch(function () {}); });
+      p.then(loadUser).then(loadExtra).then(function () { tab = yes ? "acc" : "bourse"; draw(); say("", yes ? "C'est parti ! Votre demande d'inscription est envoyée à l'organisation." : "Invitation refusée."); }, function (er) { busy(b, false); say(errMsg(er)); });
     }; });
     var ph = $("#mj [data-photo]"); if (ph) ph.onchange = function () { if (ph.files[0]) photo(ph.files[0]); };
   }
@@ -422,19 +676,19 @@
       var a = teamWith(t, r.pid), c = teamWith(t, r.mate);
       if (a || c) { alertMsg((a ? pName(pById(r.pid)) : pName(pById(r.mate))) + " est déjà inscrit sur cette étape."); return; }
       var id = "j" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), regs = {}; regs[r.tid] = { p1: r.pid, p2: r.mate, createdAt: Date.now() };
-      go(F.rest("PUT", "pub/entries/" + F.escKey(id), F.enc({ regs: regs, by: "espace-joueurs" })).then(function () { return F.rest("PATCH", "users/" + r.uid + "/insc/" + r.tk, { status: "ok" }); }),
+      go(F.rest("PUT", "pub/entries/" + F.escKey(id), F.enc({ regs: regs, by: "espace-joueurs" })).then(function () { return F.rest("PATCH", "users/" + r.uid + "/insc/" + r.tk, { status: "ok", maj: Date.now() }); }),
         "Inscription validée : " + pName(pById(r.pid)) + " et " + pName(pById(r.mate)) + " sont inscrits.", b);
     }; });
-    box.querySelectorAll("[data-ino]").forEach(function (b) { b.onclick = function () { var r = IL[+b.dataset.ino]; go(F.rest("PATCH", "users/" + r.uid + "/insc/" + r.tk, { status: "refuse" }), "Demande d'inscription refusée.", b); }; });
+    box.querySelectorAll("[data-ino]").forEach(function (b) { b.onclick = function () { var r = IL[+b.dataset.ino]; go(F.rest("PATCH", "users/" + r.uid + "/insc/" + r.tk, { status: "refuse", maj: Date.now() }), "Demande d'inscription refusée.", b); }; });
     var ob = box.querySelector("[data-open]");
     if (ob) ob.onclick = function () { var v = ob.dataset.open === "1"; if (v && !confirm("Rendre le bouton « Mon espace » visible pour tous les visiteurs ?")) return; go(F.rest("PATCH", "pub/siteconf/site", { espace: v }), v ? "Le bouton « Mon espace » est visible pour tout le monde." : "Le bouton « Mon espace » est de nouveau caché.", ob); };
-    box.querySelectorAll("[data-link]").forEach(function (b) { b.onclick = function () { var id = b.dataset.link, v = box.querySelector('[data-sel="' + id + '"]').value; if (!v) { alertMsg("Choisis d'abord la fiche à relier dans la liste."); return; } go(F.rest("PATCH", "users/" + id, { pid: v, status: "ok", req: null }), "Validé : le compte est relié à la fiche de " + (pName(pById(v)) || v) + ". Le joueur voit sa fiche dans les 10 secondes.", b); }; });
+    box.querySelectorAll("[data-link]").forEach(function (b) { b.onclick = function () { var id = b.dataset.link, v = box.querySelector('[data-sel="' + id + '"]').value; if (!v) { alertMsg("Choisis d'abord la fiche à relier dans la liste."); return; } go(F.rest("PATCH", "users/" + id, { pid: v, status: "ok", req: null, linked_at: Date.now() }), "Validé : le compte est relié à la fiche de " + (pName(pById(v)) || v) + ". Le joueur voit sa fiche dans les 10 secondes.", b); }; });
     box.querySelectorAll("[data-ref]").forEach(function (b) { b.onclick = function () { go(F.rest("PATCH", "users/" + b.dataset.ref, { status: "refuse" }), "Demande refusée.", b); }; });
     box.querySelectorAll("[data-new]").forEach(function (b) { b.onclick = function () {
       var u = users[b.dataset.new], r = u.req || {}, pid = "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-      go(F.rest("PUT", "pub/players/" + pid, F.enc({ first: r.first || "", last: (r.last || "").toUpperCase() })).then(function () { return F.rest("PATCH", "users/" + b.dataset.new, { pid: pid, status: "ok", req: null }); }), "Fiche créée et compte validé.", b);
+      go(F.rest("PUT", "pub/players/" + pid, F.enc({ first: r.first || "", last: (r.last || "").toUpperCase() })).then(function () { return F.rest("PATCH", "users/" + b.dataset.new, { pid: pid, status: "ok", req: null, linked_at: Date.now() }); }), "Fiche créée et compte validé.", b);
     }; });
-    box.querySelectorAll("[data-phok]").forEach(function (b) { b.onclick = function () { var u = users[b.dataset.phok]; go(F.rest("PATCH", "pub/players/" + F.escKey(u.pid), { photo: u.photo_att, photo_j: 1 }).then(function () { return F.rest("PATCH", "users/" + b.dataset.phok, { photo_att: null, photo_at: null }); }), "Photo validée : elle est en ligne.", b); }; });
+    box.querySelectorAll("[data-phok]").forEach(function (b) { b.onclick = function () { var u = users[b.dataset.phok]; go(F.rest("PATCH", "pub/players/" + F.escKey(u.pid), { photo: u.photo_att, photo_j: 1 }).then(function () { return F.rest("PATCH", "users/" + b.dataset.phok, { photo_att: null, photo_at: null, photo_ok: Date.now() }); }), "Photo validée : elle est en ligne.", b); }; });
     box.querySelectorAll("[data-phno]").forEach(function (b) { b.onclick = function () { go(F.rest("PATCH", "users/" + b.dataset.phno, { photo_att: null, photo_at: null }), "Photo refusée.", b); }; });
     box.querySelectorAll("[data-unl]").forEach(function (b) { b.onclick = function () { if (confirm("Délier ce compte de sa fiche ?")) go(F.rest("PATCH", "users/" + b.dataset.unl, { pid: null, status: null }), "Compte délié.", b); }; });
   }
@@ -488,7 +742,7 @@
       tools.insertBefore(el, tools.firstChild);
     }
     el.classList.toggle("mj-prev", !siteOpen);
-    door30(show); doorSheet(show);
+    door30(show); doorSheet(show); badge();
   }
   /* accueil 30m FRANCE : bouton « Mon espace » en haut à droite */
   function door30(show) {
