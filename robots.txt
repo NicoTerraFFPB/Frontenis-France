@@ -1,8 +1,11 @@
 User-agent: *
 Allow: /
 Disallow: /sauvegarde/
+Disallow: /sauvegarde-firebase/
 Disallow: /outil/
 Disallow: /test-direct/
 Disallow: /v2/
+Allow: /v2/fb.js
+Allow: /v2/joueurs.js
 
 Sitemap: https://30mfrance.fr/sitemap.xml

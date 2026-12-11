@@ -101,7 +101,14 @@
     "#mj .ph{width:120px;height:120px;border-radius:14px;object-fit:cover}",
     ".mj-pf{margin:18px 0;padding:14px 16px;border-radius:16px;background:rgba(0,85,164,.12);border:1px solid rgba(0,85,164,.3);display:flex;flex-direction:column;gap:6px}",
     ".mj-pf b{font-size:13px;letter-spacing:.08em;text-transform:uppercase;opacity:.75}.mj-pf p{margin:0;line-height:1.45}",
-    "@media print{#mj{display:none}}"
+    ".mj-door{position:relative;text-decoration:none;width:auto!important;min-width:42px;padding:0 8px;grid-auto-flow:column;gap:7px;align-items:center}",
+    ".mj-door .mj-dl{display:none;font:700 14px Barlow,system-ui,sans-serif;white-space:nowrap}",
+    "@media (min-width:1100px){.mj-door .mj-dl{display:inline}}",
+    ".mj-door .mj-dot{display:none;position:absolute;top:7px;right:6px;width:8px;height:8px;border-radius:50%;background:#FFEB7A;box-shadow:0 0 0 2px #0B1628}",
+    ".mj-door.mj-prev .mj-dot{display:block}",
+    ".mj-door:hover{background:rgba(255,255,255,.08)}",
+    ".mj-fl{display:block;margin-top:8px;font-size:12px;opacity:.8}.mj-fl a{color:inherit;text-decoration:underline;text-underline-offset:2px}",
+    "@media print{#mj,.mj-door,.mj-fl{display:none}}"
   ].join("");
   document.head.appendChild(css);
 
@@ -144,7 +151,7 @@
       '<div class="row"><button class="b o" data-a="toSignup">Créer mon compte</button><button class="b o" data-a="toReset">Mot de passe oublié</button></div></div>' +
       '<p style="font-size:13px">Pas besoin de compte pour suivre les résultats et le Live.</p>';
   }
-  function consent() { return '<label class="chk"><input type="checkbox" name="c" required><span>J\'accepte que mon nom, ma photo (une fois validée), mon âge, ma main forte, mon club et ma présentation apparaissent sur 30mfrance.fr. Ma date de naissance et mon e-mail restent privés.</span></label>'; }
+  function consent() { return '<label class="chk"><input type="checkbox" name="c" required><span>J\'accepte que mon nom, ma photo (une fois validée), mon âge, ma main forte, mon club et ma présentation apparaissent sur 30mfrance.fr. Ma date de naissance et mon e-mail restent privés. <a href="/donnees-personnelles/" target="_blank" rel="noopener">En savoir plus</a></span></label>'; }
   function vSignup() {
     return head("Espace joueurs", "Créer mon compte") +
       '<div class="card"><button class="b g" data-a="google">' + G + 'Créer avec Google</button><div class="sep">ou</div>' +
@@ -168,14 +175,14 @@
       (needConsent ? '<form data-f="cons">' + consent() + "</form>" : "") +
       '<button class="b r" data-a="claim"' + (pick ? "" : " disabled") + ">C'est moi, envoyer la demande</button></div>" +
       '<div class="card"><b>Je n\'ai pas encore de fiche</b><form data-f="new" style="display:flex;flex-direction:column;gap:12px"><div class="row"><label>Prénom<input name="f" required></label><label>Nom<input name="l" required></label></div><button class="b o" type="submit">Demander la création de ma fiche</button></form></div>' +
-      '<button class="b o" data-a="out">Se déconnecter</button>';
+      '<button class="b o" data-a="out">Se déconnecter</button>' + delBtn();
   }
   function vWaiting() {
     var r = uData.req || {}, p = r.pid ? pById(r.pid) : null;
     return head("Espace joueurs", "Demande envoyée", "L'organisation vérifie que c'est bien toi, puis ouvre ta fiche. Reviens un peu plus tard.") +
       '<div class="card"><span class="tag">En attente de validation</span><p>' + (p ? "Fiche demandée : <b>" + esc(pName(p)) + "</b>" : "Nouvelle fiche : <b>" + esc((r.first || "") + " " + (r.last || "")) + "</b>") + "</p>" +
       (uData.status === "refuse" ? '<p class="er">Ta demande n\'a pas été acceptée. Contacte l\'organisation ou refais une demande.</p>' : "") +
-      '<button class="b r" data-a="refresh">Actualiser</button><button class="b o" data-a="cancelReq">Modifier ma demande</button></div><button class="b o" data-a="out">Se déconnecter</button>';
+      '<button class="b r" data-a="refresh">Actualiser</button><button class="b o" data-a="cancelReq">Modifier ma demande</button></div><button class="b o" data-a="out">Se déconnecter</button>' + delBtn();
   }
   var birthCache = null;
   function vProfile() {
@@ -189,8 +196,9 @@
       '<label>Présentation (300 caractères max.)<textarea name="bio" maxlength="300">' + esc(p.bio || "") + "</textarea></label>" +
       '<label>Date de naissance (privée : seul ton âge s\'affiche)<input name="b" type="date" value="' + esc(birthCache || "") + '"></label>' +
       '<button class="b r" type="submit">Enregistrer</button></form>' +
-      '<button class="b o" data-a="out">Se déconnecter</button>';
+      '<button class="b o" data-a="out">Se déconnecter</button>' + delBtn();
   }
+  function delBtn() { return '<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px"><a href="/donnees-personnelles/" target="_blank" rel="noopener">Données personnelles</a><a href="#" data-a="del" style="color:#FF8A96">Supprimer mon compte</a></div>'; }
   function av(p) { var ini = ((p.first || "").charAt(0) + (p.last || "").charAt(0)).toUpperCase() || "?"; return '<span class="av">' + (p.photo ? '<img src="' + esc(p.photo) + '" alt="">' : esc(ini)) + "</span>"; }
 
   /* la page d'attente vérifie toute seule toutes les 10 s si l'admin a validé */
@@ -238,6 +246,18 @@
       if (cb && !cb.checked) { say("Coche la case d'accord pour continuer."); return; }
       busy(btn, true);
       ensureUser(Object.assign(cb ? { consent: Date.now() } : {}, { req: { type: "fiche", pid: pick, at: Date.now() }, status: "attente" })).then(draw, function (e) { busy(btn, false); say(errMsg(e)); });
+      return;
+    }
+    if (a === "del") {
+      if (!confirm("Supprimer ton compte ? Ton e-mail, ton club et ta présentation seront effacés. Tes résultats restent dans l'historique des compétitions.")) return;
+      var pid = uData && uData.pid, ops = [];
+      if (pid) { ops.push(call("DELETE", "pub/players/" + F.escKey(pid) + "/club").catch(function () {})); ops.push(call("DELETE", "pub/players/" + F.escKey(pid) + "/bio").catch(function () {})); }
+      Promise.all(ops).then(function () { return call("DELETE", "users/" + me.uid); }).then(function () { return me.delete(); }).then(function () {
+        uData = null; step = "login"; draw(); say("", "Ton compte a été supprimé.");
+      }, function (e) {
+        if (/requires-recent-login/.test((e && e.code) || "")) { auth.signOut(); step = "login"; draw(); say("Pour finir la suppression, reconnecte-toi puis clique de nouveau sur « Supprimer mon compte »."); }
+        else say(errMsg(e));
+      });
       return;
     }
     if (a === "refresh") { busy(btn, true); loadUser().then(function () { draw(); if (uData && !uData.pid) say("", "Toujours en attente de validation."); }); return; }
@@ -292,7 +312,7 @@
   }
 
   /* ---------- espace admin : #admin-joueurs ---------- */
-  var users = null, aTimer = 0, aMsg = "";
+  var users = null, aTimer = 0, aMsg = "", aMsgAt = 0;
   function admin() {
     box.innerHTML = shell(head("Réservé à l'admin", "Espace joueurs", "Chargement des comptes joueurs…")); bind();
     F.isAdmin().then(function (ok) {
@@ -314,7 +334,8 @@
     var opts = function (sel) { return '<option value="">— choisir une fiche —</option>' + players.slice().sort(function (a, b) { return norm(a.last).localeCompare(norm(b.last)); }).map(function (p) { return '<option value="' + esc(p.id) + '"' + (p.id === sel ? " selected" : "") + ">" + esc((p.last || "").toUpperCase() + " " + (p.first || "")) + "</option>"; }).join(""); };
     var h = head("Réservé à l'admin", "Espace joueurs", "Aperçu caché : aucun lien n'y mène pour les visiteurs. Adresse joueurs : <b>30mfrance.fr/#mon-espace</b>.") +
       (err ? '<div class="card" style="border-color:#FF8A96"><p class="er">Ça n\'a pas marché : ' + esc(err) + "</p></div>" : "") +
-      (aMsg ? '<div class="card" style="border-color:#2ECC71"><p class="ms">' + esc(aMsg) + "</p></div>" : "") +
+      (aMsg && Date.now() - aMsgAt < 10000 ? '<div class="card" style="border-color:#2ECC71"><p class="ms">' + esc(aMsg) + "</p></div>" : "") +
+      '<div class="card"><b>Bouton « Mon espace » (porte de vestiaire)</b><p>' + (siteOpen ? "Visible pour tout le monde." : "Caché : seul toi le vois (avec un point jaune).") + '</p><button class="b ' + (siteOpen ? "o" : "ok") + '" data-open="' + (siteOpen ? "0" : "1") + '">' + (siteOpen ? "Le cacher de nouveau" : "Le rendre visible pour tout le monde") + "</button></div>" +
       '<div class="card"><b>Demandes à valider (' + req.length + ")</b>" + (req.length ? req.map(function (u) {
         var r = u.req || {}, nv = r.type === "nouveau";
         return '<div class="li"><div><b>' + esc(u.name || u.email) + '</b><p style="font-size:13px">' + esc(u.email || "") + "</p></div><p>" + (nv ? "Demande une nouvelle fiche : <b>" + esc((r.first || "") + " " + (r.last || "")) + "</b>" : "Dit être : <b>" + esc(pName(pById(r.pid)) || r.pid) + "</b>") + "</p>" +
@@ -328,16 +349,17 @@
         return '<div class="li" style="flex-direction:row;align-items:center"><span style="flex:1"><b>' + esc(pName(pById(u.pid)) || u.pid) + '</b><br><span style="font-size:13px;color:#8FA3C2">' + esc(u.email || "") + '</span></span><button class="x" data-unl="' + esc(u._id) + '">Délier</button></div>';
       }).join("") : "<p>Aucun compte relié pour l'instant.</p>") + '</div><button class="b o" data-a="reload">Actualiser</button>';
     box.innerHTML = shell(h); bind();
-    aMsg = "";
-    var go = function (p, ok, btn) { if (btn) { btn.disabled = true; btn.textContent = "Un instant…"; } return p.then(function () { aMsg = ok || "C'est fait."; aLoad(); }, function (e) { aDraw(e.message); }); };
+    var go = function (p, ok, btn) { if (btn) { btn.disabled = true; btn.textContent = "Un instant…"; } return p.then(function () { aMsg = ok || "C'est fait."; aMsgAt = Date.now(); aLoad(); }, function (e) { aDraw(e.message); }); };
     box.querySelector("[data-a=reload]").onclick = aLoad;
+    var ob = box.querySelector("[data-open]");
+    if (ob) ob.onclick = function () { var v = ob.dataset.open === "1"; if (v && !confirm("Rendre le bouton « Mon espace » visible pour tous les visiteurs ?")) return; go(F.rest("PATCH", "pub/siteconf/site", { espace: v }), v ? "Le bouton « Mon espace » est visible pour tout le monde." : "Le bouton « Mon espace » est de nouveau caché.", ob); };
     box.querySelectorAll("[data-link]").forEach(function (b) { b.onclick = function () { var id = b.dataset.link, v = box.querySelector('[data-sel="' + id + '"]').value; if (!v) { alertMsg("Choisis d'abord la fiche à relier dans la liste."); return; } go(F.rest("PATCH", "users/" + id, { pid: v, status: "ok", req: null }), "Validé : le compte est relié à la fiche de " + (pName(pById(v)) || v) + ". Le joueur voit sa fiche dans les 10 secondes.", b); }; });
     box.querySelectorAll("[data-ref]").forEach(function (b) { b.onclick = function () { go(F.rest("PATCH", "users/" + b.dataset.ref, { status: "refuse" }), "Demande refusée.", b); }; });
     box.querySelectorAll("[data-new]").forEach(function (b) { b.onclick = function () {
       var u = users[b.dataset.new], r = u.req || {}, pid = "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
       go(F.rest("PUT", "pub/players/" + pid, F.enc({ first: r.first || "", last: (r.last || "").toUpperCase() })).then(function () { return F.rest("PATCH", "users/" + b.dataset.new, { pid: pid, status: "ok", req: null }); }), "Fiche créée et compte validé.", b);
     }; });
-    box.querySelectorAll("[data-phok]").forEach(function (b) { b.onclick = function () { var u = users[b.dataset.phok]; go(F.rest("PUT", "pub/players/" + F.escKey(u.pid) + "/photo", u.photo_att).then(function () { return F.rest("PATCH", "users/" + b.dataset.phok, { photo_att: null, photo_at: null }); }), "Photo validée : elle est en ligne.", b); }; });
+    box.querySelectorAll("[data-phok]").forEach(function (b) { b.onclick = function () { var u = users[b.dataset.phok]; go(F.rest("PATCH", "pub/players/" + F.escKey(u.pid), { photo: u.photo_att, photo_j: 1 }).then(function () { return F.rest("PATCH", "users/" + b.dataset.phok, { photo_att: null, photo_at: null }); }), "Photo validée : elle est en ligne.", b); }; });
     box.querySelectorAll("[data-phno]").forEach(function (b) { b.onclick = function () { go(F.rest("PATCH", "users/" + b.dataset.phno, { photo_att: null, photo_at: null }), "Photo refusée.", b); }; });
     box.querySelectorAll("[data-unl]").forEach(function (b) { b.onclick = function () { if (confirm("Délier ce compte de sa fiche ?")) go(F.rest("PATCH", "users/" + b.dataset.unl, { pid: null, status: null }), "Compte délié.", b); }; });
   }
@@ -356,6 +378,35 @@
   }
   var pfBody = document.getElementById("pfBody");
   if (pfBody && W.MutationObserver) new MutationObserver(function () { decorateProfile(); }).observe(pfBody, { childList: true });
+
+  /* ---------- bouton « Mon espace » : porte de vestiaire dans le bandeau ---------- */
+  var siteOpen = false, amAdmin = false;
+  F.db.collection("siteconf").onSnapshot(function (sn) {
+    var o = false; sn.docs.forEach(function (d) { if (d.id === "site") o = !!(d.data() || {}).espace; });
+    siteOpen = o; door(); if (cur === "adm" && users) aDraw();
+  });
+  F.isAdmin().then(function (ok) { amAdmin = !!ok; door(); });
+  var DOOR = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 21.5h19"/><path d="M5.5 21.5V3.6c0-.6.5-1.1 1.1-1.1h10.8c.6 0 1.1.5 1.1 1.1v17.9"/><path d="M8.5 5.4h7M8.5 7.6h7"/><rect x="9" y="10.4" width="6" height="4.2" rx=".8"/><path d="M15.4 16.4v2.4" stroke-width="2.2"/></svg>';
+  function door() {
+    var tools = document.querySelector("#gnav .gn-tools"); if (!tools) return;
+    var el = tools.querySelector(".mj-door"), show = siteOpen || amAdmin;
+    if (!show) { if (el) el.remove(); return; }
+    if (!el) {
+      el = document.createElement("a"); el.className = "gn-ic mj-door"; el.href = "#mon-espace";
+      el.setAttribute("aria-label", "Mon espace joueur"); el.title = "Mon espace joueur";
+      el.innerHTML = DOOR + '<span class="mj-dl">Mon espace</span><i class="mj-dot" aria-hidden="true"></i>';
+      tools.insertBefore(el, tools.firstChild);
+    }
+    el.classList.toggle("mj-prev", !siteOpen);
+  }
+  setInterval(door, 2000);
+  function foot() {
+    var f = document.querySelector("footer.foot .wrap"); if (!f || f.querySelector(".mj-fl")) return;
+    var d = document.createElement("span"); d.className = "mj-fl";
+    d.innerHTML = '<a href="/donnees-personnelles/">Données personnelles</a><span aria-hidden="true"> · </span><a href="#connexion">Espace admin</a>';
+    f.appendChild(d);
+  }
+  foot(); setInterval(foot, 3000);
 
   /* ---------- menu admin : entrée « Espace joueurs (aperçu) » ---------- */
   F.isAdmin().then(function (ok) {

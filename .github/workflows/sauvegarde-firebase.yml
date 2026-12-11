@@ -1,0 +1,23 @@
+name: Sauvegarde Firebase (données publiques)
+on:
+  schedule:
+    - cron: "37 3 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  sauvegarde:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lire la partie publique de la base
+        run: |
+          mkdir -p sauvegarde-firebase
+          curl -sf --max-time 120 "https://m-france-default-rtdb.europe-west1.firebasedatabase.app/pub.json" -o /tmp/pub.json
+          python3 -c "import json;d=json.load(open('/tmp/pub.json'));assert isinstance(d,dict) and d.get('players'),'base vide';json.dump(d,open('sauvegarde-firebase/pub.json','w'),ensure_ascii=False,sort_keys=True)"
+      - name: Enregistrer si quelque chose a changé
+        run: |
+          git config user.name "sauvegarde-30m"
+          git config user.email "frontenisfrance@users.noreply.github.com"
+          git add sauvegarde-firebase/pub.json
+          git diff --cached --quiet || (git commit -m "Sauvegarde Firebase du $(date -u +%F)" && git push)

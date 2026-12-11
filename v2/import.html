@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Import des données · 30m FRANCE</title>
+<title>Données · 30m FRANCE</title>
 <script>window.FB_CFG={apiKey:"AIzaSyDRuA3QNFNAgqmspizUsgmJRsKZba9kXN4",dbUrl:"https://m-france-default-rtdb.europe-west1.firebasedatabase.app",authUrl:"https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword",tokenUrl:"https://securetoken.googleapis.com/v1/token",adminUid:"el9mE60H7Gb7DYj9IW13HP0FGUq2"};</script>
 <script>window.M30_NOSTREAM=true;</script>
 <script src="/v2/fb.js"></script>
@@ -33,13 +33,18 @@ a{color:#FFEB7A}
     <button class="go" id="go" disabled>Copier dans Firebase</button>
     <ul id="log"></ul>
   </div>
+  <div class="card" id="bk" hidden>
+    <p><b>Sauvegarde complète</b> : télécharge toute la base (résultats, joueurs, dates de naissance, comptes joueurs) dans un fichier. À garder sur ton ordinateur, jamais à publier.</p>
+    <button class="go" id="bkgo">Télécharger la sauvegarde</button>
+    <ul id="bklog"></ul>
+  </div>
 </main>
 <script>
 (function(){
   var F=window.M30FB,data=null,$=function(i){return document.getElementById(i)};
   F.isAdmin().then(function(a){
     if(!a){$("auth").innerHTML='<p class="ko">Tu n\'es pas connecté en admin.</p><p><a href="/v2/#connexion">Se connecter</a>, puis reviens sur cette page.</p>';return}
-    $("auth").innerHTML='<p class="ok">Connecté en admin.</p>';$("step").hidden=false;
+    $("auth").innerHTML='<p class="ok">Connecté en admin.</p>';$("step").hidden=false;$("bk").hidden=false;
   });
   $("f").onchange=function(){
     if(!this.files[0])return;$("sum").innerHTML='<li>Lecture du fichier…</li>';$("go").disabled=true;
@@ -53,6 +58,14 @@ a{color:#FFEB7A}
   };
   window.addEventListener("error",function(e){$("log").insertAdjacentHTML("beforeend",'<li class="ko">Erreur : '+(e.message||e)+'</li>')});
   var MODE="simple";
+  function get(path){
+    return F.token().then(function(tk){
+      var ac=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ac)ac.abort()},25000);
+      return fetch(F.cfg.dbUrl.replace(/\/+$/,"")+"/"+path+".json?auth="+encodeURIComponent(tk),{cache:"no-store",signal:ac?ac.signal:undefined})
+        .then(function(r){clearTimeout(tm);if(!r.ok)throw new Error("lecture HTTP "+r.status);return r.json()},
+              function(e){clearTimeout(tm);throw new Error(e&&e.name==="AbortError"?"lecture : pas de réponse au bout de 25 s":(e&&e.message||"réseau"))});
+    });
+  }
   function put(path,body,mode){
     mode=mode||MODE;
     return F.token().then(function(t){
@@ -65,6 +78,16 @@ a{color:#FFEB7A}
               function(e){clearTimeout(tm);throw new Error(e&&e.name==="AbortError"?"pas de réponse au bout de 25 s":(e&&e.message||"réseau"))});
     });
   }
+  $("bkgo").onclick=function(){
+    var b=this,l=$("bklog");b.disabled=true;l.innerHTML="<li>Lecture de la base…</li>";
+    get("").then(function(d){
+      var txt=JSON.stringify({sauvegarde:new Date().toISOString(),base:d}),n=new Date(),p=function(x){return String(x).padStart(2,"0")};
+      var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"application/json"}));
+      a.download="30m-france-sauvegarde-"+n.getFullYear()+"-"+p(n.getMonth()+1)+"-"+p(n.getDate())+"-"+p(n.getHours())+"h"+p(n.getMinutes())+".json";
+      document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},2000);
+      l.innerHTML='<li class="ok">Fichier téléchargé ('+Math.round(txt.length/1024)+' Ko).</li>';b.disabled=false;
+    },function(e){l.innerHTML='<li class="ko">Échec : '+e.message+'</li>';b.disabled=false});
+  };
   $("go").onclick=function(){
     var log=$("log");$("go").disabled=true;log.innerHTML="";
     var c=(data&&data.collections)||{},cols=Object.keys(c),i=0,ages={},bad=0;
@@ -83,11 +106,26 @@ a{color:#FFEB7A}
         return}
       var col=cols[i++],node={};
       try{
-        Object.keys(c[col]).forEach(function(id){node[F.escKey(id)]=F.enc(c[col][id]);
-          if(col==="birth"){var a=F.ageOf(c[col][id].d);if(a!=null)ages[F.escKey(id)]=a}});
+        Object.keys(c[col]).forEach(function(id){node[F.escKey(id)]=F.enc(c[col][id])});
       }catch(e){bad++;line("ko",col+" : préparation impossible ("+e.message+")");return next()}
-      put(F.base(col),Object.keys(node).length?node:null).then(function(){line("ok",col+" : copié");next()},
-        function(e){bad++;line("ko",col+" : échec ("+e.message+")");next()});
+      /* players et birth : on garde ce que les joueurs ont rempli eux-mêmes dans leur espace */
+      var keep=(col==="players"||col==="birth")?get(F.base(col)):Promise.resolve(null);
+      keep.then(function(cur){
+        var kept=0;
+        if(cur&&typeof cur==="object")Object.keys(cur).forEach(function(k){
+          var o=cur[k];if(!o||typeof o!=="object")return;
+          if(col==="birth"){if(o.d){if(!node[k]||node[k].d!==o.d)kept++;node[k]=o}return}
+          var n=node[k];
+          if(!n){node[k]=o;kept++;return}
+          var ch=false;
+          ["club","bio"].forEach(function(f){if(o[f]&&!n[f]){n[f]=o[f];ch=true}});
+          if(o.hand&&!n.hand){n.hand=o.hand;ch=true}
+          if(o.photo_j&&o.photo){n.photo=o.photo;n.photo_j=1;ch=true}
+          if(ch)kept++;
+        });
+        if(col==="birth")Object.keys(node).forEach(function(k){var a=F.ageOf(node[k]&&node[k].d);if(a!=null)ages[k]=a});
+        return put(F.base(col),Object.keys(node).length?node:null).then(function(){line("ok",col+" : copié"+(kept?" ("+kept+" fiche(s) complétée(s) par les joueurs gardée(s))":""));next()});
+      }).catch(function(e){bad++;line("ko",col+" : échec ("+e.message+")");next()});
     }
 
   };
