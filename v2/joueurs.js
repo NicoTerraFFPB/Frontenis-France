@@ -1,0 +1,351 @@
+/* =====================================================================
+   30m FRANCE · Espace joueurs (aperçu caché : aucune entrée visible
+   pour les visiteurs ; adresses #mon-espace et, pour l'admin, #admin-joueurs)
+   Connexion : e-mail + mot de passe ou Google (Firebase Authentication).
+   Données :
+     users/<uid>            compte du joueur (lisible par lui seul et l'admin)
+       email, name, created, consent, req {type, pid | first, last, at},
+       pid (fiche reliée, posé par l'admin), status, photo_att, photo_at
+     pub/players/<pid>      hand, club, bio : modifiables par le joueur relié
+     pub/ages/<pid>         âge (calculé depuis la date de naissance)
+     priv/birth/<pid>       date de naissance (joueur relié + admin)
+   ===================================================================== */
+(function (W) {
+  "use strict";
+  if (W.__mj) return; W.__mj = 1;
+  var F = W.M30FB; if (!F) return;
+  var C = F.cfg, DB = String(C.dbUrl).replace(/\/+$/, "");
+  var SDK = "https://www.gstatic.com/firebasejs/10.12.2/";
+  var FIRE = { apiKey: C.apiKey, authDomain: "m-france.firebaseapp.com", projectId: "m-france", databaseURL: C.dbUrl, appId: "1:270826417308:web:b8ca27614b36cc8722d159" };
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+
+  /* ---------- joueurs publics (lecture) ---------- */
+  var players = [], playersReady = false, pWait = [];
+  F.db.collection("players").onSnapshot(function (s) {
+    players = s.docs.map(function (d) { var x = d.data() || {}; x.id = d.id; return x; });
+    playersReady = true; pWait.splice(0).forEach(function (f) { f(); });
+    if (cur === "me") draw(); else if (cur === "adm" && users) aDraw(); decorateProfile();
+  });
+  function pById(id) { for (var i = 0; i < players.length; i++) if (players[i].id === id) return players[i]; return null; }
+  function pName(p) { return p ? ((p.first || "") + " " + (p.last || "")).trim() || p.name || "" : ""; }
+  function norm(s) { return String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); }
+
+  /* ---------- Firebase Authentication (chargé à la demande) ---------- */
+  var auth = null, authP = null, me = null, uData = null;
+  function loadScript(u) { return new Promise(function (ok, ko) { var s = document.createElement("script"); s.src = u; s.onload = ok; s.onerror = ko; document.head.appendChild(s); }); }
+  function getAuth() {
+    if (authP) return authP;
+    authP = loadScript(SDK + "firebase-app-compat.js").then(function () { return loadScript(SDK + "firebase-auth-compat.js"); }).then(function () {
+      var app = (W.firebase.apps && W.firebase.apps.length) ? W.firebase.app() : W.firebase.initializeApp(FIRE);
+      auth = app.auth(); auth.languageCode = "fr";
+      return new Promise(function (ok) {
+        var first = true;
+        auth.onAuthStateChanged(function (u) { me = u; uData = null; if (u) loadUser().then(function () { if (first) { first = false; ok(auth); } draw(); }); else { if (first) { first = false; ok(auth); } draw(); } });
+      });
+    });
+    return authP;
+  }
+  function tok() { return me ? me.getIdToken() : Promise.reject(new Error("Non connecté")); }
+  function call(method, path, body) {
+    return tok().then(function (t) {
+      return fetch(DB + "/" + path + ".json?auth=" + encodeURIComponent(t), { method: method, headers: { "Content-Type": "application/json" }, body: body === undefined ? undefined : JSON.stringify(body), cache: "no-store" });
+    }).then(function (r) { if (!r.ok) throw new Error(r.status === 401 ? "Accès refusé" : "Erreur " + r.status); return r.status === 204 ? null : r.json(); });
+  }
+  function loadUser() { return call("GET", "users/" + me.uid).then(function (d) { uData = d || {}; }, function () { uData = {}; }); }
+  function errMsg(e) {
+    var c = (e && (e.code || e.message)) || "";
+    if (/invalid-login|wrong-password|user-not-found|invalid-credential/.test(c)) return "E-mail ou mot de passe incorrect.";
+    if (/email-already-in-use/.test(c)) return "Un compte existe déjà avec cet e-mail : connecte-toi.";
+    if (/weak-password/.test(c)) return "Mot de passe trop court (6 caractères minimum).";
+    if (/invalid-email/.test(c)) return "Adresse e-mail invalide.";
+    if (/popup-closed|cancelled-popup/.test(c)) return "Connexion Google annulée.";
+    if (/unauthorized-domain/.test(c)) return "Connexion Google pas encore activée pour ce site.";
+    if (/operation-not-allowed/.test(c)) return "Ce mode de connexion n'est pas encore activé.";
+    if (/too-many-requests/.test(c)) return "Trop d'essais : patiente quelques minutes.";
+    if (/network/.test(c)) return "Pas de connexion internet.";
+    return "Ça n'a pas marché (" + c + ").";
+  }
+
+  /* ---------- styles ---------- */
+  var css = document.createElement("style");
+  css.textContent = [
+    "#mj{position:fixed;inset:0;z-index:9000;overflow:auto;background:#070F1C;color:#fff;font:500 16px Barlow,system-ui,sans-serif;-webkit-overflow-scrolling:touch}",
+    "#mj *{box-sizing:border-box}#mj b{color:#fff}#mj a{color:#FFEB7A}",
+    "#mj .w{max-width:560px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top,0px)) 18px calc(40px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:16px}",
+    "#mj .top{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px}",
+    "#mj .lg{font:700 20px 'Barlow Condensed',sans-serif}#mj .lg b{font-size:22px}#mj .lg i{font-style:normal;color:#FF6F7F}",
+    "#mj .x{min-width:44px;height:44px;border-radius:12px;border:0;background:rgba(255,255,255,.08);color:#fff;font:600 14px Barlow,sans-serif;padding:0 14px;cursor:pointer}",
+    "#mj h1{color:#fff;margin:0;font:700 36px/0.95 'Barlow Condensed',sans-serif;text-transform:uppercase}",
+    "#mj .k{font:600 13px 'Barlow Condensed',sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#FF8A96}",
+    "#mj p{margin:0;color:#B9C6DA;line-height:1.45;font-size:15px}",
+    "#mj .card{background:#0B1628;border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:12px}",
+    "#mj label{text-transform:none;letter-spacing:0;display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:#B9C6DA}",
+    "#mj input,#mj textarea,#mj select{border-radius:12px;border:1px solid rgba(255,255,255,.2);background:#070F1C;color:#fff;padding:12px 14px;font:600 16px Barlow,sans-serif;width:100%}",
+    "#mj textarea{min-height:90px;resize:vertical;line-height:1.4}",
+    "#mj .b{height:52px;border:0;border-radius:14px;font:700 16px Barlow,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;text-decoration:none}",
+    "#mj .b:disabled{opacity:.45}#mj .r{background:#C8102E;color:#fff}#mj .g{background:#fff;color:#0B1628}#mj .o{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.25)}#mj .ok{background:#2ECC71;color:#06210F}",
+    "#mj .row{display:flex;gap:10px;flex-wrap:wrap}#mj .row>*{flex:1 1 140px}",
+    "#mj .sep{display:flex;align-items:center;gap:10px;font-size:12px;color:#8FA3C2}#mj .sep::before,#mj .sep::after{content:'';flex:1;height:1px;background:rgba(255,255,255,.15)}",
+    "#mj .er{color:#FF8A96;font-size:14px;min-height:1em}#mj .ms{color:#6BE39B;font-size:14px;min-height:1em}",
+    "#mj .pl{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:rgba(255,255,255,.05);border:2px solid transparent;color:#fff;font:inherit;text-align:left;cursor:pointer;width:100%}",
+    "#mj .pl.on{border-color:#FFEB7A;background:rgba(255,235,122,.08)}",
+    "#mj .av{width:52px;height:52px;flex:none;border-radius:50%;background:#0055A4;display:grid;place-items:center;font:700 20px 'Barlow Condensed',sans-serif;overflow:hidden}#mj .av img{width:100%;height:100%;object-fit:cover}",
+    "#mj .big .av{width:88px;height:88px;font-size:32px}",
+    "#mj .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}#mj .seg button{height:48px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:transparent;color:#fff;font:700 15px Barlow,sans-serif;cursor:pointer}#mj .seg button.on{background:#FFEB7A;color:#0B1628;border-color:#FFEB7A}",
+    "#mj .tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;background:rgba(255,176,32,.15);color:#FFD27A}",
+    "#mj .chk{flex-direction:row;align-items:flex-start;gap:10px;font-weight:500;font-size:14px;color:#DCE4F0}#mj .chk input{width:22px;height:22px;flex:none;margin:0}",
+    "#mj .li{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}",
+    "#mj .ph{width:120px;height:120px;border-radius:14px;object-fit:cover}",
+    ".mj-pf{margin:18px 0;padding:14px 16px;border-radius:16px;background:rgba(0,85,164,.12);border:1px solid rgba(0,85,164,.3);display:flex;flex-direction:column;gap:6px}",
+    ".mj-pf b{font-size:13px;letter-spacing:.08em;text-transform:uppercase;opacity:.75}.mj-pf p{margin:0;line-height:1.45}",
+    "@media print{#mj{display:none}}"
+  ].join("");
+  document.head.appendChild(css);
+
+  /* ---------- routeur ---------- */
+  var box = null, cur = null, step = "login", msg = { er: "", ms: "" };
+  function route() {
+    var h = (location.hash || "").replace(/^#/, "");
+    var want = h === "mon-espace" ? "me" : h === "admin-joueurs" ? "adm" : null;
+    if (!want) { close(); return; }
+    cur = want; open();
+    if (want === "me") { draw(); getAuth().then(draw, function () { msg.er = "Impossible de charger la connexion. Vérifie ta connexion internet."; draw(); }); }
+    else admin();
+  }
+  function open() { if (!box) { box = document.createElement("div"); box.id = "mj"; document.body.appendChild(box); } document.documentElement.style.overflow = "hidden"; }
+  function close() { if (box) { box.remove(); box = null; } cur = null; document.documentElement.style.overflow = ""; }
+  function shell(inner) {
+    return '<div class="w"><div class="top"><span class="lg"><b>30</b><i>m</i> FRANCE</span><button class="x" data-a="quit">Fermer</button></div>' + inner + "</div>";
+  }
+
+  /* ---------- écrans joueur ---------- */
+  function draw() {
+    if (!box || cur !== "me") return;
+    var h;
+    if (!auth) h = '<p>Chargement…</p>';
+    else if (!me) h = step === "signup" ? vSignup() : step === "reset" ? vReset() : vLogin();
+    else if (!uData) h = '<p>Chargement de ton compte…</p>';
+    else if (uData.pid) h = vProfile();
+    else if (uData.req) h = vWaiting();
+    else h = vClaim();
+    box.innerHTML = shell(h + '<p class="er" role="alert">' + esc(msg.er) + '</p><p class="ms" role="status">' + esc(msg.ms) + "</p>");
+    bind();
+  }
+  function head(k, t, p) { return '<div style="display:flex;flex-direction:column;gap:8px"><span class="k">' + k + "</span><h1>" + t + "</h1>" + (p ? "<p>" + p + "</p>" : "") + "</div>"; }
+  var G = '<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.8 6C12.3 13.6 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4 7.1-10 7.1-17.5z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.3.8-4.7l-7.8-6C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.7l7.8-6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.4 0-11.7-4.1-13.6-9.8l-7.8 6C6.6 42.6 14.6 48 24 48z"/></svg>';
+  function vLogin() {
+    return head("Espace joueurs", "Connexion", "Ton espace pour compléter ta fiche, suivre tes stats et ton palmarès.") +
+      '<div class="card"><button class="b g" data-a="google">' + G + 'Continuer avec Google</button><div class="sep">ou</div>' +
+      '<form data-f="login" style="display:flex;flex-direction:column;gap:12px"><label>E-mail<input name="e" type="email" autocomplete="email" required></label>' +
+      '<label>Mot de passe<input name="p" type="password" autocomplete="current-password" required></label><button class="b r" type="submit">Se connecter</button></form>' +
+      '<div class="row"><button class="b o" data-a="toSignup">Créer mon compte</button><button class="b o" data-a="toReset">Mot de passe oublié</button></div></div>' +
+      '<p style="font-size:13px">Pas besoin de compte pour suivre les résultats et le Live.</p>';
+  }
+  function consent() { return '<label class="chk"><input type="checkbox" name="c" required><span>J\'accepte que mon nom, ma photo (une fois validée), mon âge, ma main forte, mon club et ma présentation apparaissent sur 30mfrance.fr. Ma date de naissance et mon e-mail restent privés.</span></label>'; }
+  function vSignup() {
+    return head("Espace joueurs", "Créer mon compte") +
+      '<div class="card"><button class="b g" data-a="google">' + G + 'Créer avec Google</button><div class="sep">ou</div>' +
+      '<form data-f="signup" style="display:flex;flex-direction:column;gap:12px"><label>Prénom et nom<input name="n" autocomplete="name" required></label>' +
+      '<label>E-mail<input name="e" type="email" autocomplete="email" required></label><label>Mot de passe (6 caractères minimum)<input name="p" type="password" autocomplete="new-password" minlength="6" required></label>' +
+      consent() + '<button class="b r" type="submit">Créer mon compte</button></form><button class="b o" data-a="toLogin">J\'ai déjà un compte</button></div>';
+  }
+  function vReset() {
+    return head("Espace joueurs", "Mot de passe oublié", "Tu vas recevoir un e-mail pour en choisir un nouveau.") +
+      '<div class="card"><form data-f="reset" style="display:flex;flex-direction:column;gap:12px"><label>E-mail<input name="e" type="email" autocomplete="email" required></label><button class="b r" type="submit">Recevoir l\'e-mail</button></form><button class="b o" data-a="toLogin">Retour</button></div>';
+  }
+  var pick = null, qy = "";
+  function vClaim() {
+    var list = !playersReady ? "<p>Chargement des joueurs…</p>" : players.filter(function (p) { return !qy || norm(pName(p)).indexOf(norm(qy)) >= 0; })
+      .sort(function (a, b) { return norm(a.last).localeCompare(norm(b.last)); }).slice(0, 12).map(function (p) {
+        return '<button class="pl' + (pick === p.id ? " on" : "") + '" data-pick="' + esc(p.id) + '">' + av(p) + '<span style="flex:1"><b>' + esc((p.last || "").toUpperCase() + " " + (p.first || "")) + "</b></span></button>";
+      }).join("") || "<p>Aucun joueur ne correspond.</p>";
+    var needConsent = !(uData && uData.consent);
+    return head("Première connexion", "Qui es-tu ?", "Retrouve ta fiche joueur : tu gardes tes points, tes stats et ton palmarès.") +
+      '<div class="card"><label>Rechercher ton nom<input data-q type="search" value="' + esc(qy) + '" placeholder="Ex. : Terranova"></label><div style="display:flex;flex-direction:column;gap:8px">' + list + "</div>" +
+      (needConsent ? '<form data-f="cons">' + consent() + "</form>" : "") +
+      '<button class="b r" data-a="claim"' + (pick ? "" : " disabled") + ">C'est moi, envoyer la demande</button></div>" +
+      '<div class="card"><b>Je n\'ai pas encore de fiche</b><form data-f="new" style="display:flex;flex-direction:column;gap:12px"><div class="row"><label>Prénom<input name="f" required></label><label>Nom<input name="l" required></label></div><button class="b o" type="submit">Demander la création de ma fiche</button></form></div>' +
+      '<button class="b o" data-a="out">Se déconnecter</button>';
+  }
+  function vWaiting() {
+    var r = uData.req || {}, p = r.pid ? pById(r.pid) : null;
+    return head("Espace joueurs", "Demande envoyée", "L'organisation vérifie que c'est bien toi, puis ouvre ta fiche. Reviens un peu plus tard.") +
+      '<div class="card"><span class="tag">En attente de validation</span><p>' + (p ? "Fiche demandée : <b>" + esc(pName(p)) + "</b>" : "Nouvelle fiche : <b>" + esc((r.first || "") + " " + (r.last || "")) + "</b>") + "</p>" +
+      (uData.status === "refuse" ? '<p class="er">Ta demande n\'a pas été acceptée. Contacte l\'organisation ou refais une demande.</p>' : "") +
+      '<button class="b o" data-a="cancelReq">Modifier ma demande</button></div><button class="b o" data-a="out">Se déconnecter</button>';
+  }
+  var birthCache = null;
+  function vProfile() {
+    var p = pById(uData.pid) || {}, hand = p.hand || "", pend = uData.photo_att;
+    if (birthCache === null) { birthCache = ""; call("GET", "priv/birth/" + F.escKey(uData.pid)).then(function (b) { birthCache = (b && b.d) || ""; var i = $("#mj input[name=b]"); if (i && !i.value) i.value = birthCache; }, function () {}); }
+    return '<div class="card big" style="flex-direction:row;align-items:center">' + av(p) + '<div style="display:flex;flex-direction:column;gap:4px;min-width:0"><span class="k">Ma fiche</span><h1 style="font-size:30px">' + esc(pName(p) || "Joueur") + '</h1><a href="#joueur-' + esc(uData.pid) + '">Voir ma fiche publique</a></div></div>' +
+      '<div class="card"><b>Ma photo</b>' + (pend ? '<div class="row" style="align-items:center"><img class="ph" src="' + esc(pend) + '" alt="Photo en attente"><span class="tag">En attente de validation</span></div>' : "") +
+      '<label class="b o" style="flex-direction:row;cursor:pointer">Choisir une photo<input type="file" accept="image/*" data-photo hidden></label><p style="font-size:13px">Une photo de face, bien éclairée. Elle apparaît après validation par l\'organisation.</p></div>' +
+      '<form class="card" data-f="prof"><b>Mes infos</b><span style="font-size:13px;font-weight:600;color:#B9C6DA">Main forte</span><div class="seg"><button type="button" data-hand="D" class="' + (hand === "D" ? "on" : "") + '">Droitier</button><button type="button" data-hand="G" class="' + (hand === "G" ? "on" : "") + '">Gaucher</button></div>' +
+      '<label>Club<input name="club" maxlength="60" value="' + esc(p.club || "") + '"></label>' +
+      '<label>Présentation (300 caractères max.)<textarea name="bio" maxlength="300">' + esc(p.bio || "") + "</textarea></label>" +
+      '<label>Date de naissance (privée : seul ton âge s\'affiche)<input name="b" type="date" value="' + esc(birthCache || "") + '"></label>' +
+      '<button class="b r" type="submit">Enregistrer</button></form>' +
+      '<button class="b o" data-a="out">Se déconnecter</button>';
+  }
+  function av(p) { var ini = ((p.first || "").charAt(0) + (p.last || "").charAt(0)).toUpperCase() || "?"; return '<span class="av">' + (p.photo ? '<img src="' + esc(p.photo) + '" alt="">' : esc(ini)) + "</span>"; }
+
+  /* ---------- actions joueur ---------- */
+  var handSel = null;
+  function say(er, ms) { msg.er = er || ""; msg.ms = ms || ""; var a = $("#mj .er"), b = $("#mj .ms"); if (a) a.textContent = msg.er; if (b) b.textContent = msg.ms; }
+  function busy(btn, on, txt) { if (!btn) return; if (on) { btn.dataset.t = btn.textContent; btn.disabled = true; btn.textContent = txt || "Un instant…"; } else { btn.disabled = false; if (btn.dataset.t) btn.textContent = btn.dataset.t; } }
+  function ensureUser(extra) {
+    var o = { email: me.email || "", name: me.displayName || (uData && uData.name) || "", created: (uData && uData.created) || Date.now() };
+    Object.keys(extra || {}).forEach(function (k) { o[k] = extra[k]; });
+    return call("PATCH", "users/" + me.uid, o).then(loadUser);
+  }
+  function bind() {
+    if (!box) return;
+    box.querySelectorAll("[data-a]").forEach(function (b) { b.onclick = function (e) { e.preventDefault(); act(b.dataset.a, b); }; });
+    box.querySelectorAll("form[data-f]").forEach(function (f) { f.onsubmit = function (e) { e.preventDefault(); submit(f.dataset.f, f); }; });
+    box.querySelectorAll("[data-pick]").forEach(function (b) { b.onclick = function () { pick = b.dataset.pick; draw(); }; });
+    var q = $("#mj [data-q]"); if (q) q.oninput = function () { qy = q.value; var pos = q.selectionStart; draw(); var n = $("#mj [data-q]"); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) {} } };
+    box.querySelectorAll("[data-hand]").forEach(function (b) { b.onclick = function () { handSel = b.dataset.hand; box.querySelectorAll("[data-hand]").forEach(function (x) { x.classList.toggle("on", x === b); }); }; });
+    var ph = $("#mj [data-photo]"); if (ph) ph.onchange = function () { if (ph.files[0]) photo(ph.files[0]); };
+  }
+  function act(a, btn) {
+    say();
+    if (a === "quit") { location.hash = cur === "adm" ? "parametres" : "accueil"; return; }
+    if (a === "toSignup") { step = "signup"; draw(); return; }
+    if (a === "toReset") { step = "reset"; draw(); return; }
+    if (a === "toLogin") { step = "login"; draw(); return; }
+    if (a === "out") { auth.signOut(); step = "login"; return; }
+    if (a === "google") {
+      busy(btn, true, "Connexion…");
+      var pr = new W.firebase.auth.GoogleAuthProvider();
+      auth.signInWithPopup(pr).catch(function (e) {
+        if (/popup-blocked|operation-not-supported/.test(e.code || "")) return auth.signInWithRedirect(pr);
+        busy(btn, false); say(errMsg(e));
+      });
+      return;
+    }
+    if (a === "claim") {
+      var cb = $("#mj form[data-f=cons] input[name=c]");
+      if (cb && !cb.checked) { say("Coche la case d'accord pour continuer."); return; }
+      busy(btn, true);
+      ensureUser(Object.assign(cb ? { consent: Date.now() } : {}, { req: { type: "fiche", pid: pick, at: Date.now() }, status: "attente" })).then(draw, function (e) { busy(btn, false); say(errMsg(e)); });
+      return;
+    }
+    if (a === "cancelReq") { busy(btn, true); call("PATCH", "users/" + me.uid, { req: null, status: null }).then(loadUser).then(draw, function (e) { busy(btn, false); say(errMsg(e)); }); }
+  }
+  function submit(f, form) {
+    say(); var btn = form.querySelector("[type=submit]");
+    if (f === "login") { busy(btn, true, "Connexion…"); auth.signInWithEmailAndPassword(form.e.value.trim(), form.p.value).catch(function (e) { busy(btn, false); say(errMsg(e)); }); return; }
+    if (f === "reset") { busy(btn, true); auth.sendPasswordResetEmail(form.e.value.trim()).then(function () { busy(btn, false); say("", "E-mail envoyé : regarde ta boîte de réception (et les indésirables)."); }, function (e) { busy(btn, false); say(errMsg(e)); }); return; }
+    if (f === "signup") {
+      busy(btn, true, "Création…"); var n = form.n.value.trim();
+      auth.createUserWithEmailAndPassword(form.e.value.trim(), form.p.value).then(function (c) {
+        return c.user.updateProfile({ displayName: n }).then(function () { me = c.user; return ensureUser({ name: n, consent: Date.now() }); });
+      }).then(draw, function (e) { busy(btn, false); say(errMsg(e)); });
+      return;
+    }
+    if (f === "new") {
+      var cb = $("#mj form[data-f=cons] input[name=c]");
+      if (cb && !cb.checked) { say("Coche la case d'accord pour continuer."); return; }
+      busy(btn, true);
+      ensureUser(Object.assign(cb ? { consent: Date.now() } : {}, { req: { type: "nouveau", first: form.f.value.trim(), last: form.l.value.trim().toUpperCase(), at: Date.now() }, status: "attente" })).then(draw, function (e) { busy(btn, false); say(errMsg(e)); });
+      return;
+    }
+    if (f === "prof") {
+      busy(btn, true, "Enregistrement…");
+      var pid = F.escKey(uData.pid), p = pById(uData.pid) || {}, ops = [];
+      var club = form.club.value.trim(), bio = form.bio.value.trim().slice(0, 300), b = form.b.value;
+      if (handSel && handSel !== p.hand) ops.push(call("PUT", "pub/players/" + pid + "/hand", handSel));
+      if (club !== (p.club || "")) ops.push(call(club ? "PUT" : "DELETE", "pub/players/" + pid + "/club", club || undefined));
+      if (bio !== (p.bio || "")) ops.push(call(bio ? "PUT" : "DELETE", "pub/players/" + pid + "/bio", bio || undefined));
+      if (b !== (birthCache || "")) {
+        var age = F.ageOf(b);
+        if (b && age == null) { busy(btn, false); say("Date de naissance invalide."); return; }
+        ops.push(call(b ? "PUT" : "DELETE", "priv/birth/" + pid, b ? { d: b } : undefined).then(function () { birthCache = b; return call(age != null ? "PUT" : "DELETE", "pub/ages/" + pid, age != null ? age : undefined); }));
+      }
+      if (!ops.length) { busy(btn, false); say("", "Rien à modifier."); return; }
+      Promise.all(ops).then(function () { busy(btn, false); say("", "Enregistré."); }, function (e) { busy(btn, false); say(errMsg(e)); });
+    }
+  }
+  function photo(file) {
+    say("", "Préparation de la photo…");
+    var img = new Image(), u = URL.createObjectURL(file);
+    img.onload = function () {
+      var s = Math.min(1, 600 / Math.max(img.width, img.height)), c = document.createElement("canvas");
+      c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
+      var d = c.toDataURL("image/jpeg", 0.82);
+      call("PATCH", "users/" + me.uid, { photo_att: d, photo_at: Date.now() }).then(loadUser).then(function () { draw(); say("", "Photo envoyée : elle apparaîtra après validation."); }, function (e) { say(errMsg(e)); });
+    };
+    img.onerror = function () { say("Image illisible. Essaie une photo JPEG ou PNG."); };
+    img.src = u;
+  }
+
+  /* ---------- espace admin : #admin-joueurs ---------- */
+  var users = null, aTimer = 0;
+  function admin() {
+    F.isAdmin().then(function (ok) {
+      if (!ok) { box.innerHTML = shell(head("Réservé à l'admin", "Espace joueurs", 'Connecte-toi d\'abord : <a href="#connexion">connexion admin</a>.')); bind(); return; }
+      aLoad(); clearInterval(aTimer); aTimer = setInterval(function () { if (cur === "adm" && !document.hidden) aLoad(); }, 20000);
+    });
+  }
+  function aLoad() { F.readPath("users").then(function (d) { users = d || {}; aDraw(); }, function (e) { users = {}; aDraw(e.message); }); }
+  function aDraw(err) {
+    if (!box || cur !== "adm") return;
+    var ids = Object.keys(users || {}), req = [], ph = [], ok = [];
+    ids.forEach(function (k) { var u = users[k]; u._id = k; if (u.pid) { ok.push(u); if (u.photo_att) ph.push(u); } else if (u.req && u.status !== "refuse") req.push(u); });
+    var opts = function (sel) { return '<option value="">— choisir une fiche —</option>' + players.slice().sort(function (a, b) { return norm(a.last).localeCompare(norm(b.last)); }).map(function (p) { return '<option value="' + esc(p.id) + '"' + (p.id === sel ? " selected" : "") + ">" + esc((p.last || "").toUpperCase() + " " + (p.first || "")) + "</option>"; }).join(""); };
+    var h = head("Réservé à l'admin", "Espace joueurs", "Aperçu caché : aucun lien n'y mène pour les visiteurs. Adresse joueurs : <b>30mfrance.fr/#mon-espace</b>.") +
+      (err ? '<p class="er">' + esc(err) + "</p>" : "") +
+      '<div class="card"><b>Demandes à valider (' + req.length + ")</b>" + (req.length ? req.map(function (u) {
+        var r = u.req || {}, nv = r.type === "nouveau";
+        return '<div class="li"><div><b>' + esc(u.name || u.email) + '</b><p style="font-size:13px">' + esc(u.email || "") + "</p></div><p>" + (nv ? "Demande une nouvelle fiche : <b>" + esc((r.first || "") + " " + (r.last || "")) + "</b>" : "Dit être : <b>" + esc(pName(pById(r.pid)) || r.pid) + "</b>") + "</p>" +
+          (nv ? '<button class="b ok" data-new="' + esc(u._id) + '">Créer la fiche et valider</button><span style="font-size:13px;color:#8FA3C2">ou relier à une fiche existante :</span>' : "") +
+          '<select data-sel="' + esc(u._id) + '">' + opts(nv ? "" : r.pid) + '</select><div class="row"><button class="b ok" data-link="' + esc(u._id) + '">Valider</button><button class="b o" data-ref="' + esc(u._id) + '">Refuser</button></div></div>';
+      }).join("") : "<p>Aucune demande en attente.</p>") + "</div>" +
+      '<div class="card"><b>Photos à valider (' + ph.length + ")</b>" + (ph.length ? ph.map(function (u) {
+        return '<div class="li"><div class="row" style="align-items:center"><img class="ph" src="' + esc(u.photo_att) + '" alt=""><div><b>' + esc(pName(pById(u.pid)) || u.name) + '</b></div></div><div class="row"><button class="b ok" data-phok="' + esc(u._id) + '">Valider la photo</button><button class="b o" data-phno="' + esc(u._id) + '">Refuser</button></div></div>';
+      }).join("") : "<p>Aucune photo en attente.</p>") + "</div>" +
+      '<div class="card"><b>Comptes reliés (' + ok.length + ")</b>" + (ok.length ? ok.map(function (u) {
+        return '<div class="li" style="flex-direction:row;align-items:center"><span style="flex:1"><b>' + esc(pName(pById(u.pid)) || u.pid) + '</b><br><span style="font-size:13px;color:#8FA3C2">' + esc(u.email || "") + '</span></span><button class="x" data-unl="' + esc(u._id) + '">Délier</button></div>';
+      }).join("") : "<p>Aucun compte relié pour l'instant.</p>") + '</div><button class="b o" data-a="reload">Actualiser</button>';
+    box.innerHTML = shell(h); bind();
+    var go = function (p) { return p.then(aLoad, function (e) { aDraw(e.message); }); };
+    box.querySelector("[data-a=reload]").onclick = aLoad;
+    box.querySelectorAll("[data-link]").forEach(function (b) { b.onclick = function () { var id = b.dataset.link, v = box.querySelector('[data-sel="' + id + '"]').value; if (!v) { alertMsg("Choisis la fiche à relier."); return; } go(F.rest("PATCH", "users/" + id, { pid: v, status: "ok", req: null })); }; });
+    box.querySelectorAll("[data-ref]").forEach(function (b) { b.onclick = function () { go(F.rest("PATCH", "users/" + b.dataset.ref, { status: "refuse" })); }; });
+    box.querySelectorAll("[data-new]").forEach(function (b) { b.onclick = function () {
+      var u = users[b.dataset.new], r = u.req || {}, pid = "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      go(F.rest("PUT", "pub/players/" + pid, F.enc({ first: r.first || "", last: (r.last || "").toUpperCase() })).then(function () { return F.rest("PATCH", "users/" + b.dataset.new, { pid: pid, status: "ok", req: null }); }));
+    }; });
+    box.querySelectorAll("[data-phok]").forEach(function (b) { b.onclick = function () { var u = users[b.dataset.phok]; go(F.rest("PUT", "pub/players/" + F.escKey(u.pid) + "/photo", u.photo_att).then(function () { return F.rest("PATCH", "users/" + b.dataset.phok, { photo_att: null, photo_at: null }); })); }; });
+    box.querySelectorAll("[data-phno]").forEach(function (b) { b.onclick = function () { go(F.rest("PATCH", "users/" + b.dataset.phno, { photo_att: null, photo_at: null })); }; });
+    box.querySelectorAll("[data-unl]").forEach(function (b) { b.onclick = function () { if (confirm("Délier ce compte de sa fiche ?")) go(F.rest("PATCH", "users/" + b.dataset.unl, { pid: null, status: null })); }; });
+  }
+  function alertMsg(t) { var p = document.createElement("p"); p.className = "er"; p.textContent = t; box.querySelector(".w").appendChild(p); setTimeout(function () { p.remove(); }, 3000); }
+
+  /* ---------- fiche publique : club et présentation ---------- */
+  function decorateProfile() {
+    var m = /^#joueur-([A-Za-z0-9_-]+)$/.exec(location.hash || ""), body = document.getElementById("pfBody");
+    if (!m || !body) return;
+    var p = pById(m[1]), old = body.querySelector(".mj-pf");
+    var html = p && (p.club || p.bio) ? (p.club ? "<b>Club</b><p>" + esc(p.club) + "</p>" : "") + (p.bio ? "<b>Présentation</b><p>" + esc(p.bio) + "</p>" : "") : "";
+    if (!html) { if (old) old.remove(); return; }
+    if (old && old.innerHTML === html) return;
+    if (old) old.remove();
+    var d = document.createElement("div"); d.className = "mj-pf"; d.innerHTML = html; var ref = body.firstElementChild; if (ref && ref.nextSibling) body.insertBefore(d, ref.nextSibling); else body.appendChild(d);
+  }
+  var pfBody = document.getElementById("pfBody");
+  if (pfBody && W.MutationObserver) new MutationObserver(function () { decorateProfile(); }).observe(pfBody, { childList: true });
+
+  /* ---------- menu admin : entrée « Espace joueurs (aperçu) » ---------- */
+  F.isAdmin().then(function (ok) {
+    if (!ok) return;
+    var add = function () { var dd = document.querySelector("#gnAdm .gn-dd"); if (dd && !dd.querySelector('[data-ad="mj"]')) { var a = document.createElement("a"); a.href = "#admin-joueurs"; a.dataset.ad = "mj"; a.textContent = "Espace joueurs (aperçu)"; dd.appendChild(a); } };
+    add(); setInterval(add, 1500);
+  });
+
+  W.addEventListener("hashchange", function () { route(); decorateProfile(); });
+  route(); decorateProfile();
+})(window);
