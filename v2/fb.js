@@ -249,7 +249,7 @@
 
   /* ---------- window.claude ---------- */
   var isAdmin = false;
-  var started = adminReady().then(function (ok) { isAdmin = !!ok; if (isAdmin) document.documentElement.classList.add("m30-admin"); watchAges(); return isAdmin; });
+  var started = adminReady().then(function (ok) { isAdmin = !!ok; if (isAdmin) document.documentElement.classList.add("m30-admin"); if (!W.M30_NOSTREAM) watchAges(); return isAdmin; });
   var visitor = (function () { try { var v = localStorage.getItem("m30-v"); if (!v) { v = "v" + Math.random().toString(36).slice(2, 12); localStorage.setItem("m30-v", v); } return v; } catch (e) { return "visiteur"; } })();
   var api = {
     db: function () { return db; },
@@ -265,7 +265,7 @@
   W.claude = { use: function (name) { return started.then(function () { return api[name] ? api[name]() : null; }); } };
   W.M30FB = { enc: enc, dec: dec, escKey: escKey, unescKey: unescKey, base: base, rest: rest, token: token, signIn: signIn, signOut: signOut, isAdmin: function () { return started; }, readPath: readPath, ageOf: ageOf, db: db, cfg: C };
   /* espace joueurs : module à part, chargé après l'appli (sans effet sur elle s'il échoue) */
-  W.addEventListener("load", function () { try { var s = document.createElement("script"); s.src = "/v2/joueurs.js"; s.async = true; document.body.appendChild(s); } catch (e) {} });
+  W.addEventListener("load", function () { if (W.M30_NOSTREAM) return; try { var s = document.createElement("script"); s.src = "/v2/joueurs.js"; s.async = true; document.body.appendChild(s); } catch (e) {} });
 
   /* ---------- connexion admin : 30mfrance.fr/…/#connexion ---------- */
   function loginUI() {

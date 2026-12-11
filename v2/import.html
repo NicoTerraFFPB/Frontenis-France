@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Import des données · 30m FRANCE</title>
 <script>window.FB_CFG={apiKey:"AIzaSyDRuA3QNFNAgqmspizUsgmJRsKZba9kXN4",dbUrl:"https://m-france-default-rtdb.europe-west1.firebasedatabase.app",authUrl:"https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword",tokenUrl:"https://securetoken.googleapis.com/v1/token",adminUid:"el9mE60H7Gb7DYj9IW13HP0FGUq2"};</script>
+<script>window.M30_NOSTREAM=true;</script>
 <script src="/v2/fb.js"></script>
 <style>
 body{margin:0;background:#070F1C;color:#fff;font:500 16px system-ui,sans-serif}
@@ -63,7 +64,10 @@ a{color:#FFEB7A}
     var log=$("log");$("go").disabled=true;log.innerHTML="";
     var c=(data&&data.collections)||{},cols=Object.keys(c),i=0,ages={},bad=0;
     function line(cls,t){log.insertAdjacentHTML("beforeend",'<li class="'+cls+'">'+t+'</li>')}
-    line("","Copie en cours…");
+    line("","Test de la connexion à Firebase…");
+    var t0=Date.now();
+    put("pub/_essai",{t:t0}).then(function(){line("ok","Connexion OK ("+(Date.now()-t0)+" ms). Copie en cours…");next()},
+      function(e){line("ko","Firebase ne répond pas à l'écriture ("+e.message+"). Ferme les autres onglets 30mfrance.fr, recharge cette page et réessaie.");$("go").disabled=false});
     function next(){
       if(i>=cols.length){
         line("","ages : envoi…");
@@ -78,7 +82,7 @@ a{color:#FFEB7A}
       put(F.base(col),Object.keys(node).length?node:null).then(function(){line("ok",col+" : copié");next()},
         function(e){bad++;line("ko",col+" : échec ("+e.message+")");next()});
     }
-    try{next()}catch(e){line("ko","Erreur : "+e.message);$("go").disabled=false}
+
   };
 })();
 </script>
