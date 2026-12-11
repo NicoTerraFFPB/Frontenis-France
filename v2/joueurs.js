@@ -32,6 +32,21 @@
   F.db.collection("entries").onSnapshot(function (sn) { entries = sn.docs.map(function (d) { var x = d.data() || {}; x.id = d.id; return x; }); if (cur === "me" && uData && uData.pid) draw(); else if (cur === "adm" && users) aDraw(); });
   function regOf(t) { var out = []; entries.forEach(function (e) { var r = e.regs && e.regs[t.id]; if (r) out.push({ id: e.id, p1: r.p1, p2: r.p2 }); }); return out; }
   function teamWith(t, pid) { var r = regOf(t); for (var i = 0; i < r.length; i++) { if (r[i].p1 === pid) return r[i].p2; if (r[i].p2 === pid) return r[i].p1; } if (t.teams) for (var k in t.teams) { var x = t.teams[k]; if (x && x.p1 === pid) return x.p2; if (x && x.p2 === pid) return x.p1; } return null; }
+  /* même règle que la page de l'étape : les dates d'inscription du calendrier priment sur le réglage « ouvert / fermé » */
+  var REG = { 2: { fs: 1, to: [2027, 0, 9] }, 3: { fs: 2, to: [2027, 1, 20] } };
+  var MOIS = ["janvier", "février", "fevrier", "mars", "avril", "mai", "juin", "juillet", "août", "aout", "septembre", "octobre", "novembre", "décembre", "decembre"], MN = [0, 1, 1, 2, 3, 4, 5, 6, 7, 7, 8, 9, 10, 11, 11];
+  function lastDay(txt) { var m = /(\d{1,2})\s+([a-zéû]+)\s+(\d{4})\s*$/i.exec(String(txt || "").trim()); if (!m) return null; var k = MOIS.indexOf(m[2].toLowerCase()); return k < 0 ? null : new Date(+m[3], MN[k], +m[1], 23, 59, 59); }
+  function regState(t) {
+    var r = REG[t.stage];
+    if (r) {
+      var now = new Date(), end = new Date(r.to[0], r.to[1], r.to[2], 23, 59, 59), from = null;
+      if (r.fs) { var p = tours.filter(function (x) { return x.stage === r.fs; })[0]; from = p ? lastDay(p.date) : null; }
+      if (now > end) return "closed";
+      if (from && now <= from) return "soon";
+      return "open";
+    }
+    return t.regOpen !== false ? "open" : "closed";
+  }
   function upcoming() { return tours.filter(function (t) { return !t.pools; }); }
   function tLabel(t) { return (t.name || ("Étape " + (t.stage || ""))) + (t.date ? " · " + t.date : ""); }
   function pById(id) { for (var i = 0; i < players.length; i++) if (players[i].id === id) return players[i]; return null; }
@@ -210,11 +225,11 @@
     var h = '<div class="card"><b>M\'inscrire à une compétition</b><p style="font-size:13px">Circuit Open : choisis ton partenaire, l\'organisation valide ton inscription.</p>';
     if (!list.length) return h + "<p>Aucune étape à venir pour le moment.</p></div>";
     list.forEach(function (t) {
-      var mate = teamWith(t, pid), rq = ins[t.id], open = t.regOpen !== false;
+      var mate = teamWith(t, pid), rq = ins[t.id], st = regState(t), open = st === "open";
       h += '<div class="li"><b>' + esc(tLabel(t)) + "</b>";
       if (mate) h += '<span class="tag" style="background:rgba(46,204,113,.15);color:#6BE39B">Inscrit avec ' + esc(pName(pById(mate)) || "ton partenaire") + "</span>";
       else if (rq && rq.status === "attente") h += '<span class="tag">Demande envoyée avec ' + esc(pName(pById(rq.partner)) || "?") + " · en attente</span>" + '<button class="b o" data-cancel="' + esc(t.id) + '">Annuler ma demande</button>';
-      else if (!open) h += "<p>Inscriptions fermées pour le moment.</p>";
+      else if (!open) h += "<p>" + (st === "soon" ? "Inscriptions bientôt ouvertes (après l'étape précédente)." : "Inscriptions fermées.") + "</p>";
       else {
         if (rq && rq.status === "refuse") h += '<p class="er">Ta demande précédente n\'a pas été acceptée. Contacte l\'organisation si besoin.</p>';
         var taken = {}; regOf(t).forEach(function (r) { taken[r.p1] = 1; taken[r.p2] = 1; });
