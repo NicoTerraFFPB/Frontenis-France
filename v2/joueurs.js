@@ -174,6 +174,10 @@
     "#mj .mj-dt{width:50px;flex:none;text-align:center;display:flex;flex-direction:column}#mj .mj-dt b{font:700 24px/1 'Barlow Condensed',sans-serif}#mj .mj-dt span{font-size:12px;color:#8FA3C2}",
     "#mj .mj-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}#mj .mj-tx>b{font-size:15px}#mj .mj-tx>span,#mj .mj-tx small{font-size:13px;color:#B9C6DA}",
     "#mj .mj-st{flex:none;font-size:12px;font-weight:800;padding:5px 10px;border-radius:999px}#mj .mj-st.ok{background:rgba(46,204,113,.15);color:#6BE39B}#mj .mj-st.wait{background:rgba(255,176,32,.15);color:#FFD27A}#mj .mj-st.no{background:rgba(255,74,94,.15);color:#FF8A96}",
+    "#mj .mj-gm .mj-dt{width:66px}#mj .mj-gm .mj-dt b{font-size:22px;color:#FFEB7A}#mj .mj-gm .mj-dt span{margin-top:4px}#mj .mj-tx small{font-size:12px;color:#8FA3C2}#mj .mj-calall{gap:10px}",
+    "#mj .mj-cal{position:relative;flex:none}#mj .mj-cal summary{list-style:none;width:40px;height:40px;border-radius:12px;background:rgba(255,235,122,.12);color:#FFEB7A;display:grid;place-items:center;cursor:pointer}#mj .mj-cal summary::-webkit-details-marker{display:none}",
+    "#mj .mj-cal>div{position:absolute;right:0;top:46px;z-index:4;min-width:210px;display:flex;flex-direction:column;padding:6px;border-radius:14px;background:#13284A;border:1px solid rgba(255,255,255,.15);box-shadow:0 14px 30px rgba(0,0,0,.45)}",
+    "#mj .mj-cal>div a,#mj .mj-cal>div button{display:block;text-align:left;padding:11px 12px;border-radius:10px;border:0;background:none;color:#fff;font:600 14px Barlow,sans-serif;text-decoration:none;cursor:pointer}#mj .mj-cal>div a:hover,#mj .mj-cal>div button:hover{background:rgba(255,255,255,.08)}",
     "#mj .mj-x{width:32px;height:32px;flex:none;border:0;border-radius:10px;background:rgba(255,255,255,.08);color:#fff;font-size:18px;cursor:pointer}",
     "#mj .mj-prof{display:flex;align-items:center;gap:14px;text-align:left;padding:16px;border-radius:18px;border:1px dashed rgba(255,235,122,.4);background:rgba(255,235,122,.06);color:#fff;cursor:pointer;font:inherit}#mj .mj-prof div{flex:1;display:flex;flex-direction:column;gap:4px}#mj .mj-prof span{font-size:13px;color:#B9C6DA}",
     "#mj .mj-prof i{width:46px;height:46px;flex:none;border-radius:50%;background:conic-gradient(#FFEB7A var(--p),rgba(255,255,255,.12) 0);-webkit-mask:radial-gradient(circle 16px,transparent 98%,#000 100%);mask:radial-gradient(circle 16px,transparent 98%,#000 100%)}",
@@ -334,8 +338,25 @@
     user: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>',
     trophy: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFEB7A" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6"/></svg>',
     arrow: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+    cal: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18M12 14v4M10 16h4"/></svg>',
     wa: '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>'
   };
+  var CAL = [];
+  function calOf(x) {
+    if (!x || !x.dobj || !x.h) return null; var m = /^(\d{1,2}):(\d{2})/.exec(x.h); if (!m) return null;
+    var d = new Date(x.dobj), st = new Date(d.getFullYear(), d.getMonth(), d.getDate(), +m[1], +m[2]), en = new Date(+st + 36e5);
+    return { st: st, en: en, title: "Frontenis · partie contre " + x.opp, desc: x.comp + " · " + x.round + " · Horaires et résultats : https://30mfrance.fr/", loc: x.loc || "" };
+  }
+  function p2(n) { return String(n).padStart(2, "0"); }
+  function icsD(d) { return d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate()) + "T" + p2(d.getHours()) + p2(d.getMinutes()) + "00"; }
+  function gcal(ev) { return "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(ev.title) + "&dates=" + icsD(ev.st) + "/" + icsD(ev.en) + "&ctz=Europe/Paris&details=" + encodeURIComponent(ev.desc) + "&location=" + encodeURIComponent(ev.loc); }
+  function ics(evs) {
+    var e2 = function (t) { return String(t).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n"); }, now = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
+    var L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//30m FRANCE//FR", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "X-WR-TIMEZONE:Europe/Paris"];
+    evs.forEach(function (ev, i) { L.push("BEGIN:VEVENT", "UID:30m-" + icsD(ev.st) + "-" + i + "@30mfrance.fr", "DTSTAMP:" + now, "DTSTART;TZID=Europe/Paris:" + icsD(ev.st), "DTEND;TZID=Europe/Paris:" + icsD(ev.en), "SUMMARY:" + e2(ev.title)); if (ev.loc) L.push("LOCATION:" + e2(ev.loc)); L.push("DESCRIPTION:" + e2(ev.desc), "URL:https://30mfrance.fr/", "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + e2(ev.title), "TRIGGER:-PT1H", "END:VALARM", "END:VEVENT"); });
+    L.push("END:VCALENDAR"); return L.join("\r\n");
+  }
+  function dlIcs(evs, name) { try { var u = URL.createObjectURL(new Blob([ics(evs)], { type: "text/calendar;charset=utf-8" })), a = document.createElement("a"); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 4000); say("", "Fichier calendrier téléchargé : ouvre-le pour ajouter " + (evs.length > 1 ? "tes parties." : "la partie.")); } catch (e) { say("Impossible de créer le fichier calendrier."); } }
   function wa(text) { return "https://wa.me/?text=" + encodeURIComponent(text + " https://30mfrance.fr/#mon-espace"); }
 
   /* ---------- Mon espace : en-tête + onglets ---------- */
@@ -390,11 +411,18 @@
           (x.cancel ? '<button class="mj-x" data-cancel="' + esc(x.cancel) + '" aria-label="Annuler la demande">×</button>' : "") + "</div>";
       }).join("") + "</div>";
     }
-    /* prochaines parties (jour de compétition) */
-    var g = myGames().slice(0, 3);
-    if (g.length) h += '<span class="k mj-sec">Mes prochaines parties</span><div class="mj-list">' + g.map(function (x) {
-      return '<div class="mj-it"><div class="mj-dt"><b>' + esc((x.h || "–").replace(":", "h")) + "</b><span>" + esc(x.day || "") + '</span></div><div class="mj-tx"><b>Contre ' + esc(x.opp) + "</b><span>" + esc(x.comp + " · " + x.round) + "</span></div></div>";
-    }).join("") + "</div>";
+    /* toutes mes parties à venir (Circuit Open et National A), avec ajout au calendrier */
+    var g = myGames(), withH = g.filter(function (x) { return calOf(x); });
+    if (g.length) {
+      CAL = g;
+      h += '<span class="k mj-sec">Mes prochaines parties (' + g.length + ")</span>";
+      if (withH.length > 1) h += '<button class="b o mj-calall" data-calall="1">' + IC.cal + "Ajouter mes " + withH.length + " parties à mon calendrier</button>";
+      h += '<div class="mj-list">' + g.map(function (x, i) {
+        var ev = calOf(x);
+        return '<div class="mj-it mj-gm"><div class="mj-dt"><b>' + esc(x.h ? x.h.replace(/^0(?=\d)/, "").replace(":", "h").replace(/h00$/, "h") : "–") + "</b><span>" + esc((x.day && x.dt ? x.day.slice(0, 3) + ". " : "") + (x.dt || x.day || "")) + '</span></div><div class="mj-tx"><b>Contre ' + esc(x.opp) + "</b><span>" + esc(x.comp + " · " + x.round) + "</span></div>" +
+          (ev ? '<details class="mj-cal"><summary aria-label="Ajouter à mon calendrier">' + IC.cal + '</summary><div><a href="' + esc(gcal(ev)) + '" target="_blank" rel="noopener">Google Agenda</a><button data-cal1="' + i + '">Apple, Outlook… (.ics)</button></div></details>' : "") + "</div>";
+      }).join("") + "</div>";
+    }
     /* profil à compléter */
     var have = [!!p.photo || !!uData.photo_att, !!p.club, !!p.hand, !!p.bio, !!birthCache], pc = Math.round(100 * have.filter(Boolean).length / have.length);
     if (pc < 100) h += '<button class="mj-prof" data-tab="fiche"><div><b>Profil complété à ' + pc + ' %</b><span>' + (have[0] ? "" : "Ajoute ta photo, ") + "ton club, ta main forte et un mot de présentation : c'est ce que les autres joueurs voient.</span></div><i style=\"--p:" + pc + '%"></i></button>';
@@ -539,6 +567,8 @@
         .then(function () { return call("DELETE", "bourse/" + k + "/" + F.escKey(uData.pid)).catch(function () {}); });
       p.then(loadUser).then(loadExtra).then(function () { tab = yes ? "acc" : "bourse"; draw(); say("", yes ? "C'est parti ! Votre demande d'inscription est envoyée à l'organisation." : "Invitation refusée."); }, function (er) { busy(b, false); say(errMsg(er)); });
     }; });
+    box.querySelectorAll("[data-cal1]").forEach(function (b) { b.onclick = function (e) { e.preventDefault(); var x = CAL[+b.dataset.cal1], ev = calOf(x); if (ev) dlIcs([ev], "frontenis-" + icsD(ev.st).slice(0, 8) + ".ics"); var d = b.closest("details"); if (d) d.removeAttribute("open"); }; });
+    box.querySelectorAll("[data-calall]").forEach(function (b) { b.onclick = function (e) { e.preventDefault(); var evs = CAL.map(calOf).filter(Boolean); if (evs.length) dlIcs(evs, "mes-parties-30m-france.ics"); }; });
     var ph = $("#mj [data-photo]"); if (ph) ph.onchange = function () { if (ph.files[0]) photo(ph.files[0]); };
   }
   function act(a, btn) {
