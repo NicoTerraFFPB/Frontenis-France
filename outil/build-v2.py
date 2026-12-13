@@ -8,7 +8,7 @@ VER = int(time.time())
 _ex = os.path.join(os.path.dirname(os.path.abspath(__file__)), "head-extra.html")
 EXTRA = open(_ex, encoding="utf-8").read() if os.path.exists(_ex) else ""
 SITE = "https://30mfrance.fr/"
-DESC = "Frontenis et paleta gomme creuse : résultats, classements, Live et palmarès du haut niveau français sur mur à gauche de 30 m."
+DESC = "Frontenis : résultats, classements, Live et palmarès du haut niveau français sur mur à gauche de 30 m."
 CFG = ('window.FB_CFG={apiKey:"AIzaSyDRuA3QNFNAgqmspizUsgmJRsKZba9kXN4",'
        'dbUrl:"https://m-france-default-rtdb.europe-west1.firebasedatabase.app",'
        'authUrl:"https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword",'
@@ -41,10 +41,31 @@ body = re.sub(r'(["\'])documents/', r'\1/documents/', body)
 body = body.replace('"https://nicoterraffpb.github.io/Frontenis-France/"', '"https://30mfrance.fr/"')
 body = body.replace("https://nicoterraffpb.github.io/Frontenis-France/", "https://30mfrance.fr/")
 body = body.replace('const ES_URL="https://claude.ai/artifact/LE4HTNqmDcFey1LVWgsv3f"', "const ES_URL=location.origin+location.pathname")
+
+# données publiques résumées pour les pages indexables par Google (outil/extraire-seo.py puis outil/pages-seo.py)
+SEO_JS = r"""function(){
+  var pb=pById(),iso=function(d){return d?d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"):""};
+  var P=players.filter(function(p){return p&&p.name}).map(function(p){var d=playerData(p.id)||{};var up=[];try{up=upcoming(p.id)}catch(e){}
+    return {id:p.id,name:p.name,club:p.club||"",hand:p.hand||"",age:p.age!=null?p.age:null,bio:p.bio||"",
+      lines:(d.lines||[]).map(function(l){return {comp:l.comp,round:l.round,partner:l.partner,opp:l.opp,win:!!l.win,score:l.score,rv:l.rv||""}}),
+      stages:(d.stages||[]).map(function(s){return {stage:s.stage,comp:s.comp,place:s.place,pts:s.pts,partner:s.partner}}),
+      st:d.st||null,total:d.total||0,rank:d.rank||null,nat:d.nat||null,
+      up:up.map(function(x){return {comp:x.comp,round:x.round,opp:x.opp,h:x.h||"",date:iso(x.dobj)}})}});
+  var T=tournaments.filter(function(t){return t&&t.stage}).slice().sort(function(a,b){return (a.stage||0)-(b.stage||0)}).map(function(t){
+    var pl=null;try{pl=tournamentPlaces(t)}catch(e){}
+    var teams=Object.keys(t.teams||{}).map(function(id){var x=t.teams[id];return {p1:x.p1,p2:x.p2,n1:pname(pb,x.p1),n2:pname(pb,x.p2),place:pl?pl[id]:null}});
+    return {id:t.id,stage:t.stage,name:t.name||"",place:t.place||"",date:t.date||"",done:!!pl,teams:teams}});
+  var ns=[];try{ns=natStandings(natA)}catch(e){}
+  var N={teams:Object.keys(natA.teams||{}).map(function(id){var x=natA.teams[id];return {id:id,name:x.name||"",p1:x.p1||"",p2:x.p2||""}}),
+    standings:ns.map(function(r){return {name:natName(r.id),j:r.j,pts:r.pts,w:r.w,l:r.l}}),
+    days:(natA.days||[]).map(function(d,di){return {label:d.pool===false?"Phase finale":"Journée "+(window.NJ?window.NJ(di):di+1),date:d.date||"",place:d.place||"",addr:d.addr||"",
+      ms:(d.ms||[]).map(function(m){var r=(natA.res||{})[m.id]||{},s=natSets(r),w=natWinner(m,r);return {h:m.h||"",a:natName(m.a),b:natName(m.b),st:natStatus(r),w:w===m.a?"a":w===m.b?"b":"",sets:setsTxt(r),f:!!r.f,rv:natReplay(m,di)||""}})}})};
+  return {players:P,stages:T,nat:N,at:Date.now()};
+}"""
 # le module joueurs lit les statistiques calculées par l'appli (classement, victoires, prochaines parties)
 HOOK = "\nstart();\n})();"
 if body.count(HOOK) == 1:
-    body = body.replace(HOOK, "\ntry{window.M30APP={playerData:playerData,upcoming:upcoming,ready:ready};}catch(e){}" + HOOK)
+    body = body.replace(HOOK, "\ntry{window.M30APP={playerData:playerData,upcoming:upcoming,ready:ready,seo:" + SEO_JS + "};}catch(e){}" + HOOK)
 else:
     print("ATTENTION : point d'accroche M30APP introuvable")
 n = body.count('id="snap"')

@@ -316,6 +316,58 @@
     try { var s = document.createElement("script"); s.src = "/v2/journal.js?v=1"; s.async = true; (document.body || document.head).appendChild(s); } catch (e) {}
   });
 
+  /* ---------- présence : combien de personnes sont sur le site en ce moment ----------
+     Chaque visiteur signale sa présence toutes les 60 s (page visible) dans presence/<id> = {t, p}.
+     L'admin voit le compte sur les pages Live et table de marque : l'offre gratuite de Firebase
+     accepte 100 connexions simultanées, au-delà les nouveaux visiteurs ne reçoivent plus les données. */
+  (function () {
+    if (W.M30_NOSTREAM || !/^v[a-z0-9]{4,14}$/.test(visitor)) return;
+    var LIVE = /^#(jour-j|essai-live|attente|essai-attente)/;
+    function ping() {
+      if (document.hidden) return;
+      var body = { t: { ".sv": "timestamp" }, p: LIVE.test(location.hash) ? "live" : "site" };
+      started.then(function (a) {
+        if (a) return rest("PUT", "presence/" + visitor, body);
+        return fetch(DB + "/presence/" + visitor + ".json?x-http-method-override=PUT", { method: "POST", headers: { "Content-Type": "text/plain;charset=UTF-8" }, body: JSON.stringify(body) });
+      }).catch(function () {});
+    }
+    setTimeout(ping, 1500); setInterval(ping, 60000);
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) ping(); });
+    W.addEventListener("hashchange", function () { setTimeout(ping, 300); });
+    /* compteur pour l'admin */
+    var SHOW = /^#(jour-j|table-marque|essai-live|essai-table|essai$)/, el = null, cleaned = false, last = 0;
+    function chip() {
+      if (!el) {
+        el = document.createElement("div"); el.id = "m30pres"; el.setAttribute("role", "status");
+        el.style.cssText = "position:fixed;right:max(10px,env(safe-area-inset-right,0px));top:max(10px,env(safe-area-inset-top,0px));z-index:2147483500;font:700 12px/1.2 system-ui,sans-serif;padding:6px 10px;border-radius:999px;box-shadow:0 2px 10px rgba(0,0,0,.35);pointer-events:none;color:#fff";
+        document.body.appendChild(el);
+      }
+      return el;
+    }
+    function count() {
+      if (!SHOW.test(location.hash)) { if (el) el.hidden = true; return; }
+      if (document.hidden || Date.now() - last < 15000) return; last = Date.now();
+      readPath("presence").then(function (v) {
+        var now = Date.now(), tot = 0, live = 0, old = {}, n = 0;
+        Object.keys(v || {}).forEach(function (k) {
+          var x = v[k] || {}, age = now - (+x.t || 0);
+          if (age < 150000) { tot++; if (x.p === "live") live++; }
+          else if (age > 864e5 && n < 400) { old[k] = null; n++; }
+        });
+        if (!cleaned && n) { cleaned = true; rest("PATCH", "presence", old).catch(function () {}); }
+        var c = chip(), bg = tot >= 90 ? "#C8102E" : tot >= 70 ? "#E8A317" : "#1E7A4C";
+        c.hidden = false; c.style.background = bg; c.style.color = tot >= 70 && tot < 90 ? "#0B1628" : "#fff";
+        c.textContent = "👁 " + tot + " en ligne · " + live + " sur le Live" + (tot >= 90 ? " · limite 100 !" : tot >= 70 ? " · proche de la limite" : "");
+        c.title = "Visiteurs actifs depuis 2 min 30 (limite de l'offre gratuite Firebase : 100 connexions simultanées)";
+      }, function () {});
+    }
+    started.then(function (a) {
+      if (!a) return;
+      setTimeout(count, 2500); setInterval(count, 5000);
+      W.addEventListener("hashchange", function () { last = 0; count(); });
+    });
+  })();
+
   /* ---------- connexion admin : 30mfrance.fr/…/#connexion ---------- */
   function loginUI() {
     if (document.getElementById("m30-login")) return;
