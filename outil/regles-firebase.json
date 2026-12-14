@@ -1,0 +1,123 @@
+{
+  "rules": {
+    ".read": "auth != null && auth.uid === 'el9mE60H7Gb7DYj9IW13HP0FGUq2'",
+    ".write": "auth != null && auth.uid === 'el9mE60H7Gb7DYj9IW13HP0FGUq2'",
+    "live": {
+      ".read": true
+    },
+    "pub": {
+      ".read": true,
+      "players": {
+        "$pid": {
+          "hand": {
+            ".write": "auth != null && root.child('users/' + auth.uid + '/pid').val() === $pid",
+            ".validate": "newData.isString() && newData.val().length <= 1"
+          },
+          "club": {
+            ".write": "auth != null && root.child('users/' + auth.uid + '/pid').val() === $pid",
+            ".validate": "auth.uid === 'el9mE60H7Gb7DYj9IW13HP0FGUq2' || (newData.isString() && newData.val().length <= 60)"
+          },
+          "bio": {
+            ".write": "auth != null && root.child('users/' + auth.uid + '/pid').val() === $pid",
+            ".validate": "auth.uid === 'el9mE60H7Gb7DYj9IW13HP0FGUq2' || (newData.isString() && newData.val().length <= 300)"
+          }
+        }
+      },
+      "ages": {
+        "$pid": {
+          ".write": "auth != null && root.child('users/' + auth.uid + '/pid').val() === $pid",
+          ".validate": "auth.uid === 'el9mE60H7Gb7DYj9IW13HP0FGUq2' || newData.isNumber()"
+        }
+      }
+    },
+    "priv": {
+      "birth": {
+        "$pid": {
+          ".read": "auth != null && root.child('users/' + auth.uid + '/pid').val() === $pid",
+          ".write": "auth != null && root.child('users/' + auth.uid + '/pid').val() === $pid"
+        }
+      }
+    },
+    "users": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid && !newData.exists()",
+        "email": {
+          ".write": "auth != null && auth.uid === $uid"
+        },
+        "name": {
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "auth.uid === 'el9mE60H7Gb7DYj9IW13HP0FGUq2' || (newData.isString() && newData.val().length <= 80)"
+        },
+        "created": {
+          ".write": "auth != null && auth.uid === $uid"
+        },
+        "consent": {
+          ".write": "auth != null && auth.uid === $uid"
+        },
+        "req": {
+          ".write": "auth != null && auth.uid === $uid && !data.parent().child('pid').exists()"
+        },
+        "status": {
+          ".write": "auth != null && auth.uid === $uid && !data.parent().child('pid').exists() && (!newData.exists() || newData.val() === 'attente')"
+        },
+        "photo_att": {
+          ".write": "auth != null && auth.uid === $uid && data.parent().child('pid').exists()",
+          ".validate": "auth.uid === 'el9mE60H7Gb7DYj9IW13HP0FGUq2' || (newData.isString() && newData.val().length < 600000)"
+        },
+        "photo_at": {
+          ".write": "auth != null && auth.uid === $uid && data.parent().child('pid').exists()"
+        },
+        "insc": {
+          "$tid": {
+            ".write": "auth != null && auth.uid === $uid && root.child('users/' + $uid + '/pid').exists()",
+            ".validate": "auth.uid === 'el9mE60H7Gb7DYj9IW13HP0FGUq2' || (newData.child('status').val() === 'attente' && newData.child('partner').isString())"
+          }
+        },
+        "sent": {
+          ".write": "auth != null && auth.uid === $uid && root.child('users/' + $uid + '/pid').exists()"
+        },
+        "vu": {
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "newData.isNumber()"
+        }
+      }
+    },
+    "bourse": {
+      ".read": "auth != null",
+      "$tid": {
+        "$pid": {
+          ".write": "auth != null && root.child('users/' + auth.uid + '/pid').val() === $pid",
+          ".validate": "auth.uid === 'el9mE60H7Gb7DYj9IW13HP0FGUq2' || (newData.child('note').isString() && newData.child('note').val().length <= 140 && newData.child('at').isNumber())"
+        }
+      }
+    },
+    "invit": {
+      "$tid": {
+        "$to": {
+          ".read": "auth != null && root.child('users/' + auth.uid + '/pid').val() === $to",
+          "$from": {
+            ".read": "auth != null && root.child('users/' + auth.uid + '/pid').val() === $from",
+            ".write": "auth != null && (root.child('users/' + auth.uid + '/pid').val() === $from || (root.child('users/' + auth.uid + '/pid').val() === $to && data.exists() && newData.exists()))",
+            ".validate": "auth.uid === 'el9mE60H7Gb7DYj9IW13HP0FGUq2' || (newData.child('status').isString() && newData.child('status').val().matches(/^(attente|ok|non)$/))"
+          }
+        }
+      }
+    },
+    "presence": {
+      "$v": {
+        ".write": "!data.exists() || newData.exists()",
+        ".validate": "$v.matches(/^v[a-z0-9]{4,14}$/) && newData.hasChildren(['t','p']) && newData.child('t').isNumber() && newData.child('t').val() <= now + 60000 && newData.child('t').val() >= now - 60000 && newData.child('p').isString() && newData.child('p').val().matches(/^(live|site)$/)",
+        "t": {
+          ".validate": true
+        },
+        "p": {
+          ".validate": true
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    }
+  }
+}
