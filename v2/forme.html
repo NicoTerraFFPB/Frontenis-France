@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Indice de forme (admin) · 30m FRANCE</title>
+<title>Raqueta Rank (admin) · 30m FRANCE</title>
 <script>window.M30_NOSTREAM=true;window.FB_CFG={apiKey:"AIzaSyDRuA3QNFNAgqmspizUsgmJRsKZba9kXN4",dbUrl:"https://m-france-default-rtdb.europe-west1.firebasedatabase.app",authUrl:"https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword",tokenUrl:"https://securetoken.googleapis.com/v1/token",adminUid:"el9mE60H7Gb7DYj9IW13HP0FGUq2"};</script>
 <script src="/v2/fb.js?v=f1"></script>
 <style>
@@ -32,13 +32,13 @@ code{font-size:12px;color:#C9D3E3}
 </head>
 <body>
 <main>
-<h1>Indice de forme <small style="font-size:14px">(admin, non public)</small></h1>
-<p>Chaque joueur part avec un capital de départ. Avant chaque partie, on fait la moyenne des deux joueurs de chaque équipe, ce qui donne les chances de victoire. Gain = K × poids de la compétition × (résultat − chances). Les deux joueurs d'une équipe prennent le même gain, l'adversaire perd la même chose. Tout est recalculé depuis les résultats saisis sur le site, à chaque ouverture de la page.</p>
+<h1>Raqueta Rank <small style="font-size:14px">(admin, non public)</small></h1>
+<p>Classement de forme du frontenis : chaque joueur a une cote, qui part d'un capital de départ. Avant chaque partie, on fait la moyenne des deux joueurs de chaque équipe, ce qui donne les chances de victoire. Gain = K × poids de la compétition × (résultat − chances). Les deux joueurs d'une équipe prennent le même gain, l'adversaire perd la même chose. Tout est recalculé depuis les résultats saisis sur le site, à chaque ouverture de la page.</p>
 <div class="card" id="st"><p>Vérification de ta connexion…</p></div>
 <div class="card" id="cfgC" hidden>
   <h2>Réglages</h2>
   <div class="row">
-    <label>Capital de départ<input type="number" id="c_base" step="10"></label>
+    <label>Cote de départ<input type="number" id="c_base" step="10"></label>
     <label>K (ampleur d'une partie)<input type="number" id="c_k" step="1"></label>
     <label>Poids Circuit Open<input type="number" id="c_wo" step="0.1"></label>
     <label>Poids National A<input type="number" id="c_wn" step="0.1"></label>
@@ -136,7 +136,7 @@ function compute(){
 function name(p){if(p.indexOf("nom:")===0)return p.slice(4);var x=(DATA.players||{})[p]||{};return ((x.first||"")+" "+(x.last||"")).trim()||p}
 function render(){
   var ids=Object.keys(OUT.R).sort(function(a,b){return OUT.R[b]-OUT.R[a]});
-  $("rk").innerHTML='<tr><th>#</th><th>Joueur</th><th class="n">Points</th><th class="n">Parties</th><th class="n">V–D</th><th class="n">Dernière</th></tr>'+ids.map(function(p,i){var s=OUT.S[p];
+  $("rk").innerHTML='<tr><th>#</th><th>Joueur</th><th class="n">Cote</th><th class="n">Parties</th><th class="n">V–D</th><th class="n">Dernière</th></tr>'+ids.map(function(p,i){var s=OUT.S[p];
     return '<tr'+(sel===p?' class="sel"':'')+'><td>'+(i+1)+'</td><td><span class="pl" data-p="'+esc(p)+'">'+esc(name(p))+'</span></td><td class="n y">'+fr(OUT.R[p],0)+'</td><td class="n">'+s.j+'</td><td class="n">'+s.v+'–'+s.d+'</td><td class="n '+(s.last>=0?'p':'m')+'">'+sg(s.last)+'</td></tr>'}).join("");
   var L=OUT.log.filter(function(x){return !sel||x.g.A.concat(x.g.B).indexOf(sel)>=0});
   $("lgT").textContent="Détail des calculs ("+L.length+" parties)";
@@ -154,10 +154,10 @@ function readCfg(){var v=function(i,d){var x=parseFloat(String($(i).value).repla
   cfg={base:v("c_base",DEF.base),k:v("c_k",DEF.k),wOpen:v("c_wo",DEF.wOpen),wNat:v("c_wn",DEF.wNat),indiv:0}}
 function showCfg(){$("c_base").value=cfg.base;$("c_k").value=cfg.k;$("c_wo").value=cfg.wOpen;$("c_wn").value=cfg.wNat}
 function csv(){var q=function(s){return '"'+String(s).replace(/"/g,'""')+'"'},n=function(x,d){return (Math.round(x*Math.pow(10,d))/Math.pow(10,d)).toString().replace(".",",")};
-  var rows=[["date","competition","partie","A joueur 1","A j1 avant","A joueur 2","A j2 avant","B joueur 1","B j1 avant","B joueur 2","B j2 avant","moyenne A","moyenne B","chances A","K","poids","vainqueur","score","gain A","gain B"]];
+  var rows=[["date","competition","partie","A joueur 1","A j1 cote avant","A joueur 2","A j2 avant","B joueur 1","B j1 avant","B joueur 2","B j2 avant","moyenne A","moyenne B","chances A","K","poids","vainqueur","score","gain A","gain B"]];
   OUT.log.forEach(function(x){var g=x.g;rows.push([new Date(g.t).toLocaleString("fr-FR"),g.lab,g.what,name(g.A[0]),n(x.before.a[0],1),name(g.A[1]),n(x.before.a[1],1),name(g.B[0]),n(x.before.b[0],1),name(g.B[1]),n(x.before.b[1],1),n(x.ma,1),n(x.mb,1),n(x.e,3),cfg.k,n(x.w,2),g.win,g.score,n(x.dA,1),n(-x.dA,1)])});
   var blob=new Blob(["﻿"+rows.map(function(r){return r.map(q).join(";")}).join("\n")],{type:"text/csv;charset=utf-8"});
-  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="indice-forme-detail.csv";document.body.appendChild(a);a.click();a.remove()}
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="raqueta-rank-detail.csv";document.body.appendChild(a);a.click();a.remove()}
 
 F.isAdmin().then(function(ok){
   if(!ok){$("st").innerHTML='<p class="ko">Page réservée à l\'admin.</p><p><a href="/#connexion">Se connecter</a>, puis reviens sur cette page.</p>';return}
