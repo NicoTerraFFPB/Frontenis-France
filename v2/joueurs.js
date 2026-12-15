@@ -803,7 +803,7 @@
   /* ---------- menu admin : entrée « Espace joueurs (aperçu) » ---------- */
   F.isAdmin().then(function (ok) {
     if (!ok) return;
-    var add = function () { var dd = document.querySelector("#gnAdm .gn-dd"); if (dd && !dd.querySelector('[data-ad="mj"]')) { var a = document.createElement("a"); a.href = "#admin-joueurs"; a.dataset.ad = "mj"; a.textContent = "Espace joueurs (comptes et validations)"; dd.appendChild(a); } };
+    var add = function () { var dd = document.querySelector("#gnAdm .gn-dd"); if (dd && !dd.querySelector('[data-ad="mj"]')) { var a = document.createElement("a"); a.href = "#admin-joueurs"; a.dataset.ad = "mj"; a.textContent = "Espace joueurs (comptes et validations)"; dd.appendChild(a); } if (dd && !dd.querySelector('[data-ad="fo"]')) { var f = document.createElement("a"); f.href = "/v2/forme.html"; f.dataset.ad = "fo"; f.textContent = "Indice de forme (calculs)"; dd.appendChild(f); } };
     add(); setInterval(add, 1500);
   });
 

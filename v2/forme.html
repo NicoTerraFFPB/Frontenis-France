@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Indice de forme (admin) · 30m FRANCE</title>
+<script>window.M30_NOSTREAM=true;window.FB_CFG={apiKey:"AIzaSyDRuA3QNFNAgqmspizUsgmJRsKZba9kXN4",dbUrl:"https://m-france-default-rtdb.europe-west1.firebasedatabase.app",authUrl:"https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword",tokenUrl:"https://securetoken.googleapis.com/v1/token",adminUid:"el9mE60H7Gb7DYj9IW13HP0FGUq2"};</script>
+<script src="/v2/fb.js?v=f1"></script>
+<style>
+body{margin:0;background:#070F1C;color:#fff;font:500 15px system-ui,sans-serif}
+main{max-width:900px;margin:0 auto;padding:22px 16px 60px;display:flex;flex-direction:column;gap:14px}
+h1{margin:0;font-size:26px}h2{margin:0;font-size:18px}
+a{color:#FFEB7A}
+.card{background:#0B1628;border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+label{display:grid;gap:4px;font-size:12px;color:#9FB2D0;font-weight:600}
+input,select{height:42px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:#070F1C;color:#fff;padding:0 10px;font:600 15px system-ui;width:110px;color-scheme:dark}
+select{width:auto}
+input:disabled{opacity:.45}
+button{height:42px;border:0;border-radius:10px;font:700 15px system-ui;cursor:pointer;background:#C8102E;color:#fff;padding:0 16px}button.alt{background:#152844}button:disabled{opacity:.4}
+p{margin:0;color:#B9C6DA;font-size:14px;line-height:1.45}.ok{color:#6BE39B}.ko{color:#FF8A96}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}td,th{padding:6px 5px;border-top:1px solid rgba(255,255,255,.08);font-size:13px;text-align:left;vertical-align:top}th{color:#9FB2D0;font-weight:600}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.p{color:#6BE39B}.m{color:#FF8A96}.y{color:#FFEB7A;font-weight:700}
+tr.sel td{background:#152844}
+.pl{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
+small{color:#9FB2D0}
+code{font-size:12px;color:#C9D3E3}
+</style>
+</head>
+<body>
+<main>
+<h1>Indice de forme <small style="font-size:14px">(admin, non public)</small></h1>
+<p>Chaque joueur part avec un capital de départ. Avant chaque partie, on fait la moyenne des deux joueurs de chaque équipe, ce qui donne les chances de victoire. Gain = K × poids de la compétition × (résultat − chances). Les deux joueurs d'une équipe prennent le même gain, l'adversaire perd la même chose. Tout est recalculé depuis les résultats saisis sur le site, à chaque ouverture de la page.</p>
+<div class="card" id="st"><p>Vérification de ta connexion…</p></div>
+<div class="card" id="cfgC" hidden>
+  <h2>Réglages</h2>
+  <div class="row">
+    <label>Capital de départ<input type="number" id="c_base" step="10"></label>
+    <label>K (ampleur d'une partie)<input type="number" id="c_k" step="1"></label>
+    <label>Poids Circuit Open<input type="number" id="c_wo" step="0.1"></label>
+    <label>Poids National A<input type="number" id="c_wn" step="0.1"></label>
+    <label>Part individuelle (%)<input type="number" id="c_ind" value="0" disabled title="En attente de l'analyse vidéo (coups gagnants et fautes)"></label>
+  </div>
+  <p><small>Part individuelle : en attente de l'analyse vidéo (coups gagnants et fautes). Les réglages sont enregistrés dans la partie privée de la base.</small></p>
+  <div class="row"><button id="calc">Recalculer</button><button class="alt" id="save">Enregistrer les réglages</button><button class="alt" id="csv">Télécharger le détail (CSV)</button><span id="msg"></span></div>
+</div>
+<div class="card" id="rkC" hidden><h2>Classement</h2><p><small>Touche un joueur pour ne voir que ses parties dans le détail.</small></p><div class="scroll"><table id="rk"></table></div></div>
+<div class="card" id="lgC" hidden><h2 id="lgT">Détail des calculs</h2><p id="lgF"></p><div class="scroll"><table id="lg"></table></div></div>
+</main>
+<script>
+(function(){
+var F=window.M30FB,$=function(i){return document.getElementById(i)};
+var DEF={base:1000,k:32,wOpen:1,wNat:1,indiv:0};
+var cfg=Object.assign({},DEF),DATA=null,OUT=null,sel=null;
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function fr(n,d){return Number(n).toLocaleString("fr-FR",{minimumFractionDigits:d||0,maximumFractionDigits:d||0})}
+function sg(n){var r=Math.round(n*10)/10;return (r>0?"+":r<0?"−":"")+fr(Math.abs(r),1)}
+
+/* ---- logique reprise telle quelle de l'appli (classement des poules, tableaux) ---- */
+var num=function(v){var n=Number(String(v==null?"":v).replace(/\s/g,"").replace(",","."));return isFinite(n)?n:0};
+var mkey=function(pi,a,b){return "P"+pi+"__"+a+"__"+b};
+function poolMatches(pi,ids){var out=[];for(var i=0;i<ids.length;i++)for(var j=i+1;j<ids.length;j++)out.push({key:mkey(pi,ids[i],ids[j]),a:ids[i],b:ids[j]});return out}
+var validRes=function(r){return !!r&&r.a!=null&&r.b!=null&&r.a!==""&&r.b!==""&&num(r.a)!==num(r.b)&&(!r.sets||r.done)};
+function standings(t,pi){var ids=t.pools[pi].ids,m=t.m||{},tm=t.teams||{};var rows={};ids.forEach(function(id){rows[id]={id:id,j:0,w:0,l:0,pf:0,pa:0}});
+  poolMatches(pi,ids).forEach(function(x){var r=m[x.key];if(!validRes(r))return;var a=num(r.a),b=num(r.b);rows[x.a].j++;rows[x.b].j++;rows[x.a].pf+=a;rows[x.a].pa+=b;rows[x.b].pf+=b;rows[x.b].pa+=a;if(a>b){rows[x.a].w++;rows[x.b].l++}else{rows[x.b].w++;rows[x.a].l++}});
+  var rate=function(r){return r.j?r.w/r.j:0},ga=function(r){return r.j?(r.pf-r.pa)/r.j:0},seed=function(r){return (tm[r.id]&&tm[r.id].seed)||99};
+  return Object.keys(rows).map(function(k){return rows[k]}).sort(function(x,y){return (y.w-x.w)||(rate(y)-rate(x))||(ga(y)-ga(x))||(seed(x)-seed(y))})}
+function natSets(r){var a=0,b=0,pa=0,pb=0,started=false;for(var i=1;i<=3;i++){var x=r&&r["a"+i],y=r&&r["b"+i];var ok=x!=null&&y!=null&&x!==""&&y!=="";if(ok)started=true;if(a===2||b===2||!ok||num(x)===num(y))continue;pa+=num(x);pb+=num(y);if(num(x)>num(y))a++;else b++}return {a:a,b:b,pa:pa,pb:pb,started:started,done:a===2||b===2}}
+function seedOrder(P){var o=[1];while(o.length<P){var n=o.length*2;o=[].concat.apply([],o.map(function(s){return [s,n+1-s]}))}return o}
+function winnerOf(m){if(!m)return null;if(m.bye)return m.a||m.b;if(m.a&&m.b&&validRes(m.res))return num(m.res.a)>num(m.res.b)?m.a:m.b;return null}
+function loserOf(m){if(!m||m.bye)return null;if(m.a&&m.b&&validRes(m.res))return num(m.res.a)>num(m.res.b)?m.b:m.a;return null}
+function koRes(t,prefix,raw){if(!raw)return null;if(!(t&&t.kosets&&prefix==="M"))return raw;var s=natSets(raw);return {a:s.a,b:s.b,sets:raw,done:s.done}}
+function bracketFrom(seeds,prefix,t,poolOf){var m=seeds.length;if(m<2)return null;var res=t.m||{};var P=2;while(P<m)P*=2;var order=seedOrder(P),R=Math.log2(P);var rounds=[];
+  for(var r=0;r<R;r++){var ms=[],cnt=P/Math.pow(2,r+1);for(var k=0;k<cnt;k++){var a=null,b=null,bye=false;
+    if(r===0){var s1=order[2*k],s2=order[2*k+1];a=s1<=m?seeds[s1-1]:null;b=s2<=m?seeds[s2-1]:null;bye=!(a&&b)}else{a=winnerOf(rounds[r-1][2*k]);b=winnerOf(rounds[r-1][2*k+1])}
+    var key=prefix+"__"+r+"__"+k;ms.push({key:key,r:r,k:k,a:a,b:b,bye:bye,res:koRes(t,prefix,res[key]),R:R})}rounds.push(ms)}
+  var petite=null;if(R>=2&&rounds[R-2].every(function(x){return !x.bye})){var key2=prefix+"__P";petite={key:key2,a:loserOf(rounds[R-2][0]),b:loserOf(rounds[R-2][1]),res:koRes(t,prefix,res[key2]),bye:false,petite:true}}
+  return {rounds:rounds,petite:petite,R:R}}
+function buildBrackets(t){if(!t.pools||!t.pools.length)return null;var rows=[],poolOf={};
+  t.pools.forEach(function(p,pi){standings(t,pi).forEach(function(r,rank){poolOf[r.id]=pi;rows.push({id:r.id,pi:pi,rank:rank,rate:r.j?r.w/r.j:0,ga:r.j?(r.pf-r.pa)/r.j:0,seed:(t.teams&&t.teams[r.id]&&t.teams[r.id].seed)||99})})});
+  var cmp=function(a,b){return (b.rate-a.rate)||(b.ga-a.ga)||(a.seed-b.seed)};var q=Math.max(1,t.qual||2);var mainSeeds=[];
+  for(var r=0;r<q;r++)mainSeeds=mainSeeds.concat(rows.filter(function(x){return x.rank===r}).sort(cmp).map(function(x){return x.id}));
+  var consSeeds=rows.filter(function(x){return x.rank>=q}).sort(function(a,b){return (a.rank-b.rank)||cmp(a,b)}).map(function(x){return x.id});
+  if(t.pools.length===2&&q===2){var S=[standings(t,0).map(function(r){return r.id}),standings(t,1).map(function(r){return r.id})];
+    if(S[0].length>=2&&S[1].length>=2&&S[0].length<=4&&S[1].length<=4){mainSeeds=[S[0][0],S[1][0],S[0][1],S[1][1]];var A=S[0],B=S[1];
+      if(A[3]&&B[3])consSeeds=[A[2],B[2],A[3],B[3]];else if(B[3]&&A[2])consSeeds=[B[2],A[2],B[3]];else if(A[3]&&B[2])consSeeds=[A[2],B[2],A[3]];else consSeeds=[A[2],B[2]].filter(Boolean)}}
+  return {main:bracketFrom(mainSeeds,"M",t,poolOf),cons:bracketFrom(consSeeds,"C",t,poolOf)}}
+
+/* ---- collecte des parties jouées ---- */
+var MOIS={janvier:0,"février":1,fevrier:1,mars:2,avril:3,mai:4,juin:5,juillet:6,"août":7,aout:7,septembre:8,octobre:9,novembre:10,"décembre":11,decembre:11};
+function dayMs(s,h){var m=/(\d{1,2})\s+([a-zéû]+)\s+(\d{4})/i.exec(s||"");if(!m)return 0;var d=new Date(+m[3],MOIS[m[2].toLowerCase()]||0,+m[1]);var hm=/(\d{1,2})[:h](\d{2})?/.exec(h||"");if(hm)d.setHours(+hm[1],+(hm[2]||0));return d.getTime()}
+function norm(s){return String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/\s+/g," ").trim()}
+function collect(d){
+  var players=d.players||{},byName={},games=[];
+  Object.keys(players).forEach(function(id){var p=players[id]||{};byName[norm((p.first||"")+" "+(p.last||""))]=id});
+  var pid=function(n){return byName[norm(n)]||("nom:"+n)};
+  var tours=d.tournaments||{};
+  Object.keys(tours).forEach(function(tid){var t=tours[tid];if(!t||!t.teams)return;
+    t.pools=(t.pools||[]).filter(function(p){return p&&p.ids&&p.ids.length});
+    var tm=function(id){var x=t.teams[id];return x?[x.p1,x.p2]:null},ts=t.ts||{},base=dayMs(t.date);
+    var lab=(t.name||tid)+(t.stage?" (étape "+t.stage+")":"");
+    var add=function(key,a,b,sa,sb,what,score,ord){var A=tm(a),B=tm(b);if(!A||!B)return;games.push({comp:"open",lab:lab,what:what,t:(ts[key]&&ts[key].s)||base+ord,A:A,B:B,win:sa>sb?"A":"B",score:score})};
+    var ord=0;
+    t.pools.forEach(function(p,pi){poolMatches(pi,p.ids).forEach(function(x){var r=(t.m||{})[x.key];ord++;if(!validRes(r))return;add(x.key,x.a,x.b,num(r.a),num(r.b),"Poule "+String.fromCharCode(65+pi),r.a+"-"+r.b,ord)})});
+    var bb=buildBrackets(t);if(!bb)return;
+    [["main","Tableau"],["cons","Consolante"]].forEach(function(z){var br=bb[z[0]];if(!br)return;var all=[].concat.apply([],br.rounds);if(br.petite)all.push(br.petite);
+      all.forEach(function(m){ord++;if(m.bye||!m.a||!m.b||!validRes(m.res))return;
+        var nm=m.petite?"3e place":["Finale","Demi-finale","Quart de finale","Huitième"][m.R-1-m.r]||("Tour "+(m.r+1));
+        var sc=m.res.sets?[1,2,3].filter(function(i){return m.res.sets["a"+i]!=null&&m.res.sets["a"+i]!==""}).map(function(i){return m.res.sets["a"+i]+"-"+m.res.sets["b"+i]}).join(" · "):m.res.a+"-"+m.res.b;
+        add(m.key,m.a,m.b,num(m.res.a),num(m.res.b),z[1]+" · "+nm,sc,ord)})})});
+  var nat=(d.nat||{}).a;
+  if(nat&&nat.teams){var res=nat.res||{},nts=nat.ts||{};
+    (nat.days||[]).forEach(function(day,di){if(!day)return;(day.ms||[]).forEach(function(m,mi){if(!m)return;var r=res[m.id];if(!r||r.f)return;var s=natSets(r);if(!s.done)return;
+      var ta=nat.teams[m.a],tb=nat.teams[m.b];if(!ta||!tb)return;
+      var sc=[1,2,3].filter(function(i){return r["a"+i]!=null&&r["a"+i]!==""}).map(function(i){return r["a"+i]+"-"+r["b"+i]}).join(" · ");
+      games.push({comp:"nat",lab:"National A · journée "+(di+1),what:(ta.name||"")+" – "+(tb.name||""),t:(nts[m.id]&&nts[m.id].s)||dayMs(day.date,m.h)||(di*1e6+mi),A:[pid(ta.p1),pid(ta.p2)],B:[pid(tb.p1),pid(tb.p2)],win:s.a>s.b?"A":"B",score:sc})})})}
+  games.sort(function(x,y){return x.t-y.t});
+  return games}
+
+/* ---- calcul ---- */
+function compute(){
+  var games=collect(DATA),R={},S={},log=[];
+  var get=function(p){if(!(p in R)){R[p]=cfg.base;S[p]={j:0,v:0,d:0,last:0}}return R[p]};
+  games.forEach(function(g){
+    var a1=get(g.A[0]),a2=get(g.A[1]),b1=get(g.B[0]),b2=get(g.B[1]);
+    var ma=(a1+a2)/2,mb=(b1+b2)/2,e=1/(1+Math.pow(10,(mb-ma)/400)),res=g.win==="A"?1:0,w=g.comp==="nat"?cfg.wNat:cfg.wOpen;
+    var dA=cfg.k*w*(res-e);
+    g.A.forEach(function(p){R[p]+=dA;S[p].j++;S[p][res?"v":"d"]++;S[p].last=dA});
+    g.B.forEach(function(p){R[p]-=dA;S[p].j++;S[p][res?"d":"v"]++;S[p].last=-dA});
+    log.push({g:g,before:{a:[a1,a2],b:[b1,b2]},ma:ma,mb:mb,e:e,w:w,res:res,dA:dA});
+  });
+  OUT={R:R,S:S,log:log};render()}
+function name(p){if(p.indexOf("nom:")===0)return p.slice(4);var x=(DATA.players||{})[p]||{};return ((x.first||"")+" "+(x.last||"")).trim()||p}
+function render(){
+  var ids=Object.keys(OUT.R).sort(function(a,b){return OUT.R[b]-OUT.R[a]});
+  $("rk").innerHTML='<tr><th>#</th><th>Joueur</th><th class="n">Points</th><th class="n">Parties</th><th class="n">V–D</th><th class="n">Dernière</th></tr>'+ids.map(function(p,i){var s=OUT.S[p];
+    return '<tr'+(sel===p?' class="sel"':'')+'><td>'+(i+1)+'</td><td><span class="pl" data-p="'+esc(p)+'">'+esc(name(p))+'</span></td><td class="n y">'+fr(OUT.R[p],0)+'</td><td class="n">'+s.j+'</td><td class="n">'+s.v+'–'+s.d+'</td><td class="n '+(s.last>=0?'p':'m')+'">'+sg(s.last)+'</td></tr>'}).join("");
+  var L=OUT.log.filter(function(x){return !sel||x.g.A.concat(x.g.B).indexOf(sel)>=0});
+  $("lgT").textContent="Détail des calculs ("+L.length+" parties)";
+  $("lgF").innerHTML=sel?'Joueur : <b>'+esc(name(sel))+'</b> · <a href="#" id="clr">voir toutes les parties</a>':'<small>Ordre chronologique. Chances = 1 / (1 + 10^((moyenne B − moyenne A) / 400)).</small>';
+  $("lg").innerHTML='<tr><th>Partie</th><th>Équipe A (avant)</th><th>Équipe B (avant)</th><th class="n">Chances A</th><th>Résultat</th><th>Calcul</th></tr>'+L.map(function(x){var g=x.g;
+    var tA=esc(name(g.A[0]))+' '+fr(x.before.a[0])+'<br>'+esc(name(g.A[1]))+' '+fr(x.before.a[1])+'<br><small>moy. '+fr(x.ma)+'</small>';
+    var tB=esc(name(g.B[0]))+' '+fr(x.before.b[0])+'<br>'+esc(name(g.B[1]))+' '+fr(x.before.b[1])+'<br><small>moy. '+fr(x.mb)+'</small>';
+    var d=new Date(g.t),when=isFinite(d)?d.toLocaleDateString("fr-FR",{day:"numeric",month:"short"}):"";
+    var calc=fr(cfg.k)+' × '+fr(x.w,1)+' × ('+x.res+' − '+fr(x.e,2)+')<br><span class="'+(x.dA>=0?'p':'m')+'">A '+sg(x.dA)+'</span> · <span class="'+(x.dA<=0?'p':'m')+'">B '+sg(-x.dA)+'</span>';
+    return '<tr><td>'+esc(g.lab)+'<br><small>'+esc(g.what)+' · '+when+'</small></td><td>'+tA+'</td><td>'+tB+'</td><td class="n">'+fr(x.e*100)+' %</td><td>'+(g.win==="A"?"A gagne":"B gagne")+'<br><small>'+esc(g.score)+'</small></td><td><code>'+calc+'</code></td></tr>'}).join("");
+  var c=$("clr");if(c)c.onclick=function(e){e.preventDefault();sel=null;render()};
+  Array.prototype.forEach.call(document.querySelectorAll(".pl"),function(el){el.onclick=function(){sel=sel===el.dataset.p?null:el.dataset.p;render();$("lgC").scrollIntoView({behavior:"smooth"})}});
+}
+function readCfg(){var v=function(i,d){var x=parseFloat(String($(i).value).replace(",","."));return isFinite(x)?x:d};
+  cfg={base:v("c_base",DEF.base),k:v("c_k",DEF.k),wOpen:v("c_wo",DEF.wOpen),wNat:v("c_wn",DEF.wNat),indiv:0}}
+function showCfg(){$("c_base").value=cfg.base;$("c_k").value=cfg.k;$("c_wo").value=cfg.wOpen;$("c_wn").value=cfg.wNat}
+function csv(){var q=function(s){return '"'+String(s).replace(/"/g,'""')+'"'},n=function(x,d){return (Math.round(x*Math.pow(10,d))/Math.pow(10,d)).toString().replace(".",",")};
+  var rows=[["date","competition","partie","A joueur 1","A j1 avant","A joueur 2","A j2 avant","B joueur 1","B j1 avant","B joueur 2","B j2 avant","moyenne A","moyenne B","chances A","K","poids","vainqueur","score","gain A","gain B"]];
+  OUT.log.forEach(function(x){var g=x.g;rows.push([new Date(g.t).toLocaleString("fr-FR"),g.lab,g.what,name(g.A[0]),n(x.before.a[0],1),name(g.A[1]),n(x.before.a[1],1),name(g.B[0]),n(x.before.b[0],1),name(g.B[1]),n(x.before.b[1],1),n(x.ma,1),n(x.mb,1),n(x.e,3),cfg.k,n(x.w,2),g.win,g.score,n(x.dA,1),n(-x.dA,1)])});
+  var blob=new Blob(["﻿"+rows.map(function(r){return r.map(q).join(";")}).join("\n")],{type:"text/csv;charset=utf-8"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="indice-forme-detail.csv";document.body.appendChild(a);a.click();a.remove()}
+
+F.isAdmin().then(function(ok){
+  if(!ok){$("st").innerHTML='<p class="ko">Page réservée à l\'admin.</p><p><a href="/#connexion">Se connecter</a>, puis reviens sur cette page.</p>';return}
+  $("st").innerHTML='<p>Lecture des résultats…</p>';
+  var rd=function(p){return F.readPath(p).then(function(x){return F.dec(x)},function(){return null})};
+  return Promise.all([rd(F.base("tournaments")),rd(F.base("players")),rd(F.base("nat")),rd("priv/forme_cfg")]).then(function(v){
+    DATA={tournaments:v[0]||{},players:v[1]||{},nat:v[2]||{}};
+    if(v[3]&&typeof v[3]==="object")cfg=Object.assign({},DEF,v[3]);
+    showCfg();["cfgC","rkC","lgC"].forEach(function(i){$(i).hidden=false});
+    compute();
+    $("st").innerHTML='<p class="ok">'+OUT.log.length+' parties prises en compte.</p>';
+  });
+}).catch(function(e){$("st").innerHTML='<p class="ko">Erreur : '+esc(e.message)+'</p>'});
+$("calc").onclick=function(){readCfg();compute();$("msg").innerHTML='<span class="ok">Recalculé</span>'};
+$("save").onclick=function(){readCfg();compute();$("msg").textContent="Enregistrement…";
+  F.rest("PUT","priv/forme_cfg",cfg).then(function(){$("msg").innerHTML='<span class="ok">Réglages enregistrés</span>'},function(e){$("msg").innerHTML='<span class="ko">'+esc(e.message)+'</span>'})};
+$("csv").onclick=function(){if(OUT)csv()};
+})();
+</script>
+</body>
+</html>
