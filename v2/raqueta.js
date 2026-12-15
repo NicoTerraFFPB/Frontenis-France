@@ -112,6 +112,8 @@
     var l = document.createElement("link"); l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Saira+Stencil+One&family=JetBrains+Mono:wght@600;700&display=swap"; document.head.appendChild(l);
     var s = document.createElement("style"); s.id = "rqr-css";
     s.textContent = [
+      ".rqr-pf2 .rqr-card{margin:0 0 22px;border:1px solid #263B5E}",
+      ".rqr-blur .rqr-l5{display:none}",
       ".rqr-card{--rq-bg:#0A1424;--rq-c2:#152844;--rq-mut:#9FB2D0;background:var(--rq-bg);color:#fff;border-radius:22px;padding:18px 20px;margin:18px 0;display:grid;gap:14px;position:relative;overflow:hidden;font-family:Inter,system-ui,sans-serif}",
       ".rqr-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}",
       ".rqr-logo{display:inline-flex;align-items:center;gap:12px;text-decoration:none;color:inherit}",
@@ -211,6 +213,15 @@
   }
   function decoFF() {
     var m = /^#joueur-([A-Za-z0-9_-]+)$/.exec(location.hash || ""), body = document.getElementById("pfBody"); if (!m || !body || !body.firstElementChild) return;
+    var html = card(m[1], true), main = body.querySelector(".pf2-main");
+    if (main) {
+      /* fiche joueur actuelle (pf2) : la carte en tête du contenu, avant les attributs */
+      var stray = body.querySelector(":scope > .rqr-wrap"); if (stray) stray.remove();
+      var old = main.querySelector(":scope > .rqr-wrap");
+      if (old && old._h === html && old === main.firstElementChild) return;
+      if (old) old.remove();
+      var d = document.createElement("div"); d.className = "rqr-wrap rqr-pf2"; d.innerHTML = html; d._h = html; main.insertBefore(d, main.firstChild); return;
+    }
     put(body, body.querySelector(":scope > .mj-pf") || body.firstElementChild, card(m[1], true));
   }
   function decoC30() {
@@ -270,7 +281,7 @@
     F.readPath("priv/forme_cfg").then(function (v) { v = F.dec(v); if (v && typeof v === "object") cfg = Object.assign({}, DEF, v); soon(); }, function () { soon(); });
   });
   var pf = document.getElementById("pfBody");
-  if (pf && W.MutationObserver) new MutationObserver(function () { decoFF(); }).observe(pf, { childList: true });
+  if (pf && W.MutationObserver) new MutationObserver(function (l) { for (var i = 0; i < l.length; i++) { var t = l[i].target; if (t.closest && t.closest(".rqr-wrap")) continue; return decoFF(); } }).observe(pf, { childList: true, subtree: true });
   /* le Club 30 se crée à la demande et redessine sa page : on observe le document pour le retrouver */
   if (W.MutationObserver) new MutationObserver(function () {
     var c = document.getElementById("v-c30"); if (!c || c._rqObs) return; c._rqObs = true;
