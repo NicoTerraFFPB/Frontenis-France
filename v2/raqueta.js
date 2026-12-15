@@ -83,27 +83,27 @@
     Object.keys(tours).forEach(function (tid) { var t = tours[tid]; if (!t || !t.teams) return;
       t = Object.assign({}, t, { pools: (t.pools || []).filter(function (p) { return p && p.ids && p.ids.length; }) });
       var tm = function (id) { var x = t.teams[id]; return x ? [x.p1, x.p2] : null; }, ts = t.ts || {}, base = dayMs(t.date), ord = 0;
-      var add = function (key, a, b, sa, sb) { var A = tm(a), B = tm(b); if (!A || !B) return; out.push({ comp: "open", t: (ts[key] && ts[key].s) || base + ord, A: A, B: B, win: sa > sb ? "A" : "B" }); };
+      var add = function (key, a, b, sa, sb) { var A = tm(a), B = tm(b); if (!A || !B) return; out.push({ comp: "open", lab: (t.place || t.name || "Open"), t: (ts[key] && ts[key].s) || base + ord, A: A, B: B, win: sa > sb ? "A" : "B" }); };
       t.pools.forEach(function (p, pi) { poolMatches(pi, p.ids).forEach(function (x) { var r = (t.m || {})[x.key]; ord++; if (validRes(r)) add(x.key, x.a, x.b, num(r.a), num(r.b)); }); });
       if (t.pools.length) brackets(t).forEach(function (m) { ord++; if (!m.bye && m.a && m.b && validRes(m.res)) add(m.key, m.a, m.b, num(m.res.a), num(m.res.b)); });
     });
     var a = nat && nat.teams ? nat : null;
     if (a) { var res = a.res || {}, nts = a.ts || {}; (a.days || []).forEach(function (day, di) { if (!day) return; (day.ms || []).forEach(function (m, mi) { if (!m) return; var r = res[m.id]; if (!r || r.f) return; var s = natSets(r); if (!s.done) return; var ta = a.teams[m.a], tb = a.teams[m.b]; if (!ta || !tb) return;
-      out.push({ comp: "nat", t: (nts[m.id] && nts[m.id].s) || dayMs(day.date, m.h) || (di * 1e6 + mi), A: [pid(ta.p1), pid(ta.p2)], B: [pid(tb.p1), pid(tb.p2)], win: s.a > s.b ? "A" : "B" }); }); }); }
+      out.push({ comp: "nat", lab: "National A", t: (nts[m.id] && nts[m.id].s) || dayMs(day.date, m.h) || (di * 1e6 + mi), A: [pid(ta.p1), pid(ta.p2)], B: [pid(tb.p1), pid(tb.p2)], win: s.a > s.b ? "A" : "B" }); }); }); }
     return out.sort(function (x, y) { return x.t - y.t; });
   }
   function compute() {
-    var R = {}, S = {};
-    var get = function (p) { if (!(p in R)) { R[p] = cfg.base; S[p] = { j: 0, v: 0, d: 0, last: 0 }; } return R[p]; };
+    var R = {}, S = {}, H = {};
+    var get = function (p) { if (!(p in R)) { R[p] = cfg.base; S[p] = { j: 0, v: 0, d: 0, last: 0 }; H[p] = []; } return R[p]; };
     games().forEach(function (g) {
       var ma = (get(g.A[0]) + get(g.A[1])) / 2, mb = (get(g.B[0]) + get(g.B[1])) / 2, e = 1 / (1 + Math.pow(10, (mb - ma) / 400)), res = g.win === "A" ? 1 : 0;
       var d = cfg.k * (g.comp === "nat" ? cfg.wNat : cfg.wOpen) * (res - e);
-      g.A.forEach(function (p) { R[p] += d; S[p].j++; S[p][res ? "v" : "d"]++; S[p].last = d; });
-      g.B.forEach(function (p) { R[p] -= d; S[p].j++; S[p][res ? "d" : "v"]++; S[p].last = -d; });
+      g.A.forEach(function (p) { R[p] += d; S[p].j++; S[p][res ? "v" : "d"]++; S[p].last = d; H[p].push({ c: R[p], d: d, w: !!res, opp: g.B, lab: g.lab, t: g.t, e: e }); });
+      g.B.forEach(function (p) { R[p] -= d; S[p].j++; S[p][res ? "d" : "v"]++; S[p].last = -d; H[p].push({ c: R[p], d: -d, w: !res, opp: g.A, lab: g.lab, t: g.t, e: 1 - e }); });
     });
     var ids = Object.keys(R).filter(function (p) { return p.indexOf("nom:") !== 0; }).sort(function (a, b) { return R[b] - R[a]; });
     var rank = {}; ids.forEach(function (p, i) { rank[p] = i + 1; });
-    OUT = { R: R, S: S, ids: ids, rank: rank };
+    OUT = { R: R, S: S, H: H, ids: ids, rank: rank };
   }
 
   /* ---------- styles ---------- */
@@ -123,7 +123,20 @@
       ".rqr-g b{display:block;font:700 18px Unbounded,sans-serif}.rqr-g small{display:block;color:var(--rq-mut);font-size:13px;margin-top:3px}",
       ".rqr-v{text-align:right}.rqr-v b{display:block;font:700 30px 'JetBrains Mono',monospace;line-height:1}.rqr-v small{display:block;font:600 13px 'JetBrains Mono',monospace;margin-top:5px}",
       ".rqr-up{color:#2FD27A}.rqr-dn{color:#FF6B7C}",
-      ".rqr-blur .rqr-body{filter:blur(7px);user-select:none;pointer-events:none}",
+      ".rqr-blur .rqr-body,.rqr-blur .rqr-fake{filter:blur(7px);user-select:none;pointer-events:none}",
+      ".rqr-k{display:block;font:700 11px Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#9FB2D0;margin-bottom:4px}",
+      ".rqr-hero2{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;background:#152844;border-radius:18px;padding:16px 18px}",
+      ".rqr-id{display:flex;align-items:center;gap:14px;min-width:0}.rqr-gn{display:block;font:700 26px Unbounded,sans-serif;line-height:1.05}.rqr-id small{display:block;color:#9FB2D0;font-size:13px;margin-top:6px}",
+      ".rqr-big{text-align:right}.rqr-big b{display:block;font:700 52px 'JetBrains Mono',monospace;line-height:1;letter-spacing:-.03em}.rqr-big small{display:block;font:700 13px 'JetBrains Mono',monospace;margin-top:8px}",
+      ".rqr-evo{background:#152844;border-radius:18px;padding:16px 18px 10px}",
+      ".rqr-ch{display:block;width:100%;height:120px;margin:4px 0 8px}",
+      ".rqr-l5{list-style:none;margin:0;padding:0;display:grid}",
+      ".rqr-l5 li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid #263B5E}",
+      ".rqr-l5 i{font-style:normal;font:800 13px Inter,system-ui,sans-serif;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;color:#fff}",
+      ".rqr-l5 .v i{background:#1E8C4E}.rqr-l5 .d i{background:#B3261E}",
+      ".rqr-l5 b{display:block;font:700 15px Inter,system-ui,sans-serif;overflow-wrap:anywhere}.rqr-l5 small{color:#9FB2D0;font-size:12px}",
+      ".rqr-l5 em{font:700 16px 'JetBrains Mono',monospace;font-style:normal}",
+      "@media(max-width:560px){.rqr-hero2{grid-template-columns:1fr}.rqr-big{text-align:left}.rqr-big b{font-size:44px}}",
       ".rqr-bw{position:relative}.rqr-soon{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 14px Unbounded,sans-serif;letter-spacing:.06em}",
       ".rqr-soon span{background:rgba(10,20,36,.82);padding:8px 14px;border-radius:999px}",
       ".rqr-more{color:#FFE45C;font-weight:700;font-size:14px;text-decoration:none}",
@@ -155,17 +168,37 @@
   var show = function () { return RQR_PUBLIC || isAdm; };
 
   /* ---------- carte sur une fiche joueur ---------- */
+  function lastName(id) { if (id.indexOf("nom:") === 0) return id.slice(4).split(" ").pop(); var x = players.filter(function (q) { return q.id === id; })[0]; return x ? (x.last || x.name || "") : ""; }
+  function chart(pts) {
+    /* pts : cotes successives (départ puis après chaque partie) */
+    var W = 320, Hh = 110, pad = 18, mn = Math.min.apply(null, pts), mx = Math.max.apply(null, pts); if (mx - mn < 20) { var m = (mx + mn) / 2; mn = m - 10; mx = m + 10; }
+    var X = function (i) { return pad + i * (W - 2 * pad) / Math.max(1, pts.length - 1); }, Y = function (v) { return Hh - pad - (v - mn) * (Hh - 2 * pad) / (mx - mn); };
+    var line = pts.map(function (v, i) { return X(i).toFixed(1) + "," + Y(v).toFixed(1); }).join(" ");
+    var area = "M" + X(0) + "," + (Hh - 4) + " L" + line.split(" ").join(" L") + " L" + X(pts.length - 1) + "," + (Hh - 4) + " Z";
+    var up = pts[pts.length - 1] >= pts[0], col = up ? "#2FD27A" : "#FF6B7C";
+    var dots = pts.map(function (v, i) { var last = i === pts.length - 1; return '<circle cx="' + X(i).toFixed(1) + '" cy="' + Y(v).toFixed(1) + '" r="' + (last ? 6 : 4) + '" fill="' + (last ? "#FFE45C" : "#0A1424") + '" stroke="' + (last ? "#FFE45C" : col) + '" stroke-width="2.5"/>'; }).join("");
+    return '<svg class="rqr-ch" viewBox="0 0 ' + W + " " + Hh + '" preserveAspectRatio="none" aria-hidden="true"><path d="' + area + '" fill="' + col + '" fill-opacity=".12"/><polyline points="' + line + '" fill="none" stroke="' + col + '" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>' + dots + "</svg>";
+  }
+  function rich(c, rank, s, g, last5, startC) {
+    var pts = [startC].concat(last5.map(function (x) { return x.c; })), tot = pts[pts.length - 1] - pts[0];
+    var chips = last5.slice().reverse().map(function (x) { return '<li class="' + (x.w ? "v" : "d") + '"><i>' + (x.w ? "V" : "D") + '</i><span><b>' + esc(x.opp.map(lastName).join(" / ")) + "</b><small>" + esc(x.lab) + " · chances " + Math.round(x.e * 100) + ' %</small></span><em class="' + (x.d >= 0 ? "rqr-up" : "rqr-dn") + '">' + sg(x.d) + "</em></li>"; }).join("");
+    return '<div class="rqr-hero2"><div class="rqr-id">' + insigne(g.g, g.star, { size: 64, bg: "#0F1E36", line: "#3A4E73" }) + '<div><span class="rqr-k">Grade</span><b class="rqr-gn">' + esc(g.n) + '</b><small>' + rank + (rank === 1 ? "er" : "e") + " du classement · " + s.j + " partie" + (s.j > 1 ? "s" : "") + ' · <span style="white-space:nowrap">' + s.v + " V – " + s.d + ' D</span></small></div></div>' +
+      '<div class="rqr-big"><span class="rqr-k">Cote</span><b>' + fr(c) + '</b><small class="' + (tot >= 0 ? "rqr-up" : "rqr-dn") + '">' + (tot >= 0 ? "▲ " : "▼ ") + sg(tot) + " sur les " + last5.length + " dernières parties</small></div></div>" +
+      '<div class="rqr-evo"><span class="rqr-k">Évolution sur les ' + last5.length + " dernières parties</span>" + chart(pts) + '<ul class="rqr-l5">' + chips + "</ul></div>";
+  }
   function card(pid, link) {
     var real = show() && OUT && OUT.R[pid] != null, h;
     if (show() && OUT && OUT.R[pid] == null) {
       h = '<div class="rqr-body"><div>' + insigne(0, false, { size: 44, bg: "#0F1E36", line: "#3A4E73" }) + '</div><div class="rqr-g"><b>Pas encore classé</b><small>Aucune partie prise en compte</small></div><div></div></div>';
     } else if (real) {
-      var c = OUT.R[pid], s = OUT.S[pid], g = grade(c, s.j);
-      h = '<div class="rqr-body"><div>' + insigne(g.g, g.star, { size: 44, bg: "#0F1E36", line: "#3A4E73" }) + '</div><div class="rqr-g"><b>' + esc(g.n) + '</b><small>' + OUT.rank[pid] + (OUT.rank[pid] === 1 ? "er" : "e") + " du classement · " + s.j + " partie" + (s.j > 1 ? "s" : "") + " · " + s.v + " V – " + s.d + ' D</small></div><div class="rqr-v"><b>' + fr(c) + '</b><small class="' + (s.last >= 0 ? "rqr-up" : "rqr-dn") + '">' + (s.last >= 0 ? "▲ " : "▼ ") + sg(s.last) + "</small></div></div>";
+      var c = OUT.R[pid], s = OUT.S[pid], g = grade(c, s.j), hist = OUT.H[pid] || [], l5 = hist.slice(-5), st0 = hist.length > l5.length ? hist[hist.length - l5.length - 1].c : cfg.base;
+      h = rich(c, OUT.rank[pid], s, g, l5, st0);
+      if (false) h = '<div class="rqr-body"><div>' + insigne(g.g, g.star, { size: 44, bg: "#0F1E36", line: "#3A4E73" }) + '</div><div class="rqr-g"><b>' + esc(g.n) + '</b><small>' + OUT.rank[pid] + (OUT.rank[pid] === 1 ? "er" : "e") + " du classement · " + s.j + " partie" + (s.j > 1 ? "s" : "") + " · " + s.v + " V – " + s.d + ' D</small></div><div class="rqr-v"><b>' + fr(c) + '</b><small class="' + (s.last >= 0 ? "rqr-up" : "rqr-dn") + '">' + (s.last >= 0 ? "▲ " : "▼ ") + sg(s.last) + "</small></div></div>";
     } else {
       /* aperçu flouté : valeurs fictives, rien de réel dans la page */
       h = '<div class="rqr-body" aria-hidden="true"><div>' + insigne(2, false, { size: 44, bg: "#0F1E36", line: "#3A4E73" }) + '</div><div class="rqr-g"><b>Confirmé</b><small>8e du classement · 12 parties</small></div><div class="rqr-v"><b>1 0··</b><small class="rqr-up">▲ +0,0</small></div></div><div class="rqr-soon"><span>Bientôt disponible</span></div>';
-      h = '<div class="rqr-bw">' + h + '</div>';
+      var fk = [{ c: 1012, d: 12, w: true, opp: ["nom:Joueur A", "nom:Joueur B"], lab: "Open", e: .5 }, { c: 998, d: -14, w: false, opp: ["nom:Joueur C", "nom:Joueur D"], lab: "Open", e: .55 }, { c: 1014, d: 16, w: true, opp: ["nom:Joueur E", "nom:Joueur F"], lab: "National A", e: .45 }, { c: 1027, d: 13, w: true, opp: ["nom:Joueur G", "nom:Joueur H"], lab: "National A", e: .6 }, { c: 1041, d: 14, w: true, opp: ["nom:Joueur I", "nom:Joueur J"], lab: "Open", e: .52 }];
+      h = '<div class="rqr-bw"><div class="rqr-fake" aria-hidden="true">' + rich(1041, 8, { j: 12, v: 8, d: 4 }, GRADES[2], fk, 1000) + '</div><div class="rqr-soon"><span>Bientôt disponible</span></div></div>';
     }
     return '<section class="rqr-card' + (show() ? "" : " rqr-blur") + '" aria-label="Raqueta Rank"><div class="rqr-top">' + logo("light", 40) + (isAdm && !RQR_PUBLIC ? '<span class="rqr-tag adm">Visible par l\'admin seulement</span>' : !show() ? '<span class="rqr-tag">Bientôt</span>' : "") + "</div>" + h + (link ? '<a class="rqr-more" href="#club30-raqueta">Comment marche le Raqueta Rank ?</a>' : "") + "</section>";
   }
