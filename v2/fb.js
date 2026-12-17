@@ -313,7 +313,7 @@
   /* journal des points (analyse vidéo) : admin seul, sans effet sur l'appli s'il échoue */
   started.then(function (a) {
     if (!a || W.M30_NOSTREAM) return;
-    try { var s = document.createElement("script"); s.src = "/v2/journal.js?v=1"; s.async = true; (document.body || document.head).appendChild(s); } catch (e) {}
+    try { var s = document.createElement("script"); s.src = "/v2/journal.js?v=2"; s.async = true; (document.body || document.head).appendChild(s); } catch (e) {}
   });
 
   /* ---------- présence : combien de personnes sont sur le site en ce moment ----------

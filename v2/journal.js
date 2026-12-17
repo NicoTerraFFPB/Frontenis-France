@@ -8,7 +8,9 @@
          t   : heure en ms (horloge du téléphone de la table de marque),
          c   : "nat" (National A) | "open" (Circuit Open),
          m   : identifiant de la partie, tid : identifiant de l'étape (Open),
-         e   : "pt" (point) | "set" (manche validée) | "debut" | "debut-annule",
+         e   : "pt" (point) | "set" (manche validée) | "debut" | "debut-annule"
+               | "tiempo-debut" | "tiempo-fin" (fin : reprise | point | auto, dur en ms)
+               | "tiempo-annule" | "remis" (point à remettre) | "remis-annule",
          sd  : "a" | "b" (équipe concernée), d : +1 / −1,
          a,b : score de la manche après l'appui,
          na,nb : noms des équipes affichés
@@ -86,6 +88,8 @@
 
   F.isAdmin().then(function (ok) {
     if (!ok) return;
+    /* l'appli envoie elle-même les tiempos et les points remis (fin automatique du minuteur comprise) */
+    W.M30J = { push: push };
     /* phase de capture : on lit le score affiché avant que l'appli ne redessine */
     document.addEventListener("click", onClick, true);
     W.addEventListener("online", flush);
