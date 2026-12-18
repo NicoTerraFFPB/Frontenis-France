@@ -7,7 +7,7 @@
   "use strict";
   var F = W.M30FB; if (!F || W.RQR) return;
   var RQR_PUBLIC = false;
-  var DEF = { base: 1000, k: 32, wOpen: 1, wNat: 1 };
+  var DEF = { base: 1000, k: 32, wOpen: 1, wOpenKO: 1.2, wNat: 1 };
   var cfg = Object.assign({}, DEF), isAdm = false, players = [], tours = {}, nat = null, OUT = null;
   var RED = "#FF3047", BLU = "#2E6BFF", YEL = "#FFE45C";
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -83,7 +83,7 @@
     Object.keys(tours).forEach(function (tid) { var t = tours[tid]; if (!t || !t.teams) return;
       t = Object.assign({}, t, { pools: (t.pools || []).filter(function (p) { return p && p.ids && p.ids.length; }) });
       var tm = function (id) { var x = t.teams[id]; return x ? [x.p1, x.p2] : null; }, ts = t.ts || {}, base = dayMs(t.date), ord = 0;
-      var add = function (key, a, b, sa, sb) { var A = tm(a), B = tm(b); if (!A || !B) return; out.push({ comp: "open", lab: (t.place || t.name || "Open"), t: (ts[key] && ts[key].s) || base + ord, A: A, B: B, win: sa > sb ? "A" : "B" }); };
+      var add = function (key, a, b, sa, sb) { var A = tm(a), B = tm(b); if (!A || !B) return; out.push({ comp: "open", ko: /^M__\d/.test(key), lab: (t.place || t.name || "Open"), t: (ts[key] && ts[key].s) || base + ord, A: A, B: B, win: sa > sb ? "A" : "B" }); };
       t.pools.forEach(function (p, pi) { poolMatches(pi, p.ids).forEach(function (x) { var r = (t.m || {})[x.key]; ord++; if (validRes(r)) add(x.key, x.a, x.b, num(r.a), num(r.b)); }); });
       if (t.pools.length) brackets(t).forEach(function (m) { ord++; if (!m.bye && m.a && m.b && validRes(m.res)) add(m.key, m.a, m.b, num(m.res.a), num(m.res.b)); });
     });
@@ -97,7 +97,7 @@
     var get = function (p) { if (!(p in R)) { R[p] = cfg.base; S[p] = { j: 0, v: 0, d: 0, last: 0 }; H[p] = []; } return R[p]; };
     games().forEach(function (g) {
       var ma = (get(g.A[0]) + get(g.A[1])) / 2, mb = (get(g.B[0]) + get(g.B[1])) / 2, e = 1 / (1 + Math.pow(10, (mb - ma) / 400)), res = g.win === "A" ? 1 : 0;
-      var d = cfg.k * (g.comp === "nat" ? cfg.wNat : cfg.wOpen) * (res - e);
+      var d = cfg.k * (g.comp === "nat" ? cfg.wNat : (g.ko ? cfg.wOpenKO : cfg.wOpen)) * (res - e);
       g.A.forEach(function (p) { R[p] += d; S[p].j++; S[p][res ? "v" : "d"]++; S[p].last = d; H[p].push({ c: R[p], d: d, w: !!res, opp: g.B, lab: g.lab, t: g.t, e: e }); });
       g.B.forEach(function (p) { R[p] -= d; S[p].j++; S[p][res ? "d" : "v"]++; S[p].last = -d; H[p].push({ c: R[p], d: -d, w: !res, opp: g.A, lab: g.lab, t: g.t, e: 1 - e }); });
     });
