@@ -114,6 +114,12 @@
     s.textContent = [
       ".rqr-pf2 .rqr-card{margin:0 0 22px;border:1px solid #263B5E}",
       ".rqr-blur .rqr-l5{display:none}",
+      ".rqr-nx{background:#152844;border-radius:18px;padding:16px 18px;display:grid;gap:12px;border:1px solid #2C4268}",
+      ".rqr-nxh b{display:block;font:700 16px Inter,system-ui,sans-serif;overflow-wrap:anywhere}.rqr-nxh small{display:block;color:#9FB2D0;font-size:13px;margin-top:3px}",
+      ".rqr-nxp{display:grid;grid-template-columns:auto auto;justify-content:space-between;align-items:baseline;gap:6px}.rqr-nxp span{color:#9FB2D0;font-size:13px}.rqr-nxp b{font:700 22px 'JetBrains Mono',monospace}",
+      ".rqr-nxp i{grid-column:1/-1;display:block;height:8px;border-radius:99px;background:#B3261E;overflow:hidden}.rqr-nxp em{display:block;height:100%;background:#2E6BFF}",
+      ".rqr-nxs{display:grid;grid-template-columns:1fr 1fr;gap:10px}.rqr-nxs div{background:#0F1E36;border-radius:12px;padding:10px 12px}.rqr-nxs span{display:block;color:#9FB2D0;font-size:12px;text-transform:uppercase;letter-spacing:.1em}",
+      ".rqr-nxs b{display:block;font:700 22px 'JetBrains Mono',monospace;margin-top:4px}.rqr-nxs small{color:#9FB2D0;font:600 13px 'JetBrains Mono',monospace}",
       ".rqr-card{--rq-bg:#0A1424;--rq-c2:#152844;--rq-mut:#9FB2D0;background:var(--rq-bg);color:#fff;border-radius:22px;padding:18px 20px;margin:18px 0;display:grid;gap:14px;position:relative;overflow:hidden;font-family:Inter,system-ui,sans-serif}",
       ".rqr-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}",
       ".rqr-logo{display:inline-flex;align-items:center;gap:12px;text-decoration:none;color:inherit}",
@@ -170,6 +176,29 @@
   var show = function () { return RQR_PUBLIC || isAdm; };
 
   /* ---------- carte sur une fiche joueur ---------- */
+  /* prochaine partie d'un joueur : National A (journées à venir) ou poules d'Open déjà tirées */
+  function nextGame(pid) {
+    var byName = {}; players.forEach(function (p) { byName[norm((p.first || "") + " " + (p.last || ""))] = p.id; });
+    var pidOf = function (n) { return byName[norm(n)] || ("nom:" + n); }, best = null, now = Date.now() - 6 * 3600e3;
+    var cand = function (t, A, B, lab, when, w) { if (A.indexOf(pid) < 0 && B.indexOf(pid) < 0) return; if (t && t < now) return; if (!best || (t || 9e15) < (best.t || 9e15)) best = { t: t, mine: A.indexOf(pid) >= 0 ? A : B, opp: A.indexOf(pid) >= 0 ? B : A, lab: lab, when: when, w: w }; };
+    var a = nat && nat.teams ? nat : null;
+    if (a) { var res = a.res || {}; (a.days || []).forEach(function (day, di) { if (!day) return; (day.ms || []).forEach(function (m) { if (!m || !m.a || !m.b) return; var r = res[m.id]; if (r && (r.f || natSets(r).done)) return; var ta = a.teams[m.a], tb = a.teams[m.b]; if (!ta || !tb) return;
+      cand(dayMs(day.date, m.h), [pidOf(ta.p1), pidOf(ta.p2)], [pidOf(tb.p1), pidOf(tb.p2)], "National A · " + (ta.name || "") + " – " + (tb.name || ""), (day.date || "") + (m.h ? " · " + m.h.replace(":", " h ") : ""), cfg.wNat); }); }); }
+    Object.keys(tours).forEach(function (tid) { var t = tours[tid]; if (!t || !t.teams || !t.pools) return; var base = dayMs(t.date), ord = 0;
+      t.pools.forEach(function (p, pi) { if (!p || !p.ids) return; poolMatches(pi, p.ids).forEach(function (x) { ord++; if (validRes((t.m || {})[x.key])) return; var A = t.teams[x.a], B = t.teams[x.b]; if (!A || !B) return;
+        cand(base ? base + ord : 0, [A.p1, A.p2], [B.p1, B.p2], (t.name || "Open") + " · poule " + String.fromCharCode(65 + pi), t.date || "", cfg.wOpen); }); }); });
+    return best;
+  }
+  function forecast(pid) {
+    var g = nextGame(pid); if (!g) return "";
+    var r = function (p) { return OUT.R[p] != null ? OUT.R[p] : cfg.base; }, ma = (r(g.mine[0]) + r(g.mine[1])) / 2, mb = (r(g.opp[0]) + r(g.opp[1])) / 2;
+    var e = 1 / (1 + Math.pow(10, (mb - ma) / 400)), win = cfg.k * g.w * (1 - e), loss = -cfg.k * g.w * e, c = r(pid);
+    var partner = g.mine[0] === pid ? g.mine[1] : g.mine[0];
+    var oppTxt = g.opp.map(function (p) { return lastName(p) + " (" + fr(r(p)) + ")"; }).join(" / ");
+    return '<div class="rqr-nx"><span class="rqr-k">Prochaine partie · prévision</span><div class="rqr-nxh"><b>Avec ' + esc(lastName(partner) + " (" + fr(r(partner)) + ")") + " contre " + esc(oppTxt) + '</b><small>' + esc(g.lab) + (g.when ? " · " + esc(g.when) : "") + '</small></div>' +
+      '<div class="rqr-nxp"><span>Chances de victoire</span><b>' + Math.round(e * 100) + ' %</b><i><em style="width:' + Math.round(e * 100) + '%"></em></i></div>' +
+      '<div class="rqr-nxs"><div><span>Si victoire</span><b class="rqr-up">▲ ' + sg(win).replace("+", "+") + "</b><small>→ " + fr(c + win) + '</small></div><div><span>Si défaite</span><b class="rqr-dn">▼ ' + sg(loss) + "</b><small>→ " + fr(c + loss) + "</small></div></div></div>";
+  }
   function lastName(id) { if (id.indexOf("nom:") === 0) return id.slice(4).split(" ").pop(); var x = players.filter(function (q) { return q.id === id; })[0]; return x ? (x.last || x.name || "") : ""; }
   function chart(pts) {
     /* pts : cotes successives (départ puis après chaque partie) */
@@ -193,10 +222,10 @@
   function card(pid, link) {
     var real = show() && OUT && OUT.R[pid] != null, h;
     if (show() && OUT && OUT.R[pid] == null) {
-      h = '<div class="rqr-body"><div>' + insigne(0, false, { size: 44, bg: "#0F1E36", line: "#3A4E73" }) + '</div><div class="rqr-g"><b>Pas encore classé</b><small>Aucune partie prise en compte</small></div><div></div></div>';
+      h = '<div class="rqr-body"><div>' + insigne(0, false, { size: 44, bg: "#0F1E36", line: "#3A4E73" }) + '</div><div class="rqr-g"><b>Pas encore classé</b><small>Aucune partie prise en compte</small></div><div></div></div>' + forecast(pid);
     } else if (real) {
       var c = OUT.R[pid], s = OUT.S[pid], g = grade(c, s.j), hist = OUT.H[pid] || [], l5 = hist.slice(-5), st0 = hist.length > l5.length ? hist[hist.length - l5.length - 1].c : cfg.base;
-      h = rich(c, OUT.rank[pid], s, g, l5, st0);
+      h = rich(c, OUT.rank[pid], s, g, l5, st0) + forecast(pid);
       if (false) h = '<div class="rqr-body"><div>' + insigne(g.g, g.star, { size: 44, bg: "#0F1E36", line: "#3A4E73" }) + '</div><div class="rqr-g"><b>' + esc(g.n) + '</b><small>' + OUT.rank[pid] + (OUT.rank[pid] === 1 ? "er" : "e") + " du classement · " + s.j + " partie" + (s.j > 1 ? "s" : "") + " · " + s.v + " V – " + s.d + ' D</small></div><div class="rqr-v"><b>' + fr(c) + '</b><small class="' + (s.last >= 0 ? "rqr-up" : "rqr-dn") + '">' + (s.last >= 0 ? "▲ " : "▼ ") + sg(s.last) + "</small></div></div>";
     } else {
       /* aperçu flouté : valeurs fictives, rien de réel dans la page */
