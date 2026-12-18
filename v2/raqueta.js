@@ -178,8 +178,10 @@
     var line = pts.map(function (v, i) { return X(i).toFixed(1) + "," + Y(v).toFixed(1); }).join(" ");
     var area = "M" + X(0) + "," + (Hh - 4) + " L" + line.split(" ").join(" L") + " L" + X(pts.length - 1) + "," + (Hh - 4) + " Z";
     var up = pts[pts.length - 1] >= pts[0], col = up ? "#2FD27A" : "#FF6B7C";
-    var dots = pts.map(function (v, i) { var last = i === pts.length - 1; return '<circle cx="' + X(i).toFixed(1) + '" cy="' + Y(v).toFixed(1) + '" r="' + (last ? 6 : 4) + '" fill="' + (last ? "#FFE45C" : "#0A1424") + '" stroke="' + (last ? "#FFE45C" : col) + '" stroke-width="2.5"/>'; }).join("");
-    return '<svg class="rqr-ch" viewBox="0 0 ' + W + " " + Hh + '" preserveAspectRatio="none" aria-hidden="true"><path d="' + area + '" fill="' + col + '" fill-opacity=".12"/><polyline points="' + line + '" fill="none" stroke="' + col + '" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>' + dots + "</svg>";
+    /* points dessinés en traits de longueur nulle à bouts ronds : ils restent ronds et nets quelle que soit la largeur */
+    var dot = function (x, y, w, c) { return '<line x1="' + x + '" y1="' + y + '" x2="' + x + '" y2="' + y + '" stroke="' + c + '" stroke-width="' + w + '" stroke-linecap="round" vector-effect="non-scaling-stroke"/>'; };
+    var dots = pts.map(function (v, i) { var x = X(i).toFixed(1), y = Y(v).toFixed(1); return i === pts.length - 1 ? dot(x, y, 14, "#FFE45C") : dot(x, y, 11, col) + dot(x, y, 5, "#152844"); }).join("");
+    return '<svg class="rqr-ch" viewBox="0 0 ' + W + " " + Hh + '" preserveAspectRatio="none" shape-rendering="geometricPrecision" aria-hidden="true"><path d="' + area + '" fill="' + col + '" fill-opacity=".12"/><polyline points="' + line + '" fill="none" stroke="' + col + '" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>' + dots + "</svg>";
   }
   function rich(c, rank, s, g, last5, startC) {
     var pts = [startC].concat(last5.map(function (x) { return x.c; })), tot = pts[pts.length - 1] - pts[0];
