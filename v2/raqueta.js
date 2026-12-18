@@ -83,7 +83,7 @@
     Object.keys(tours).forEach(function (tid) { var t = tours[tid]; if (!t || !t.teams) return;
       t = Object.assign({}, t, { pools: (t.pools || []).filter(function (p) { return p && p.ids && p.ids.length; }) });
       var tm = function (id) { var x = t.teams[id]; return x ? [x.p1, x.p2] : null; }, ts = t.ts || {}, base = dayMs(t.date), ord = 0;
-      var add = function (key, a, b, sa, sb) { var A = tm(a), B = tm(b); if (!A || !B) return; out.push({ comp: "open", ko: /^M__\d/.test(key), lab: (t.place || t.name || "Open"), t: (ts[key] && ts[key].s) || base + ord, A: A, B: B, win: sa > sb ? "A" : "B" }); };
+      var add = function (key, a, b, sa, sb) { var A = tm(a), B = tm(b); if (!A || !B) return; out.push({ comp: "open", ko: /^M__/.test(key), lab: (t.place || t.name || "Open"), t: (ts[key] && ts[key].s) || base + ord, A: A, B: B, win: sa > sb ? "A" : "B" }); };
       t.pools.forEach(function (p, pi) { poolMatches(pi, p.ids).forEach(function (x) { var r = (t.m || {})[x.key]; ord++; if (validRes(r)) add(x.key, x.a, x.b, num(r.a), num(r.b)); }); });
       if (t.pools.length) brackets(t).forEach(function (m) { ord++; if (!m.bye && m.a && m.b && validRes(m.res)) add(m.key, m.a, m.b, num(m.res.a), num(m.res.b)); });
     });

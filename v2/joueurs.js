@@ -811,5 +811,5 @@
   route(); decorateProfile();
 
   /* Raqueta Rank (cote de forme) : module à part, sans effet sur le reste s'il échoue */
-  try { var rq = document.createElement("script"); rq.src = "/v2/raqueta.js?v=4"; rq.async = true; (document.body || document.head).appendChild(rq); } catch (e) {}
+  try { var rq = document.createElement("script"); rq.src = "/v2/raqueta.js?v=5"; rq.async = true; (document.body || document.head).appendChild(rq); } catch (e) {}
 })(window);
