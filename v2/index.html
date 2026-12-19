@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>30m FRANCE · Frontenis France</title><meta name="description" content="Frontenis : résultats, classements, Live et palmarès du haut niveau français sur mur à gauche de 30 m."><meta name="robots" content="noindex,nofollow"><meta property="og:type" content="website"><meta property="og:site_name" content="30m FRANCE"><meta property="og:locale" content="fr_FR"><meta property="og:title" content="30m FRANCE"><meta property="og:description" content="Frontenis : résultats, classements, Live et palmarès du haut niveau français sur mur à gauche de 30 m."><meta property="og:url" content="https://30mfrance.fr/"><meta property="og:image" content="https://30mfrance.fr/og.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://30mfrance.fr/og.png"><meta name="theme-color" content="#0B1628"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="30m FRANCE"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>window.FB_CFG={apiKey:"AIzaSyDRuA3QNFNAgqmspizUsgmJRsKZba9kXN4",dbUrl:"https://m-france-default-rtdb.europe-west1.firebasedatabase.app",authUrl:"https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword",tokenUrl:"https://securetoken.googleapis.com/v1/token",adminUid:"el9mE60H7Gb7DYj9IW13HP0FGUq2"};</script><script src="/v2/fb.js?v=1797678457"></script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>30m FRANCE · Frontenis France</title><meta name="description" content="Frontenis : résultats, classements, Live et palmarès du haut niveau français sur mur à gauche de 30 m."><meta name="robots" content="noindex,nofollow"><meta property="og:type" content="website"><meta property="og:site_name" content="30m FRANCE"><meta property="og:locale" content="fr_FR"><meta property="og:title" content="30m FRANCE"><meta property="og:description" content="Frontenis : résultats, classements, Live et palmarès du haut niveau français sur mur à gauche de 30 m."><meta property="og:url" content="https://30mfrance.fr/"><meta property="og:image" content="https://30mfrance.fr/og.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://30mfrance.fr/og.png"><meta name="theme-color" content="#0B1628"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="30m FRANCE"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>window.FB_CFG={apiKey:"AIzaSyDRuA3QNFNAgqmspizUsgmJRsKZba9kXN4",dbUrl:"https://m-france-default-rtdb.europe-west1.firebasedatabase.app",authUrl:"https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword",tokenUrl:"https://securetoken.googleapis.com/v1/token",adminUid:"el9mE60H7Gb7DYj9IW13HP0FGUq2"};</script><script src="/v2/fb.js?v=1797696027"></script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 
 <title>Frontenis France</title>
 <meta name="claude:search" content="Application du frontenis français : résultats et classements du Circuit Open et du National A, calendrier, page Live, fiches des joueurs, palmarès et photos. Aussi appelée Frontenis France.">
@@ -2147,6 +2147,41 @@ function natTeamsSet(teams){
   }
   return h;
 }
+/* ---------- balles de manche et de match converties (historique point par point de la table de marque) ----------
+   Chaque échange joué alors qu'une équipe est à un point de gagner la manche compte comme une balle (règle de sbBall) ;
+   convertie si elle gagne l'échange, sauvée par l'adversaire sinon. Historique d'une manche : ls[id].hs.m<n> (chaîne « abba… »),
+   ou ls[id].last pour la dernière manche validée. Une manche n'est comptée que si son historique colle au score enregistré. */
+function setHist(l,n){if(!l)return null;const hs=l.hs||{};if(hs["m"+n]!=null)return String(hs["m"+n]);
+  if(l.last&&Number(l.last.n)===n&&Array.isArray(l.last.h))return l.last.h.join("");return null}
+function ballsCount(h,tg,wa,wb,ko,acc){let pa=0,pb=0;
+  for(const w of String(h)){if(w!=="a"&&w!=="b")continue;const bp=sbBall(pa,pb,tg,wa,wb,ko);
+    for(let i=0;i<2;i++){const k=bp[i];if(!k)continue;const sd=i?"b":"a",od=i?"a":"b",S=acc[sd],O=acc[od],won=w===sd;
+      if(k==="match"){S.bx++;if(won)S.bxc++;O.fx++;if(!won)O.sx++}else{S.bm++;if(won)S.bmc++;O.fm++;if(!won)O.sm++}}
+    if(w==="a")pa++;else pb++}}
+const ballsZero=()=>({bm:0,bmc:0,bx:0,bxc:0,fm:0,sm:0,fx:0,sx:0,sets:0,m:0});
+function natBalls(N){N=N||natA;const T={};
+  (N.days||[]).forEach(d=>(d.ms||[]).forEach(m=>{const r=(N.res||{})[m.id],l=(N.ls||{})[m.id];if(!r||!l||r.f||!m.a||!m.b)return;
+    let wa=0,wb=0,used=0;const acc={a:ballsZero(),b:ballsZero()};
+    for(let n=1;n<=3;n++){const ra=r["a"+n],rb=r["b"+n];if(ra==null||rb==null||ra===""||rb==="")break;
+      const h=setHist(l,n);
+      if(h!=null){const ca=(h.match(/a/g)||[]).length,cb=(h.match(/b/g)||[]).length;if(ca===Number(ra)&&cb===Number(rb)){ballsCount(h,NSETMAX[n-1],wa,wb,true,acc);used++}}
+      if(Number(ra)>Number(rb))wa++;else if(Number(rb)>Number(ra))wb++}
+    if(!used)return;
+    [["a",m.a],["b",m.b]].forEach(([sd,id])=>{const t=T[id]||(T[id]=ballsZero()),x=acc[sd];for(const k in x)t[k]+=x[k];t.sets+=used;t.m++})}));
+  return T}
+const ballsPct=(c,o)=>o?Math.round(100*c/o)+" %":"–";
+function natBallsTable(){const B=natBalls(),ids=natStandings(natA).map(r=>r.id).filter(id=>B[id]);if(!ids.length)return"";
+  const cell=(c,o)=>'<td class="bl-c"><b>'+c+'/'+o+'</b><small>'+ballsPct(c,o)+'</small></td>';
+  return '<h2 style="margin-top:28px">Balles de manche et de match</h2><div class="card scroll" style="padding:0"><table class="left bl-t"><thead><tr><th>Équipe</th><th>Balles de manche converties</th><th>Balles de match converties</th><th>Balles adverses sauvées</th></tr></thead><tbody>'+
+    ids.map(id=>{const x=B[id];return '<tr><td><b>'+esc(natName(id))+'</b><small style="display:block;color:var(--muted);font-weight:400">'+x.m+' partie'+(x.m>1?"s":"")+' suivie'+(x.m>1?"s":"")+' point par point</small></td>'+cell(x.bmc,x.bm)+cell(x.bxc,x.bx)+cell(x.sm+x.sx,x.fm+x.fx)+'</tr>'}).join("")+'</tbody></table></div>'+
+    '<p class="note" style="margin-top:12px">Une balle de manche ou de match, c\'est chaque échange joué quand l\'équipe est à un point de gagner la manche (14 en manche de 15, 9 en manche de 10). Elle est convertie si l\'équipe gagne l\'échange. Calculé à partir de la table de marque, seulement pour les parties suivies point par point.</p>'}
+function natBallsPlayer(pid){const p=pById()[pid];if(!p)return"";
+  const tid=Object.keys(natA.teams||{}).find(k=>{const t=natA.teams[k];return sameP(t.p1||"",p)||sameP(t.p2||"",p)});if(!tid)return"";
+  const x=natBalls()[tid];if(!x)return"";
+  const tile=(c,o,l)=>'<div class="bl-tile"><b>'+(o?ballsPct(c,o):"–")+'</b><span>'+l+'</span><small>'+c+' sur '+o+'</small></div>';
+  return '<section class="a2-sec pf2-sec"><div class="a2-sh"><div><span class="a2-k">National A · '+esc(natName(tid))+'</span><h2 class="a2-h2 s">Balles décisives</h2></div></div><div class="bl-g">'+
+    tile(x.bmc,x.bm,"Balles de manche converties")+tile(x.bxc,x.bx,"Balles de match converties")+tile(x.sm+x.sx,x.fm+x.fx,"Balles adverses sauvées")+
+    '</div><p class="note" style="margin-top:10px">Sur '+x.m+' partie'+(x.m>1?"s":"")+' de National A suivie'+(x.m>1?"s":"")+' point par point (stats de l\'équipe).</p></section>'}
 function renderNatA(){
   if(!$("#na-classement"))return;
   const teams=natTeams(),edit=natCan(),rt=parseHash();
@@ -2164,7 +2199,7 @@ function renderNatA(){
     const st=natStandings(natA);
     h+='<div class="card scroll" style="padding:0"><table class="left"><thead><tr><th>#</th><th>Équipe</th><th>J</th><th>Pts</th><th>GA manches</th><th>GA points</th></tr></thead><tbody>'+
     st.map((r,i)=>{const tm=natA.teams[r.id];return '<tr><td>'+(i+1)+'</td><td class="team-c">'+esc(tm.name)+(natPlayers(tm)?'<small style="display:block;color:var(--muted);font-weight:400">'+esc(natPlayers(tm))+'</small>':"")+'</td><td>'+r.j+'</td><td class="pts">'+r.pts+'</td><td>'+sgn(r.sw-r.sl)+'</td><td>'+sgn(r.pw-r.pl)+'</td></tr>'}).join("")+'</tbody></table></div>'+
-    '<p class="note" style="margin-top:12px">Victoire 3 points, défaite 1 point, forfait 0 point (la partie est alors comptée 2-0, 15-0 15-0, pour l\'adversaire). À égalité : goal average de manches, puis goal average de points. '+played+' partie'+(played>1?"s":"")+' jouée'+(played>1?"s":"")+' sur '+all.length+'.</p>';
+    '<p class="note" style="margin-top:12px">Victoire 3 points, défaite 1 point, forfait 0 point (la partie est alors comptée 2-0, 15-0 15-0, pour l\'adversaire). À égalité : goal average de manches, puis goal average de points. '+played+' partie'+(played>1?"s":"")+' jouée'+(played>1?"s":"")+' sur '+all.length+'.</p>'+natBallsTable();
   }
   $("#na-classement").innerHTML=h;
   /* journée */
@@ -3249,6 +3284,7 @@ function renderPlayer2(id){
     d.sel.map(x=>'<div class="pf2-tr sel"><span class="pf2-tm">EDF</span><b>'+esc((x.c.name||"")+(x.c.year?" "+x.c.year:""))+'</b><small>'+(x.coach?"Sélectionneur":"Sélectionné")+' en équipe de France'+(x.c.done&&x.c.result?" · "+esc(x.c.result):"")+'</small></div>').join("");
   h+='<section class="a2-sec pf2-sec"><div class="a2-sh"><div><span class="a2-k">Trophées</span><h2 class="a2-h2 s">Palmarès</h2></div></div>'+(tro?'<div class="pf2-trs">'+tro+'</div>':'<div class="empty"><b>Aucun résultat pour le moment</b>Les résultats apparaîtront ici dès la première étape terminée.</div>')+'</section>';
   const evo=evolutionHtml(id);if(evo)h+='<div class="pf2-evo">'+evo+'</div>';
+  try{h+=natBallsPlayer(id)}catch(e){}
   /* historique */
   h+='<section class="a2-sec pf2-sec"><div class="a2-sh"><div><span class="a2-k">Historique</span><h2 class="a2-h2 s">Toutes les parties</h2></div>'+(d.lines.length?'<div class="pf2-form" aria-label="Forme">'+d.lines.slice(-8).map(l=>'<i class="'+(l.win?"v":"d")+'">'+(l.win?"V":"D")+'</i>').join("")+'</div>':'')+'</div>';
   if(!d.lines.length)h+='<div class="empty"><b>Pas encore de partie jouée</b>Les résultats seront affichés ici au fil des compétitions.</div>';
@@ -5052,7 +5088,7 @@ document.addEventListener("click",e=>{
   if(b.dataset.nlpend){const id=b.dataset.nlpend,p=natLpGet(id),n=natLsDone(id)+1;if(n>3)return;
     const r={...((natA.res||{})[id]||{})};r["a"+n]=p.a;r["b"+n]=p.b;if(natSets(r).done&&!r.at)r.at=Date.now();
     natA.res={...(natA.res||{})};natA.res[id]=r;
-    {const old=(natA.ls||{})[id]||{},now=Date.now();natA.ls={...(natA.ls||{})};natA.ls[id]={a:0,b:0,n,h:[],t0:now,last:{n,a:p.a,b:p.b,h:Array.isArray(old.h)?old.h:[],t0:old.t0||(n===1?natTs(id).s:0)||0,t1:now}}}
+    {const old=(natA.ls||{})[id]||{},now=Date.now();natA.ls={...(natA.ls||{})};natA.ls[id]={a:0,b:0,n,h:[],t0:now,hs:{...(old.hs||{}),["m"+n]:(Array.isArray(old.h)?old.h:[]).join("")},last:{n,a:p.a,b:p.b,h:Array.isArray(old.h)?old.h:[],t0:old.t0||(n===1?natTs(id).s:0)||0,t1:now}}}
     toast("Manche "+n+" validée : "+p.a+"-"+p.b);if(natSets(r).done)setTimeout(()=>naOffer(id),400)}
   else if(b.dataset.nts){natA.ts[b.dataset.nts]={s:Date.now()};toast("Début enregistré : "+hms(Date.now()))}
   else if(b.dataset.ntsreset){delete natA.ts[b.dataset.ntsreset];toast("Début annulé")}
@@ -5060,7 +5096,7 @@ document.addEventListener("click",e=>{
     const nv=Math.max(0,Math.min(40,cur[sd]+d)),h=same&&Array.isArray(old.h)?old.h.slice():[];
     if(nv>cur[sd])h.push(sd);else if(nv<cur[sd]){const k=h.lastIndexOf(sd);if(k>=0)h.splice(k,1)}
     cur[sd]=nv;natA.ls={...(natA.ls||{})};
-    natA.ls[id]={a:cur.a,b:cur.b,n,h,t0:same&&old.t0?old.t0:(n===0?(natTs(id).s||Date.now()):((old.last&&old.last.t1)||Date.now())),...(old.last?{last:old.last}:{})}}
+    natA.ls[id]={a:cur.a,b:cur.b,n,h,t0:same&&old.t0?old.t0:(n===0?(natTs(id).s||Date.now()):((old.last&&old.last.t1)||Date.now())),...(old.last?{last:old.last}:{}),...(old.hs?{hs:old.hs}:{})}}
   natSave();render();
 });
 document.addEventListener("change",e=>{const x=e.target;if(!x||!x.dataset||!x.dataset.ntcol||!natLiveOk())return;natA.tcol={...(natA.tcol||{})};natA.tcol[x.dataset.ntcol]=x.value;natSave();render()});
@@ -5651,7 +5687,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-lpend]");if(!b||!isAdmin||!db||demo||readonly)return;
   const t=tournaments.find(q=>q.id===b.dataset.tid);if(!t)return;const key=b.dataset.lpend,p=lpGet(t,key),n=lpSetsDone(t,key).n+1;if(n>3)return;
   t.m={...(t.m||{})};const r={...(t.m[key]||{})};delete r.a;delete r.b;r["a"+n]=p.a;r["b"+n]=p.b;t.m[key]=r;
-  {const old=(t.ls||{})[key]||{},now=Date.now();t.ls={...(t.ls||{})};t.ls[key]={a:0,b:0,n,h:[],t0:now,last:{n,a:p.a,b:p.b,h:Array.isArray(old.h)?old.h:[],t0:old.t0||(n===1?((t.ts||{})[key]||{}).s:0)||0,t1:now}}}
+  {const old=(t.ls||{})[key]||{},now=Date.now();t.ls={...(t.ls||{})};t.ls[key]={a:0,b:0,n,h:[],t0:now,hs:{...(old.hs||{}),["m"+n]:(Array.isArray(old.h)?old.h:[]).join("")},last:{n,a:p.a,b:p.b,h:Array.isArray(old.h)?old.h:[],t0:old.t0||(n===1?((t.ts||{})[key]||{}).s:0)||0,t1:now}}}
   if(natSets(r).done){const cur=(t.ts||{})[key];if(!(cur&&cur.e)){t.ts={...(t.ts||{})};t.ts[key]={...(cur||{}),e:Date.now()}}}
   saveT(t);toast("Manche "+n+" validée : "+p.a+"-"+p.b);render();if(natSets(r).done&&typeof vzOffer==="function")vzOffer(t.id,key)});
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-lp]");if(!b||!isAdmin||!db||demo||readonly)return;
@@ -5660,7 +5696,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
   const nv=Math.max(0,Math.min(40,cur[sd]+d)),h=same&&Array.isArray(old.h)?old.h.slice():[];
   if(nv>cur[sd])h.push(sd);else if(nv<cur[sd]){const k=h.lastIndexOf(sd);if(k>=0)h.splice(k,1)}
   cur[sd]=nv;t.ls={...(t.ls||{})};
-  t.ls[key]={a:cur.a,b:cur.b,n,h,t0:same&&old.t0?old.t0:(n===0?(((t.ts||{})[key]||{}).s||Date.now()):((old.last&&old.last.t1)||Date.now())),...(old.last?{last:old.last}:{})};saveT(t);render()});
+  t.ls[key]={a:cur.a,b:cur.b,n,h,t0:same&&old.t0?old.t0:(n===0?(((t.ts||{})[key]||{}).s||Date.now()):((old.last&&old.last.t1)||Date.now())),...(old.last?{last:old.last}:{}),...(old.hs?{hs:old.hs}:{})};saveT(t);render()});
 document.addEventListener("change",e=>{const x=e.target;if(!x||!x.dataset||!x.dataset.tcol||!isAdmin||!db||demo||readonly)return;
   const t=tournaments.find(q=>q.id===x.dataset.tid);if(!t)return;t.tcol={...(t.tcol||{})};t.tcol[x.dataset.tcol]=x.value;saveT(t);render()});
 function sbHtml(t,m){
@@ -14356,6 +14392,13 @@ html.ws-page::-webkit-scrollbar,html.ws-page body::-webkit-scrollbar{display:non
 @media (max-width:700px){.jj2-row .tn .nf{display:none}.jj2-row .tn .ns{display:inline}}
 .lg-j.lg-jl{font-size:calc(150*var(--u))}
 .lg-rn small{white-space:normal;letter-spacing:.04em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+</style>
+<style id="balles-css">
+.bl-t td.bl-c b{display:block;font-variant-numeric:tabular-nums}.bl-t td.bl-c small{color:var(--muted)}
+.bl-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.bl-tile{padding:16px;border-radius:16px;background:var(--card,rgba(127,127,127,.08));border:1px solid var(--line,rgba(127,127,127,.18))}
+.bl-tile b{display:block;font:800 30px/1 var(--f-display,inherit);color:var(--red,#C8102E);font-variant-numeric:tabular-nums}
+.bl-tile span{display:block;margin-top:6px;font-weight:700}.bl-tile small{color:var(--muted)}
 </style>
 
 </body></html>

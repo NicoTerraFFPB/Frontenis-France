@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Historique des points · 30m FRANCE</title>
+<script>window.M30_NOSTREAM=true;window.FB_CFG={apiKey:"AIzaSyDRuA3QNFNAgqmspizUsgmJRsKZba9kXN4",dbUrl:"https://m-france-default-rtdb.europe-west1.firebasedatabase.app",authUrl:"https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword",tokenUrl:"https://securetoken.googleapis.com/v1/token",adminUid:"el9mE60H7Gb7DYj9IW13HP0FGUq2"};</script>
+<script src="/v2/fb.js?v=j1"></script>
+<style>
+body{margin:0;background:#070F1C;color:#fff;font:500 15px system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:22px 16px 60px;display:flex;flex-direction:column;gap:14px}
+h1{margin:0;font-size:26px}h2{margin:0;font-size:17px}
+.card{background:#0B1628;border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input{height:46px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:#070F1C;color:#fff;padding:0 12px;font:600 16px system-ui;color-scheme:dark}
+button{height:46px;border:0;border-radius:12px;font:700 15px system-ui;cursor:pointer;background:#C8102E;color:#fff;padding:0 16px}button.alt{background:#152844}button:disabled{opacity:.4}
+p{margin:0;color:#B9C6DA;font-size:14px;line-height:1.45}.ko{color:#FF8A96}
+table{border-collapse:collapse;width:100%}td,th{padding:5px 4px;border-top:1px solid rgba(255,255,255,.08);font-size:13px;text-align:left}th{color:#9FB2D0;font-weight:600}
+td.h{font-variant-numeric:tabular-nums;color:#FFEB7A;white-space:nowrap}
+</style>
+</head>
+<body>
+<main>
+<h1>Balles de manche et de match</h1>
+<p>Les stats de balles de manche et de match converties ont besoin du déroulé point par point de chaque manche. Depuis le 19 décembre après-midi, la table de marque le garde toute seule. Cette page complète les parties jouées avant, à partir du journal des points (ton admin seulement). Elle n'écrit que les manches dont le déroulé colle exactement au score enregistré.</p>
+<div class="card" id="st"><p>Vérification de ta connexion…</p></div>
+<div class="card"><div class="row"><button id="go" disabled>Analyser</button><button class="alt" id="write" disabled>Compléter les manches manquantes</button></div><p id="sum"></p></div>
+<div id="out"></div>
+</main>
+<script>
+(function(){
+var F=window.M30FB,$=function(i){return document.getElementById(i)},todo={},nat=null;
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function cnt(h,c){return(h.match(new RegExp(c,"g"))||[]).length}
+function analyse(){
+  $("sum").textContent="Lecture du journal et des résultats…";todo={};
+  Promise.all([F.readPath("priv/journal"),F.readPath("pub/nat/a")]).then(function(r){
+    var J=r[0]||{},A=F.dec(r[1]||{});nat=A;var res=A.res||{},ls=A.ls||{},names={};
+    Object.keys(A.teams||{}).forEach(function(k){names[k]=(A.teams[k]||{}).name||k});
+    var ms={};(A.days||[]).forEach(function(d){(d.ms||[]).forEach(function(m){ms[m.id]=m})});
+    var by={};Object.keys(J).forEach(function(day){var v=J[day]||{};Object.keys(v).forEach(function(k){var x=v[k];if(x&&x.c==="nat"&&ms[x.m])(by[x.m]=by[x.m]||[]).push(x)})});
+    var rows=[],nAdd=0;
+    Object.keys(by).forEach(function(mid){
+      var l=by[mid].sort(function(a,b){return a.t-b.t}),sets=[[]];
+      l.forEach(function(x){var cur=sets[sets.length-1];
+        if(x.e==="pt"&&(x.sd==="a"||x.sd==="b")){if(Number(x.d)>0)cur.push(x.sd);else{var i=cur.lastIndexOf(x.sd);if(i>=0)cur.splice(i,1)}}
+        else if(x.e==="set")sets.push([])});
+      var R=res[mid]||{},L=ls[mid]||{},hs=L.hs||{},m=ms[mid];
+      for(var n=1;n<=3;n++){var ra=R["a"+n],rb=R["b"+n];if(ra==null||ra===""||rb==null||rb==="")break;
+        var h=(sets[n-1]||[]).join(""),ok=cnt(h,"a")===Number(ra)&&cnt(h,"b")===Number(rb),st;
+        if(hs["m"+n]!=null)st="déjà enregistrée";
+        else if(!h)st="pas de points dans le journal";
+        else if(!ok)st="ne colle pas : journal "+cnt(h,"a")+"-"+cnt(h,"b");
+        else{st="à compléter";todo["ls/"+mid+"/hs/m"+n]=h;nAdd++}
+        rows.push('<tr><td>'+esc(names[m.a])+' – '+esc(names[m.b])+'</td><td>'+n+'</td><td>'+ra+'-'+rb+'</td><td'+(st==="à compléter"?' style="color:#FFEB7A"':'')+'>'+esc(st)+'</td></tr>')}
+    });
+    $("out").innerHTML=rows.length?'<div class="card"><table><tr><th>Partie</th><th>Manche</th><th>Score</th><th>État</th></tr>'+rows.join("")+'</table></div>':'<div class="card"><p>Aucune partie du National A dans le journal.</p></div>';
+    $("sum").textContent=nAdd?nAdd+" manche"+(nAdd>1?"s":"")+" à compléter.":"Rien à compléter.";
+    $("write").disabled=!nAdd;
+  },function(e){$("sum").innerHTML='<span class="ko">Lecture impossible ('+esc(e.message)+').</span>'});
+}
+$("go").onclick=analyse;
+$("write").onclick=function(){
+  var n=Object.keys(todo).length;if(!n)return;$("write").disabled=true;$("sum").textContent="Écriture…";
+  F.rest("PATCH","pub/nat/a",todo).then(function(){$("sum").textContent=n+" manche"+(n>1?"s":"")+" complétée"+(n>1?"s":"")+". Les stats apparaissent sur la page National A et les fiches joueurs.";setTimeout(analyse,800)},
+    function(e){$("sum").innerHTML='<span class="ko">Écriture impossible ('+esc(e.message)+').</span>';$("write").disabled=false});
+};
+F.isAdmin().then(function(ok){
+  if(ok){$("st").innerHTML='<p>Connecté en admin.</p>';$("go").disabled=false;analyse()}
+  else $("st").innerHTML='<p class="ko">Connecte-toi d\'abord en admin sur <a href="/#connexion" style="color:#fff">30mfrance.fr/#connexion</a>, puis recharge cette page.</p>';
+});
+})();
+</script>
+</body>
+</html>
