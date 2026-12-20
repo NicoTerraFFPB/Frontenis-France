@@ -7,7 +7,7 @@
   "use strict";
   var F = W.M30FB; if (!F || W.RQR) return;
   var RQR_PUBLIC = false;
-  var DEF = { base: 1000, k: 32, wOpen: 1, wOpenKO: 1.2, wNat: 1 };
+  var DEF = { base: 1000, k: 32, wOpen: 1, wOpenKO: 1.2, wNat: 1, inM: 6, dec: 5 }, MO = 30.44 * 864e5, CAP = 0.5;
   var cfg = Object.assign({}, DEF), isAdm = false, players = [], tours = {}, nat = null, OUT = null;
   var RED = "#FF3047", BLU = "#2E6BFF", YEL = "#FFE45C";
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -94,15 +94,21 @@
   }
   function compute() {
     var R = {}, S = {}, H = {};
-    var get = function (p) { if (!(p in R)) { R[p] = cfg.base; S[p] = { j: 0, v: 0, d: 0, last: 0 }; H[p] = []; } return R[p]; };
+    var get = function (p) { if (!(p in R)) { R[p] = cfg.base; S[p] = { j: 0, v: 0, d: 0, last: 0, lt: 0, back: false, rj: 0 }; H[p] = []; } return R[p]; };
+    /* inactivité (même règle que /v2/forme.html) : au-delà de cfg.inM mois sans partie, l'écart au-dessus de la cote de départ baisse de cfg.dec % par mois en plus, au plus de moitié */
+    var idle = function (p, t) { var x = S[p]; if (!x.lt) return 0; var m = Math.floor((t - x.lt) / MO) - cfg.inM; return m > 0 ? m : 0; };
+    var decay = function (p, m) { var gap = R[p] - cfg.base; if (m <= 0 || gap <= 0) return; R[p] = cfg.base + gap * Math.max(1 - CAP, Math.pow(1 - cfg.dec / 100, m)); };
     games().forEach(function (g) {
+      g.A.concat(g.B).forEach(function (p) { get(p); var m = idle(p, g.t); if (m > 0) { decay(p, m); S[p].back = true; S[p].rj = 0; } });
       var ma = (get(g.A[0]) + get(g.A[1])) / 2, mb = (get(g.B[0]) + get(g.B[1])) / 2, e = 1 / (1 + Math.pow(10, (mb - ma) / 400)), res = g.win === "A" ? 1 : 0;
       var d = cfg.k * (g.comp === "nat" ? cfg.wNat : (g.ko ? cfg.wOpenKO : cfg.wOpen)) * (res - e);
-      g.A.forEach(function (p) { R[p] += d; S[p].j++; S[p][res ? "v" : "d"]++; S[p].last = d; H[p].push({ c: R[p], d: d, w: !!res, opp: g.B, lab: g.lab, t: g.t, e: e }); });
-      g.B.forEach(function (p) { R[p] -= d; S[p].j++; S[p][res ? "d" : "v"]++; S[p].last = -d; H[p].push({ c: R[p], d: -d, w: !res, opp: g.A, lab: g.lab, t: g.t, e: 1 - e }); });
+      g.A.forEach(function (p) { R[p] += d; S[p].j++; S[p][res ? "v" : "d"]++; S[p].last = d; S[p].lt = g.t; S[p].rj++; H[p].push({ c: R[p], d: d, w: !!res, opp: g.B, lab: g.lab, t: g.t, e: e }); });
+      g.B.forEach(function (p) { R[p] -= d; S[p].j++; S[p][res ? "d" : "v"]++; S[p].last = -d; S[p].lt = g.t; S[p].rj++; H[p].push({ c: R[p], d: -d, w: !res, opp: g.A, lab: g.lab, t: g.t, e: 1 - e }); });
     });
+    var now = Date.now(); Object.keys(R).forEach(function (p) { var mo = Math.floor((now - S[p].lt) / MO); if (S[p].lt && mo >= cfg.inM) S[p].inact = mo; decay(p, idle(p, now)); });
     var ids = Object.keys(R).filter(function (p) { return p.indexOf("nom:") !== 0; }).sort(function (a, b) { return R[b] - R[a]; });
-    var rank = {}, n = 0; ids.forEach(function (p) { if (S[p].j >= 5) rank[p] = ++n; }); /* les Recrues (moins de 5 parties) ne sont pas classées */
+    /* classés : 5 parties ou plus, actifs, et 5 parties rejouées après un retour d'inactivité */
+    var rank = {}, n = 0; ids.forEach(function (p) { var x = S[p]; if (x.j >= 5 && !x.inact && (!x.back || x.rj >= 5)) rank[p] = ++n; });
     OUT = { R: R, S: S, H: H, ids: ids, rank: rank };
   }
 
@@ -216,7 +222,7 @@
   function rich(c, rank, s, g, last5, startC) {
     var pts = [startC].concat(last5.map(function (x) { return x.c; })), tot = pts[pts.length - 1] - pts[0];
     var chips = last5.slice().reverse().map(function (x) { return '<li class="' + (x.w ? "v" : "d") + '"><i>' + (x.w ? "V" : "D") + '</i><span><b>' + esc(x.opp.map(lastName).join(" / ")) + "</b><small>" + esc(x.lab) + " · chances " + Math.round(x.e * 100) + ' %</small></span><em class="' + (x.d >= 0 ? "rqr-up" : "rqr-dn") + '">' + sg(x.d) + "</em></li>"; }).join("");
-    return '<div class="rqr-hero2"><div class="rqr-id">' + insigne(g.g, g.star, { size: 64, bg: "#0F1E36", line: "#3A4E73" }) + '<div><span class="rqr-k">Grade</span><b class="rqr-gn">' + esc(g.n) + '</b><small>' + (rank ? rank + (rank === 1 ? "er" : "e") + " du classement" : "Pas encore classé (" + s.j + "/5 parties)") + " · " + s.j + " partie" + (s.j > 1 ? "s" : "") + ' · <span style="white-space:nowrap">' + s.v + " V – " + s.d + ' D</span></small></div></div>' +
+    return '<div class="rqr-hero2"><div class="rqr-id">' + insigne(g.g, g.star, { size: 64, bg: "#0F1E36", line: "#3A4E73" }) + '<div><span class="rqr-k">Grade</span><b class="rqr-gn">' + esc(g.n) + '</b><small>' + (rank ? rank + (rank === 1 ? "er" : "e") + " du classement" : s.inact ? "En sommeil · " + s.inact + " mois sans partie" : s.back ? "De retour · reclassé après 5 parties (" + s.rj + "/5)" : "Pas encore classé (" + s.j + "/5 parties)") + " · " + s.j + " partie" + (s.j > 1 ? "s" : "") + ' · <span style="white-space:nowrap">' + s.v + " V – " + s.d + ' D</span></small></div></div>' +
       '<div class="rqr-big"><span class="rqr-k">Cote</span><b>' + fr(c) + '</b><small class="' + (tot >= 0 ? "rqr-up" : "rqr-dn") + '">' + (tot >= 0 ? "▲ " : "▼ ") + sg(tot) + " sur les " + last5.length + " dernières parties</small></div></div>" +
       '<div class="rqr-evo"><span class="rqr-k">Évolution sur les ' + last5.length + " dernières parties</span>" + chart(pts) + '<ul class="rqr-l5">' + chips + "</ul></div>";
   }
@@ -280,9 +286,9 @@
     var rows;
     if (show() && OUT) {
       var rowOf = function (p) { var x = players.filter(function (q) { return q.id === p; })[0] || {}, c = OUT.R[p], s = OUT.S[p], g = grade(c, s.j);
-        return '<a class="rqr-row" href="#club30-joueur-' + encodeURIComponent(p) + '"><span class="n">' + (OUT.rank[p] || "R") + "</span>" + insigne(g.g, g.star, { size: 30, bg: "#0F1E36", line: "#3A4E73" }) + '<span class="p"><b>' + esc(((x.first || "") + " " + (x.last || "")).trim() || p) + "</b><small>" + esc(g.n) + " · " + s.j + ' parties</small></span><span class="c">' + fr(c) + '<small class="' + (s.last >= 0 ? "rqr-up" : "rqr-dn") + '">' + (s.last >= 0 ? "▲ " : "▼ ") + sg(s.last) + "</small></span></a>"; };
-      var ranked = OUT.ids.filter(function (p) { return OUT.rank[p]; }), rec = OUT.ids.filter(function (p) { return !OUT.rank[p]; });
-      rows = ranked.map(rowOf).join("") + (rec.length ? '<div class="rqr-rech">Recrues · pas encore classées (moins de 5 parties)</div>' + rec.map(rowOf).join("") : "");
+        return '<a class="rqr-row" href="#club30-joueur-' + encodeURIComponent(p) + '"><span class="n">' + (OUT.rank[p] || (OUT.S[p].inact ? "z" : "R")) + "</span>" + insigne(g.g, g.star, { size: 30, bg: "#0F1E36", line: "#3A4E73" }) + '<span class="p"><b>' + esc(((x.first || "") + " " + (x.last || "")).trim() || p) + "</b><small>" + esc(g.n) + " · " + s.j + ' parties</small></span><span class="c">' + fr(c) + '<small class="' + (s.last >= 0 ? "rqr-up" : "rqr-dn") + '">' + (s.last >= 0 ? "▲ " : "▼ ") + sg(s.last) + "</small></span></a>"; };
+      var ranked = OUT.ids.filter(function (p) { return OUT.rank[p]; }), rec = OUT.ids.filter(function (p) { return !OUT.rank[p] && !OUT.S[p].inact; }), ina = OUT.ids.filter(function (p) { return OUT.S[p].inact; });
+      rows = ranked.map(rowOf).join("") + (rec.length ? '<div class="rqr-rech">Recrues · pas encore classées</div>' + rec.map(rowOf).join("") : "") + (ina.length ? '<div class="rqr-rech">En sommeil · plus de ' + cfg.inM + " mois sans partie</div>" + ina.map(rowOf).join("") : "");
     } else {
       var fake = ["Confirmé", "Élite", "Espoir", "Confirmé", "Élite", "Espoir"];
       rows = fake.map(function (g, i) { return '<div class="rqr-row"><span class="n">' + (i + 1) + "</span>" + insigne(i % 3 + 1, false, { size: 30, bg: "#0F1E36", line: "#3A4E73" }) + '<span class="p"><b>Joueur ' + (i + 1) + "</b><small>" + g + ' · 10 parties</small></span><span class="c">1 0··<small class="rqr-up">▲ +0,0</small></span></div>'; }).join("");

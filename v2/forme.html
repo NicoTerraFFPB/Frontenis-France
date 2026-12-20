@@ -43,6 +43,8 @@ code{font-size:12px;color:#C9D3E3}
     <label>Poids Open : poules et consolante<input type="number" id="c_wo" step="0.1"></label>
     <label>Poids Open : tableau principal<input type="number" id="c_wko" step="0.1"></label>
     <label>Poids National A<input type="number" id="c_wn" step="0.1"></label>
+    <label>Inactif après (mois)<input type="number" id="c_inm" step="1"></label>
+    <label>Baisse par mois en plus (%)<input type="number" id="c_dec" step="0.5"></label>
     <label>Part individuelle (%)<input type="number" id="c_ind" value="0" disabled title="En attente de l'analyse vidéo (coups gagnants et fautes)"></label>
   </div>
   <p><small>Part individuelle : en attente de l'analyse vidéo (coups gagnants et fautes). Les réglages sont enregistrés dans la partie privée de la base.</small></p>
@@ -54,7 +56,7 @@ code{font-size:12px;color:#C9D3E3}
 <script>
 (function(){
 var F=window.M30FB,$=function(i){return document.getElementById(i)};
-var DEF={base:1000,k:32,wOpen:1,wOpenKO:1.2,wNat:1,indiv:0};
+var DEF={base:1000,k:32,wOpen:1,wOpenKO:1.2,wNat:1,inM:6,dec:5,indiv:0};var MO=30.44*864e5,CAP=0.5;
 var cfg=Object.assign({},DEF),DATA=null,OUT=null,sel=null;
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function fr(n,d){return Number(n).toLocaleString("fr-FR",{minimumFractionDigits:d||0,maximumFractionDigits:d||0})}
@@ -125,25 +127,32 @@ function collect(d){
 /* ---- calcul ---- */
 function compute(){
   var games=collect(DATA),R={},S={},log=[];
-  var get=function(p){if(!(p in R)){R[p]=cfg.base;S[p]={j:0,v:0,d:0,last:0}}return R[p]};
+  var get=function(p){if(!(p in R)){R[p]=cfg.base;S[p]={j:0,v:0,d:0,last:0,lt:0,back:false,rj:0}}return R[p]};
+  /* inactivité : au-delà de cfg.inM mois sans partie, la cote au-dessus de la cote de départ baisse de cfg.dec % de l'écart par mois en plus (au plus la moitié de l'écart) */
+  var idle=function(p,t){var s=S[p];if(!s.lt)return 0;var m=Math.floor((t-s.lt)/MO)-cfg.inM;return m>0?m:0};
+  var decay=function(p,m){var gap=R[p]-cfg.base;if(m<=0||gap<=0)return 0;var nw=cfg.base+gap*Math.max(1-CAP,Math.pow(1-cfg.dec/100,m));var d=nw-R[p];R[p]=nw;return d};
   games.forEach(function(g){
+    g.A.concat(g.B).forEach(function(p){get(p);var m=idle(p,g.t);if(m>0){var before=R[p],d=decay(p,m);S[p].back=true;S[p].rj=0;log.push({dec:true,p:p,t:g.t,m:m,before:before,d:d})}});
     var a1=get(g.A[0]),a2=get(g.A[1]),b1=get(g.B[0]),b2=get(g.B[1]);
     var ma=(a1+a2)/2,mb=(b1+b2)/2,e=1/(1+Math.pow(10,(mb-ma)/400)),res=g.win==="A"?1:0,w=g.comp==="nat"?cfg.wNat:(g.ko?cfg.wOpenKO:cfg.wOpen);
     var dA=cfg.k*w*(res-e);
-    g.A.forEach(function(p){R[p]+=dA;S[p].j++;S[p][res?"v":"d"]++;S[p].last=dA});
-    g.B.forEach(function(p){R[p]-=dA;S[p].j++;S[p][res?"d":"v"]++;S[p].last=-dA});
+    g.A.forEach(function(p){R[p]+=dA;S[p].j++;S[p][res?"v":"d"]++;S[p].last=dA;S[p].lt=g.t;S[p].rj++});
+    g.B.forEach(function(p){R[p]-=dA;S[p].j++;S[p][res?"d":"v"]++;S[p].last=-dA;S[p].lt=g.t;S[p].rj++});
     log.push({g:g,before:{a:[a1,a2],b:[b1,b2]},ma:ma,mb:mb,e:e,w:w,res:res,dA:dA});
   });
+  var now=Date.now();Object.keys(R).forEach(function(p){var m=idle(p,now);if(Math.floor((now-S[p].lt)/MO)>=cfg.inM)S[p].inact=Math.floor((now-S[p].lt)/MO);if(m>0){var before=R[p],d=decay(p,m);if(d)log.push({dec:true,p:p,t:now,m:m,before:before,d:d,now:true})}});
   OUT={R:R,S:S,log:log};render()}
+function classe(p){var s=OUT.S[p];return s.j>=5&&!s.inact&&(!s.back||s.rj>=5)}
 function name(p){if(p.indexOf("nom:")===0)return p.slice(4);var x=(DATA.players||{})[p]||{};return ((x.first||"")+" "+(x.last||"")).trim()||p}
 function render(){
-  var all=Object.keys(OUT.R).sort(function(a,b){return OUT.R[b]-OUT.R[a]}),ids=all.filter(function(p){return OUT.S[p].j>=5}).concat(all.filter(function(p){return OUT.S[p].j<5})),nr=0;
-  $("rk").innerHTML='<tr><th>#</th><th>Joueur</th><th class="n">Cote</th><th class="n">Parties</th><th class="n">V–D</th><th class="n">Dernière</th></tr>'+ids.map(function(p,i){var s=OUT.S[p],rec=s.j<5,lab=rec?'<small>Recrue</small>':String(++nr);
-    return (rec&&ids[i-1]&&OUT.S[ids[i-1]].j>=5?'<tr><td colspan="6" style="color:#FFE45C;font-weight:700;padding-top:14px">Recrues · pas encore classées (moins de 5 parties)</td></tr>':'')+'<tr'+(sel===p?' class="sel"':'')+'><td>'+lab+'</td><td><span class="pl" data-p="'+esc(p)+'">'+esc(name(p))+'</span></td><td class="n y">'+fr(OUT.R[p],0)+'</td><td class="n">'+s.j+'</td><td class="n">'+s.v+'–'+s.d+'</td><td class="n '+(s.last>=0?'p':'m')+'">'+sg(s.last)+'</td></tr>'}).join("");
-  var L=OUT.log.filter(function(x){return !sel||x.g.A.concat(x.g.B).indexOf(sel)>=0});
-  $("lgT").textContent="Détail des calculs ("+L.length+" parties)";
+  var all=Object.keys(OUT.R).sort(function(a,b){return OUT.R[b]-OUT.R[a]}),ids=all.filter(classe).concat(all.filter(function(p){return !classe(p)&&!OUT.S[p].inact})).concat(all.filter(function(p){return OUT.S[p].inact})),nr=0;
+  $("rk").innerHTML='<tr><th>#</th><th>Joueur</th><th class="n">Cote</th><th class="n">Parties</th><th class="n">V–D</th><th class="n">Dernière</th></tr>'+ids.map(function(p,i){var s=OUT.S[p],cl=classe(p),grp=s.inact?"in":cl?"cl":"re",prev=i?(OUT.S[ids[i-1]].inact?"in":classe(ids[i-1])?"cl":"re"):"cl",lab=grp==="in"?'<small>Inactif</small>':grp==="re"?'<small>Recrue</small>':String(++nr);
+    var head=grp!==prev||(i===0&&grp!=="cl")?'<tr><td colspan="6" style="color:#FFE45C;font-weight:700;padding-top:14px">'+(grp==="in"?"Inactifs · plus de "+cfg.inM+" mois sans partie":"Recrues · pas encore classées (moins de 5 parties, ou 5 parties après un retour)")+'</td></tr>':'';
+    return head+'<tr'+(sel===p?' class="sel"':'')+'><td>'+lab+'</td><td><span class="pl" data-p="'+esc(p)+'">'+esc(name(p))+'</span></td><td class="n y">'+fr(OUT.R[p],0)+'</td><td class="n">'+s.j+(s.inact?'<br><small>'+s.inact+' mois</small>':'')+'</td><td class="n">'+s.v+'–'+s.d+'</td><td class="n '+(s.last>=0?'p':'m')+'">'+sg(s.last)+'</td></tr>'}).join("");
+  var L=OUT.log.filter(function(x){return !sel||(x.dec?x.p===sel:x.g.A.concat(x.g.B).indexOf(sel)>=0)});
+  $("lgT").textContent="Détail des calculs ("+L.filter(function(x){return !x.dec}).length+" parties)";
   $("lgF").innerHTML=sel?'Joueur : <b>'+esc(name(sel))+'</b> · <a href="#" id="clr">voir toutes les parties</a>':'<small>Ordre chronologique. Chances = 1 / (1 + 10^((moyenne B − moyenne A) / 400)).</small>';
-  $("lg").innerHTML='<tr><th>Partie</th><th>Équipe A (avant)</th><th>Équipe B (avant)</th><th class="n">Chances A</th><th>Résultat</th><th>Calcul</th></tr>'+L.map(function(x){var g=x.g;
+  $("lg").innerHTML='<tr><th>Partie</th><th>Équipe A (avant)</th><th>Équipe B (avant)</th><th class="n">Chances A</th><th>Résultat</th><th>Calcul</th></tr>'+L.map(function(x){if(x.dec)return '<tr><td colspan="6" style="color:#FFB4B4">Inactivité · <b>'+esc(name(x.p))+'</b> : '+(x.m+cfg.inM)+' mois sans partie'+(x.now?' (à ce jour)':' avant son retour')+' → cote '+fr(x.before)+' → '+fr(x.before+x.d)+' ('+sg(x.d)+')</td></tr>';var g=x.g;
     var tA=esc(name(g.A[0]))+' '+fr(x.before.a[0])+'<br>'+esc(name(g.A[1]))+' '+fr(x.before.a[1])+'<br><small>moy. '+fr(x.ma)+'</small>';
     var tB=esc(name(g.B[0]))+' '+fr(x.before.b[0])+'<br>'+esc(name(g.B[1]))+' '+fr(x.before.b[1])+'<br><small>moy. '+fr(x.mb)+'</small>';
     var d=new Date(g.t),when=isFinite(d)?d.toLocaleDateString("fr-FR",{day:"numeric",month:"short"}):"";
@@ -153,11 +162,11 @@ function render(){
   Array.prototype.forEach.call(document.querySelectorAll(".pl"),function(el){el.onclick=function(){sel=sel===el.dataset.p?null:el.dataset.p;render();$("lgC").scrollIntoView({behavior:"smooth"})}});
 }
 function readCfg(){var v=function(i,d){var x=parseFloat(String($(i).value).replace(",","."));return isFinite(x)?x:d};
-  cfg={base:v("c_base",DEF.base),k:v("c_k",DEF.k),wOpen:v("c_wo",DEF.wOpen),wOpenKO:v("c_wko",DEF.wOpenKO),wNat:v("c_wn",DEF.wNat),indiv:0}}
-function showCfg(){$("c_base").value=cfg.base;$("c_k").value=cfg.k;$("c_wo").value=cfg.wOpen;$("c_wko").value=cfg.wOpenKO;$("c_wn").value=cfg.wNat}
+  cfg={base:v("c_base",DEF.base),k:v("c_k",DEF.k),wOpen:v("c_wo",DEF.wOpen),wOpenKO:v("c_wko",DEF.wOpenKO),wNat:v("c_wn",DEF.wNat),inM:v("c_inm",DEF.inM),dec:v("c_dec",DEF.dec),indiv:0}}
+function showCfg(){$("c_base").value=cfg.base;$("c_k").value=cfg.k;$("c_wo").value=cfg.wOpen;$("c_wko").value=cfg.wOpenKO;$("c_wn").value=cfg.wNat;$("c_inm").value=cfg.inM;$("c_dec").value=cfg.dec}
 function csv(){var q=function(s){return '"'+String(s).replace(/"/g,'""')+'"'},n=function(x,d){return (Math.round(x*Math.pow(10,d))/Math.pow(10,d)).toString().replace(".",",")};
   var rows=[["date","competition","partie","A joueur 1","A j1 cote avant","A joueur 2","A j2 avant","B joueur 1","B j1 avant","B joueur 2","B j2 avant","moyenne A","moyenne B","chances A","K","poids","vainqueur","score","gain A","gain B"]];
-  OUT.log.forEach(function(x){var g=x.g;rows.push([new Date(g.t).toLocaleString("fr-FR"),g.lab,g.what,name(g.A[0]),n(x.before.a[0],1),name(g.A[1]),n(x.before.a[1],1),name(g.B[0]),n(x.before.b[0],1),name(g.B[1]),n(x.before.b[1],1),n(x.ma,1),n(x.mb,1),n(x.e,3),cfg.k,n(x.w,2),g.win,g.score,n(x.dA,1),n(-x.dA,1)])});
+  OUT.log.forEach(function(x){if(x.dec){rows.push([new Date(x.t).toLocaleString("fr-FR"),"Inactivité",name(x.p)+" : "+(x.m+cfg.inM)+" mois sans partie","","","","","","","","","","","","","","","",n(x.d,1),""]);return}var g=x.g;rows.push([new Date(g.t).toLocaleString("fr-FR"),g.lab,g.what,name(g.A[0]),n(x.before.a[0],1),name(g.A[1]),n(x.before.a[1],1),name(g.B[0]),n(x.before.b[0],1),name(g.B[1]),n(x.before.b[1],1),n(x.ma,1),n(x.mb,1),n(x.e,3),cfg.k,n(x.w,2),g.win,g.score,n(x.dA,1),n(-x.dA,1)])});
   var blob=new Blob(["﻿"+rows.map(function(r){return r.map(q).join(";")}).join("\n")],{type:"text/csv;charset=utf-8"});
   var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="raqueta-rank-detail.csv";document.body.appendChild(a);a.click();a.remove()}
 
@@ -170,7 +179,7 @@ F.isAdmin().then(function(ok){
     if(v[3]&&typeof v[3]==="object")cfg=Object.assign({},DEF,v[3]);
     showCfg();["cfgC","rkC","lgC"].forEach(function(i){$(i).hidden=false});
     compute();
-    $("st").innerHTML='<p class="ok">'+OUT.log.length+' parties prises en compte.</p>';
+    $("st").innerHTML='<p class="ok">'+OUT.log.filter(function(x){return !x.dec}).length+' parties prises en compte.</p>';
   });
 }).catch(function(e){$("st").innerHTML='<p class="ko">Erreur : '+esc(e.message)+'</p>'});
 $("calc").onclick=function(){readCfg();compute();$("msg").innerHTML='<span class="ok">Recalculé</span>'};
