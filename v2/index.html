@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>30m FRANCE · Frontenis France</title><meta name="description" content="Frontenis : résultats, classements, Live et palmarès du haut niveau français sur mur à gauche de 30 m."><meta name="robots" content="noindex,nofollow"><meta property="og:type" content="website"><meta property="og:site_name" content="30m FRANCE"><meta property="og:locale" content="fr_FR"><meta property="og:title" content="30m FRANCE"><meta property="og:description" content="Frontenis : résultats, classements, Live et palmarès du haut niveau français sur mur à gauche de 30 m."><meta property="og:url" content="https://30mfrance.fr/"><meta property="og:image" content="https://30mfrance.fr/og.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://30mfrance.fr/og.png"><meta name="theme-color" content="#0B1628"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="30m FRANCE"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>window.FB_CFG={apiKey:"AIzaSyDRuA3QNFNAgqmspizUsgmJRsKZba9kXN4",dbUrl:"https://m-france-default-rtdb.europe-west1.firebasedatabase.app",authUrl:"https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword",tokenUrl:"https://securetoken.googleapis.com/v1/token",adminUid:"el9mE60H7Gb7DYj9IW13HP0FGUq2"};</script><script src="/v2/fb.js?v=1797770353"></script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>30m FRANCE · Frontenis France</title><meta name="description" content="Frontenis : résultats, classements, Live et palmarès du haut niveau français sur mur à gauche de 30 m."><meta name="robots" content="noindex,nofollow"><meta property="og:type" content="website"><meta property="og:site_name" content="30m FRANCE"><meta property="og:locale" content="fr_FR"><meta property="og:title" content="30m FRANCE"><meta property="og:description" content="Frontenis : résultats, classements, Live et palmarès du haut niveau français sur mur à gauche de 30 m."><meta property="og:url" content="https://30mfrance.fr/"><meta property="og:image" content="https://30mfrance.fr/og.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://30mfrance.fr/og.png"><meta name="theme-color" content="#0B1628"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="30m FRANCE"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>window.FB_CFG={apiKey:"AIzaSyDRuA3QNFNAgqmspizUsgmJRsKZba9kXN4",dbUrl:"https://m-france-default-rtdb.europe-west1.firebasedatabase.app",authUrl:"https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword",tokenUrl:"https://securetoken.googleapis.com/v1/token",adminUid:"el9mE60H7Gb7DYj9IW13HP0FGUq2"};</script><script src="/v2/fb.js?v=1797770942"></script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 
 <title>Frontenis France</title>
 <meta name="claude:search" content="Application du frontenis français : résultats et classements du Circuit Open et du National A, calendrier, page Live, fiches des joueurs, palmarès et photos. Aussi appelée Frontenis France.">
@@ -2200,7 +2200,7 @@ function renderNatA(){
     const st=natStandings(natA);
     h+='<div class="card scroll" style="padding:0"><table class="left"><thead><tr><th>#</th><th>Équipe</th><th>J</th><th>Pts</th><th>GA manches</th><th>GA points</th></tr></thead><tbody>'+
     st.map((r,i)=>{const tm=natA.teams[r.id];return '<tr><td>'+(i+1)+'</td><td class="team-c">'+esc(tm.name)+(natPlayers(tm)?'<small style="display:block;color:var(--muted);font-weight:400">'+esc(natPlayers(tm))+'</small>':"")+'</td><td>'+r.j+'</td><td class="pts">'+r.pts+'</td><td>'+sgn(r.sw-r.sl)+'</td><td>'+sgn(r.pw-r.pl)+'</td></tr>'}).join("")+'</tbody></table></div>'+
-    '<p class="note" style="margin-top:12px">Victoire 3 points, défaite 1 point, forfait 0 point (la partie est alors comptée 2-0, 15-0 15-0, pour l\'adversaire). À égalité : goal average de manches, puis goal average de points. '+played+' partie'+(played>1?"s":"")+' jouée'+(played>1?"s":"")+' sur '+all.length+'.</p>'+natBallsTable();
+    '<p class="note" style="margin-top:12px">Victoire 3 points, défaite 1 point, forfait 0 point (la partie est alors comptée 2-0, 15-0 15-0, pour l\'adversaire). À égalité : goal average de manches, puis goal average de points. '+played+' partie'+(played>1?"s":"")+' jouée'+(played>1?"s":"")+' sur '+all.length+'.</p>';
   }
   $("#na-classement").innerHTML=h;
   /* journée */
@@ -2326,7 +2326,7 @@ function parseHash(){
   if(m)return {v:"jj",stage:m[1]?Number(m[1]):null,wait:true};
   m=h.match(/^jour-j(?:-([1-4]))?(-classique)?$/);
   if(m)return {v:"jj",stage:m[1]?Number(m[1]):null,v1:!!m[2]};
-  m=h.match(/^parametres(?:-(open|nat-a|nat-b|joueurs|visuels|3d|galerie|afaire))?$/);
+  m=h.match(/^parametres(?:-(open|nat-a|nat-b|joueurs|visuels|3d|galerie|youtube|afaire))?$/);
   if(m)return {v:"set",tab:m[1]||"open"};
   if(h==="joueurs")return {v:"pl"};
   if(h==="joueurs-classique")return {v:"pl",v1:true};
@@ -3612,7 +3612,7 @@ function op2SetHero(tab){
   const noB=players.filter(p=>!births[p.id]).length;
   let td="Liste du week-end";
   try{if(todoDoc){const D=todoNorm(todoDoc),it=todoItems(),ok=it.filter(i=>D.done[i.id]).length;td=ok+" / "+it.length+" fait"+(ok>1?"s":"")}}catch(e){}
-  const grp=["open","nat-a","nat-b"].includes(tab)?(tab==="open"?"open":"nat"):["visuels","galerie","3d"].includes(tab)?"cre":tab==="afaire"?"todo":"pl";
+  const grp=["open","nat-a","nat-b"].includes(tab)?(tab==="open"?"open":"nat"):["visuels","galerie","3d"].includes(tab)?"cre":tab==="afaire"?"todo":tab==="youtube"?"yt":"pl";
   const tile=(g,stab,ic,k,b,s)=>'<button type="button" role="tab" class="o3-t'+(g===grp?" on":"")+'" data-stab="'+stab+'" aria-selected="'+(g===grp)+'"><span class="o3-ic">'+ic+'</span><span class="o3-tx"><small>'+k+'</small><b>'+b+'</b><span>'+s+'</span></span></button>';
   const I={
     o:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>',
@@ -3625,6 +3625,7 @@ function op2SetHero(tab){
     tile("nat",grp==="nat"?tab:"nat-a",I.a,"Championnats",natTeams().length+" équipe"+(natTeams().length>1?"s":"")+" en Nat. A",(natA.days||[]).length+" journées · National B")+
     tile("pl","joueurs",I.p,"Joueurs",players.length+" licenciés",noB?noB+" sans date de naissance":"Fiches complètes")+
     tile("cre",grp==="cre"?tab:"visuels",I.c,"Créations","Visuels et galerie","Instagram, médailles, trophée")+
+    tile("yt","youtube",'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9l5 3-5 3z" fill="currentColor"/></svg>',"YouTube","Chapitres","Descriptions à coller")+
     tile("todo","afaire",I.t,"À faire","Ma liste",esc(td));
   return '<div class="a2-g1"></div><div class="wrap op2-hi o3-hi"><div class="crumb"></div><div class="o3-top"><div><span class="a2-pill"><i class="a2-dot off"></i>Réservé à l\'administrateur</span><h1 class="op2-h1 o3-h1">Paramètres</h1></div></div><div class="o3-tiles" role="tablist" aria-label="Sections Paramètres">'+tiles+'</div></div>';
 }
@@ -5902,7 +5903,7 @@ function renderSet(){
   const rt=parseHash();if(rt.v!=="set")return;
   const nav=$("#setTabs"),tab=rt.tab;
   if(!natCan()){nav.innerHTML="";body.innerHTML='<div class="empty"><b>Accès réservé</b>Cette page est réservée à l\'administrateur, connecté depuis l\'application.</div>';return}
-  const SG=[["Compétitions",[["open","Circuit Open"],["nat-a","National A"],["nat-b","National B"]]],["Joueurs",[["joueurs","Joueurs"]]],["Créations",[["visuels","Visuels Instagram"],["galerie","Galerie"],["3d","Médailles & trophée"]]],["À faire",[["afaire","À faire"]]]];
+  const SG=[["Compétitions",[["open","Circuit Open"],["nat-a","National A"],["nat-b","National B"]]],["Joueurs",[["joueurs","Joueurs"]]],["Créations",[["visuels","Visuels Instagram"],["galerie","Galerie"],["3d","Médailles & trophée"]]],["YouTube",[["youtube","YouTube"]]],["À faire",[["afaire","À faire"]]]];
   const grp=SG.find(g=>g[1].some(x=>x[0]===tab))||SG[0];
   nav.innerHTML=SG.map(g=>'<button role="tab" data-stab="'+(g===grp?tab:g[1][0][0])+'" aria-selected="'+(g===grp)+'">'+g[0]+'</button>').join("");
   const subs=grp[1].length>1?'<div class="sub-tabs" role="tablist" aria-label="'+esc(grp[0])+'">'+grp[1].map(x=>'<button type="button" role="tab" data-stab="'+x[0]+'" aria-selected="'+(x[0]===tab)+'">'+x[1]+'</button>').join("")+'</div>':"";
@@ -5917,6 +5918,8 @@ function renderSet(){
     h='<div class="stack"><div class="card"><h3 style="margin-bottom:6px">Journées</h3><p class="note" style="margin:0 0 10px">Date, lieu et adresse (pour l\'itinéraire) de chaque journée.</p>'+
       (natA.days.length?'<div class="acc-list">'+natA.days.map((d,di)=>natDaySet(di,d)).join("")+'</div>':'<p class="note">Aucune journée : générez le calendrier plus bas.</p>')+'</div>'+
       '<div><h3 style="margin-bottom:10px">Équipes</h3><p class="note" style="margin:0 0 10px">Les joueurs se choisissent dans la liste (onglet Joueurs) : l\'orthographe est reprise automatiquement.</p>'+natTeamsSet(teams)+'</div></div>';
+  }else if(tab==="youtube"){
+    h=ytTab();
   }else if(tab==="afaire"){
     h=todoTab();
   }else if(tab==="galerie"){
@@ -6735,6 +6738,21 @@ function natDesc(di,w){
   const place=d.place&&d.place!=="Lieu à définir"?" · "+d.place:"";
   return "Championnat de France de frontenis · National A · Journée "+NJ(di)+place+(d.date?" ("+d.date+")":"")+
     "\n\nCHAPITRES\n"+ch+(R.length?"\n\nRÉSULTATS\n"+R.join("\n"):"")+(st.length?"\n\nCLASSEMENT\n"+st.map((x,i)=>(i+1)+". "+natName(x.id)+" · "+x.pts+" pt"+(x.pts>1?"s":"")).join("\n"):"")+ytFoot();
+}
+/* Paramètres › YouTube : toutes les descriptions (chapitres + résultats) à coller dans YouTube Studio */
+function ytTab(){
+  const ta=txt=>'<textarea class="yc-t" readonly rows="'+Math.min(18,String(txt).split("\n").length+1)+'" style="width:100%;font:13px/1.45 ui-monospace,monospace;padding:10px;border-radius:10px">'+esc(txt)+'</textarea><div class="row" style="margin-top:6px"><button type="button" class="btn sm" data-ycopy>Copier la description</button></div>';
+  const lk=u=>u?'<a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(String(u).replace(/^https?:\/\/(www\.)?/,""))+'</a>':'lien manquant';
+  const days=(natA.days||[]).map((d,di)=>({d,di,v:natVids(di),pl:(d.ms||[]).some(m=>natTs(m.id).s)})).filter(x=>x.v.length||x.pl);
+  const last=days.length?days[days.length-1].di:-1;
+  const na=days.map(({d,di,v})=>{
+    const inner=v.length?v.map((w,k)=>{const txt=natDesc(di,w);return '<h4 style="margin:14px 0 6px">'+(v.length>1?'Vidéo '+(k+1)+' · lancée à ':'Lancée à ')+esc(w.s)+' <small>'+lk(w.u)+'</small></h4>'+(txt?ta(txt):'<p class="note" style="margin:0">Aucune partie commencée pendant cette vidéo.</p>')}).join(""):'<p class="note" style="margin:0">Aucune vidéo enregistrée pour cette journée.</p>';
+    return '<details class="vz-f sub"'+(di===last?' open':'')+'><summary>Journée '+NJ(di)+' <small>'+esc(d.date||"")+(d.place&&d.place!=="Lieu à définir"?' · '+esc(d.place):'')+' · '+v.length+' vidéo'+(v.length>1?'s':'')+'</small></summary><div class="vz-in">'+inner+
+      '<p class="note" style="margin:12px 0 0">Lien, heure de lancement, direct coupé : <a href="#jour-j-nat-'+(di+1)+'">Live de cette journée</a>.</p></div></details>'}).join("");
+  const ts=[...tournaments].sort((a,b)=>(a.stage||0)-(b.stage||0)).filter(t=>["Samedi","Dimanche"].some(dd=>{const x=vdOf(t,dd);return x&&x.s}));
+  return '<p class="note" style="margin:0 0 16px">Descriptions complètes à coller dans YouTube Studio (Contenu › la vidéo › Description) : titre, chapitres (une partie = un chapitre, 15 s avant son début), résultats et classement. Elles se complètent toutes seules au fil de la journée. Quand le direct a été coupé, chaque vidéo a sa propre description.</p>'+
+    '<div class="stack"><div><h3 style="margin-bottom:10px">National A</h3>'+(na||'<p class="note">Aucune vidéo de direct pour l\'instant.</p>')+'</div>'+
+    '<div><h3 style="margin-bottom:10px">Circuit Open</h3>'+(ts.length?ts.map(t=>'<h4 style="margin:10px 0 6px">Étape '+esc(t.stage)+(t.place?' · '+esc(t.place):'')+'</h4>'+ytChapBlock(t)).join(""):'<p class="note">Aucune vidéo de direct pour l\'instant.</p>')+'</div></div>';
 }
 function ytChapBlock(t){
   const days=["Samedi","Dimanche"].map(d=>{const c=ytChapters(t,d);return {d,c:c?{n:c.n,txt:ytDesc(t,d)}:null}});
@@ -10096,7 +10114,7 @@ html.op2 .c2-fl button.on{background:var(--ink);color:var(--bg);border-color:var
 .o3-hi{padding-block:18px 22px}
 .o3-top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
 .o3-h1{font-size:clamp(44px,6vw,72px);margin-top:14px}
-.o3-tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:22px}
+.o3-tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:22px}
 .o3-t{display:flex;gap:12px;align-items:flex-start;text-align:left;font:inherit;color:#DCE4F0;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:14px;cursor:pointer;min-width:0;transition:background-color .2s,border-color .2s,transform .16s cubic-bezier(.23,1,.32,1)}
 @media (hover:hover){.o3-t:not(.on):hover{background:rgba(255,255,255,.12)}}
 .o3-t:active{transform:scale(.97)}
