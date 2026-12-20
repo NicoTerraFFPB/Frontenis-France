@@ -102,7 +102,7 @@
       g.B.forEach(function (p) { R[p] -= d; S[p].j++; S[p][res ? "d" : "v"]++; S[p].last = -d; H[p].push({ c: R[p], d: -d, w: !res, opp: g.A, lab: g.lab, t: g.t, e: 1 - e }); });
     });
     var ids = Object.keys(R).filter(function (p) { return p.indexOf("nom:") !== 0; }).sort(function (a, b) { return R[b] - R[a]; });
-    var rank = {}; ids.forEach(function (p, i) { rank[p] = i + 1; });
+    var rank = {}, n = 0; ids.forEach(function (p) { if (S[p].j >= 5) rank[p] = ++n; }); /* les Recrues (moins de 5 parties) ne sont pas classées */
     OUT = { R: R, S: S, H: H, ids: ids, rank: rank };
   }
 
@@ -164,6 +164,7 @@
       "@media(max-width:560px){.rqr-grades{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:16px}}",
       ".rqr-tab{position:relative;background:#0A1424;border-radius:22px;padding:8px;overflow:hidden}",
       ".rqr-row{display:grid;grid-template-columns:34px 40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 10px;border-radius:14px;color:#fff;text-decoration:none}",
+      ".rqr-rech{padding:16px 10px 6px;font:700 12px Inter,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#FFE45C}",
       ".rqr-row:nth-child(odd){background:#122039}.rqr-row .n{font:700 15px 'JetBrains Mono',monospace;color:#9FB2D0;text-align:right}",
       ".rqr-row .p b{display:block;font:700 15px Unbounded,sans-serif;overflow-wrap:anywhere}.rqr-row .p small{color:#9FB2D0;font-size:12px}",
       ".rqr-row .c{text-align:right;font:700 17px 'JetBrains Mono',monospace}.rqr-row .c small{display:block;font-size:12px}",
@@ -215,7 +216,7 @@
   function rich(c, rank, s, g, last5, startC) {
     var pts = [startC].concat(last5.map(function (x) { return x.c; })), tot = pts[pts.length - 1] - pts[0];
     var chips = last5.slice().reverse().map(function (x) { return '<li class="' + (x.w ? "v" : "d") + '"><i>' + (x.w ? "V" : "D") + '</i><span><b>' + esc(x.opp.map(lastName).join(" / ")) + "</b><small>" + esc(x.lab) + " · chances " + Math.round(x.e * 100) + ' %</small></span><em class="' + (x.d >= 0 ? "rqr-up" : "rqr-dn") + '">' + sg(x.d) + "</em></li>"; }).join("");
-    return '<div class="rqr-hero2"><div class="rqr-id">' + insigne(g.g, g.star, { size: 64, bg: "#0F1E36", line: "#3A4E73" }) + '<div><span class="rqr-k">Grade</span><b class="rqr-gn">' + esc(g.n) + '</b><small>' + rank + (rank === 1 ? "er" : "e") + " du classement · " + s.j + " partie" + (s.j > 1 ? "s" : "") + ' · <span style="white-space:nowrap">' + s.v + " V – " + s.d + ' D</span></small></div></div>' +
+    return '<div class="rqr-hero2"><div class="rqr-id">' + insigne(g.g, g.star, { size: 64, bg: "#0F1E36", line: "#3A4E73" }) + '<div><span class="rqr-k">Grade</span><b class="rqr-gn">' + esc(g.n) + '</b><small>' + (rank ? rank + (rank === 1 ? "er" : "e") + " du classement" : "Pas encore classé (" + s.j + "/5 parties)") + " · " + s.j + " partie" + (s.j > 1 ? "s" : "") + ' · <span style="white-space:nowrap">' + s.v + " V – " + s.d + ' D</span></small></div></div>' +
       '<div class="rqr-big"><span class="rqr-k">Cote</span><b>' + fr(c) + '</b><small class="' + (tot >= 0 ? "rqr-up" : "rqr-dn") + '">' + (tot >= 0 ? "▲ " : "▼ ") + sg(tot) + " sur les " + last5.length + " dernières parties</small></div></div>" +
       '<div class="rqr-evo"><span class="rqr-k">Évolution sur les ' + last5.length + " dernières parties</span>" + chart(pts) + '<ul class="rqr-l5">' + chips + "</ul></div>";
   }
@@ -278,8 +279,10 @@
     var gr = GRADES.map(function (g) { return "<div>" + insigne(g.g, g.star, { size: 48, bg: "#16243A", line: "#3A4E73" }) + "<b>" + esc(g.n) + "</b><small>" + esc(g.txt) + "</small></div>"; }).join("");
     var rows;
     if (show() && OUT) {
-      rows = OUT.ids.map(function (p) { var x = players.filter(function (q) { return q.id === p; })[0] || {}, c = OUT.R[p], s = OUT.S[p], g = grade(c, s.j);
-        return '<a class="rqr-row" href="#club30-joueur-' + encodeURIComponent(p) + '"><span class="n">' + OUT.rank[p] + "</span>" + insigne(g.g, g.star, { size: 30, bg: "#0F1E36", line: "#3A4E73" }) + '<span class="p"><b>' + esc(((x.first || "") + " " + (x.last || "")).trim() || p) + "</b><small>" + esc(g.n) + " · " + s.j + ' parties</small></span><span class="c">' + fr(c) + '<small class="' + (s.last >= 0 ? "rqr-up" : "rqr-dn") + '">' + (s.last >= 0 ? "▲ " : "▼ ") + sg(s.last) + "</small></span></a>"; }).join("");
+      var rowOf = function (p) { var x = players.filter(function (q) { return q.id === p; })[0] || {}, c = OUT.R[p], s = OUT.S[p], g = grade(c, s.j);
+        return '<a class="rqr-row" href="#club30-joueur-' + encodeURIComponent(p) + '"><span class="n">' + (OUT.rank[p] || "R") + "</span>" + insigne(g.g, g.star, { size: 30, bg: "#0F1E36", line: "#3A4E73" }) + '<span class="p"><b>' + esc(((x.first || "") + " " + (x.last || "")).trim() || p) + "</b><small>" + esc(g.n) + " · " + s.j + ' parties</small></span><span class="c">' + fr(c) + '<small class="' + (s.last >= 0 ? "rqr-up" : "rqr-dn") + '">' + (s.last >= 0 ? "▲ " : "▼ ") + sg(s.last) + "</small></span></a>"; };
+      var ranked = OUT.ids.filter(function (p) { return OUT.rank[p]; }), rec = OUT.ids.filter(function (p) { return !OUT.rank[p]; });
+      rows = ranked.map(rowOf).join("") + (rec.length ? '<div class="rqr-rech">Recrues · pas encore classées (moins de 5 parties)</div>' + rec.map(rowOf).join("") : "");
     } else {
       var fake = ["Confirmé", "Élite", "Espoir", "Confirmé", "Élite", "Espoir"];
       rows = fake.map(function (g, i) { return '<div class="rqr-row"><span class="n">' + (i + 1) + "</span>" + insigne(i % 3 + 1, false, { size: 30, bg: "#0F1E36", line: "#3A4E73" }) + '<span class="p"><b>Joueur ' + (i + 1) + "</b><small>" + g + ' · 10 parties</small></span><span class="c">1 0··<small class="rqr-up">▲ +0,0</small></span></div>'; }).join("");

@@ -137,9 +137,9 @@ function compute(){
   OUT={R:R,S:S,log:log};render()}
 function name(p){if(p.indexOf("nom:")===0)return p.slice(4);var x=(DATA.players||{})[p]||{};return ((x.first||"")+" "+(x.last||"")).trim()||p}
 function render(){
-  var ids=Object.keys(OUT.R).sort(function(a,b){return OUT.R[b]-OUT.R[a]});
-  $("rk").innerHTML='<tr><th>#</th><th>Joueur</th><th class="n">Cote</th><th class="n">Parties</th><th class="n">V–D</th><th class="n">Dernière</th></tr>'+ids.map(function(p,i){var s=OUT.S[p];
-    return '<tr'+(sel===p?' class="sel"':'')+'><td>'+(i+1)+'</td><td><span class="pl" data-p="'+esc(p)+'">'+esc(name(p))+'</span></td><td class="n y">'+fr(OUT.R[p],0)+'</td><td class="n">'+s.j+'</td><td class="n">'+s.v+'–'+s.d+'</td><td class="n '+(s.last>=0?'p':'m')+'">'+sg(s.last)+'</td></tr>'}).join("");
+  var all=Object.keys(OUT.R).sort(function(a,b){return OUT.R[b]-OUT.R[a]}),ids=all.filter(function(p){return OUT.S[p].j>=5}).concat(all.filter(function(p){return OUT.S[p].j<5})),nr=0;
+  $("rk").innerHTML='<tr><th>#</th><th>Joueur</th><th class="n">Cote</th><th class="n">Parties</th><th class="n">V–D</th><th class="n">Dernière</th></tr>'+ids.map(function(p,i){var s=OUT.S[p],rec=s.j<5,lab=rec?'<small>Recrue</small>':String(++nr);
+    return (rec&&ids[i-1]&&OUT.S[ids[i-1]].j>=5?'<tr><td colspan="6" style="color:#FFE45C;font-weight:700;padding-top:14px">Recrues · pas encore classées (moins de 5 parties)</td></tr>':'')+'<tr'+(sel===p?' class="sel"':'')+'><td>'+lab+'</td><td><span class="pl" data-p="'+esc(p)+'">'+esc(name(p))+'</span></td><td class="n y">'+fr(OUT.R[p],0)+'</td><td class="n">'+s.j+'</td><td class="n">'+s.v+'–'+s.d+'</td><td class="n '+(s.last>=0?'p':'m')+'">'+sg(s.last)+'</td></tr>'}).join("");
   var L=OUT.log.filter(function(x){return !sel||x.g.A.concat(x.g.B).indexOf(sel)>=0});
   $("lgT").textContent="Détail des calculs ("+L.length+" parties)";
   $("lgF").innerHTML=sel?'Joueur : <b>'+esc(name(sel))+'</b> · <a href="#" id="clr">voir toutes les parties</a>':'<small>Ordre chronologique. Chances = 1 / (1 + 10^((moyenne B − moyenne A) / 400)).</small>';
