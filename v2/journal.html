@@ -78,7 +78,7 @@ $("csv").onclick=function(){
 };
 $("json").onclick=function(){dl("journal-points-"+($("day").value||today())+".json","application/json",JSON.stringify(rows,null,1))};
 $("load").onclick=load;
-$("day").value=today();
+$("day").value=(function(){var q=/[?&]jour=(\d{4}-\d\d-\d\d)/.exec(location.search);return q?q[1]:today()})();
 F.isAdmin().then(function(ok){
   if(!ok){$("st").innerHTML='<p class="ko">Connecte-toi en admin : <a style="color:#fff" href="/#connexion">30mfrance.fr/#connexion</a>, puis reviens sur cette page.</p>';$("load").disabled=true;return}
   $("st").innerHTML="<p>Connecté en admin. Les points s'enregistrent depuis le téléphone de la table de marque, s'il est connecté en admin lui aussi.</p>";
