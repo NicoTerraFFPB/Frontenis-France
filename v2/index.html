@@ -6366,7 +6366,7 @@ document.addEventListener("click",async e=>{
   if(a==="naplan"){b.disabled=true;try{const di=Number(b.dataset.di),cv=await vzNaPlan(di);if(cv)await vzShow([{c:cv,name:"national-a-j"+(di+1)+"-planning.png"}],"Post · Planning de la journée "+NJ(di));else toast("Aucune partie saisie pour cette journée.")}finally{b.disabled=false}return}
   if(a==="nacount"){b.disabled=true;try{const di=Number(b.dataset.di),cv=await vzNaCount(di);if(cv)await vzShow([{c:cv,name:"national-a-j"+(di+1)+"-compte-a-rebours.png"}],"Story · Compte à rebours journée "+NJ(di))}finally{b.disabled=false}return}
   if(a==="nastory"){b.disabled=true;try{const di=Number(b.dataset.di),mi=Number(b.dataset.mi),cv=await vzNaStory(di,mi);if(cv)await vzShow([{c:cv,name:"national-a-j"+(di+1)+"-partie-"+(mi+1)+".png"}],"Story · Journée "+NJ(di)+" · partie "+(mi+1));else toast("Cette partie n'est pas encore terminée.")}finally{b.disabled=false}return}
-  if(a==="naday"){b.disabled=true;try{const di=Number(b.dataset.di),it=await vzNaDayCar(di);if(it)await vzShow(it,"Carrousel · Journée "+NJ(di)+" · National A");else toast("Aucune partie terminée pour cette journée.")}finally{b.disabled=false}return}
+  if(a==="naday"){b.disabled=true;try{const di=Number(b.dataset.di),it=await vzNaDayCar(di);if(it)await vzShow(it,"Carrousel · "+naGrp(di).lab+" · National A");else toast("Aucune partie terminée pour cette journée.")}finally{b.disabled=false}return}
   if(a==="nabk"){b.disabled=true;try{await vzShow([{c:await vzNaBracket(),name:"national-a-tableau-final.png"}],"Tableau final · National A")}finally{b.disabled=false}return}
   if(a==="nachamp"){b.disabled=true;try{const cv=await vzNaChamp();if(cv)await vzShow([{c:cv,name:"national-a-champions-de-france.png"}],"Champions de France · National A");else toast("La finale n'est pas encore terminée.")}finally{b.disabled=false}return}
   const t=tournaments.find(x=>x.id===b.dataset.t);if(!t)return;
@@ -6867,7 +6867,7 @@ async function vzNaStory(di,mi){
 /* grande carte de partie (carrousel) */
 function naCardL(x,o,px,top,cw){
   const m=o.m,r=o.r,s=natSets(r),f=r.f||"",win=natWinner(m,r),RH=78;
-  naT(x,"PARTIE "+(o.i+1)+(m.h?" · "+String(m.h).replace(":","H"):""),px,top-14,{f:"b",w:700,sz:20,ls:3,col:"#1E6BFF"});
+  naT(x,(o.tag?o.tag+" · ":"")+"PARTIE "+(o.i+1)+(m.h?" · "+String(m.h).replace(":","H"):""),px,top-14,{f:"b",w:700,sz:20,ls:3,col:"#1E6BFF"});
   [["a",m.a],["b",m.b]].forEach(([sd,id],k)=>{
     const y=top+k*(RH+4),won=win===id,lost=!!win&&!won;
     x.fillStyle=won?"#14223F":"#0E1422";x.fillRect(px,y,cw,RH);if(won){x.fillStyle="#1E6BFF";x.fillRect(px,y,10,RH)}
@@ -6882,10 +6882,18 @@ function naCardL(x,o,px,top,cw){
   });
   return top+2*RH+4;
 }
-async function vzNaDayCar(di){
+/* J1 + J1 bis (journées « bis ») réunies dans un seul carrousel */
+function naGrp(di){const D=natA.days||[];let b=di;while(b>0&&D[b]&&D[b].bis)b--;let e=b;while(D[e+1]&&D[e+1].bis)e++;const g=[];for(let k=b;k<=e;k++)g.push(k);
+  const lab=g.map(k=>"J"+String(NJ(k)).toUpperCase()).join(" & ");
+  const tx=g.map(naDayTxt),ds=tx.map(t=>t.date.replace(/^[^\s\d]+\.?\s+/,"")),mo=ds.map(s=>s.replace(/^\d+(ER)?\s*/,""));
+  const date=g.length>1&&mo.every(m=>m&&m===mo[0])?ds.map(s=>(s.match(/^\d+(ER)?/)||[""])[0]).join(" & ")+" "+mo[0]:tx.map(t=>t.date).filter(Boolean).join(" · ");
+  const place=[...new Set(tx.map(t=>t.place).filter(Boolean))].join(" · ");
+  return {b,e,g,lab,date,place,file:g.map(k=>"j"+String(NJ(k)).replace(/\s/g,"")).join("-")}}
+async function vzNaDayCar(di0){
   await naReady();
-  const all=naDayMs(di),done=all.filter(naDone);if(!done.length)return null;
-  const W=1080,H=1350,M=540,dt=naDayTxt(di),out=[],per=4,pages=Math.ceil(done.length/per),n=1+pages+2;
+  const G=naGrp(di0),di=G.e,all=[];G.g.forEach(k=>{const wd=G.g.length>1?(naDayTxt(k).date.split(" ")[0]||""):"";naDayMs(k).forEach(o=>all.push({...o,tag:wd}))});all.forEach((o,i)=>{o.i=i});
+  const done=all.filter(naDone);if(!done.length)return null;
+  const W=1080,H=1350,M=540,dt={date:G.date,place:G.place},out=[],per=4,pages=Math.ceil(done.length/per),n=1+pages+2;
   const dots=(x,i)=>{for(let k=0;k<n;k++){x.fillStyle=k===i?"#1E6BFF":"#2a3346";naPara(x,M+(k-(n-1)/2)*34-10,H-82,20,8,k===i?"#1E6BFF":"#2a3346")}};
   const fin=all.length&&done.length===all.length;
   /* 1. couverture */
@@ -6893,20 +6901,20 @@ async function vzNaDayCar(di){
     naLogoC(x,M,170,820);
     naT(x,"RÉSULTATS",M,720,{sz:190,al:"center",max:960});
     naStripe(x,M,760,320);
-    naT(x,"JOURNÉE "+(di+1),M,900,{sz:110,al:"center",col:"#1E6BFF",max:960});
+    naT(x,G.g.length>1?G.lab:"JOURNÉE "+String(NJ(G.b)).toUpperCase(),M,900,{sz:110,al:"center",col:"#1E6BFF",max:960});
     naT(x,[dt.date,dt.place].filter(Boolean).join("  ·  "),M,985,{f:"b",w:600,sz:34,ls:4,al:"center",col:"#cfd5de",max:960});
     if(!fin)naTagC(x,M,1050,"APRÈS "+done.length+" PARTIE"+(done.length>1?"S":""),"#C8102E");
-    naFoot(x,W,H);dots(x,0);out.push({c,name:"national-a-j"+(di+1)+"-1-couverture.png"})}
+    naFoot(x,W,H);dots(x,0);out.push({c,name:"national-a-"+G.file+"-1-couverture.png"})}
   /* 2. résultats */
   for(let p=0;p<pages;p++){const {c,x}=naBg(W,H,.3),ch=done.slice(p*per,p*per+per);
-    naTop(x,W,"JOURNÉE "+(di+1));
+    naTop(x,W,G.g.length>1?G.lab:"JOURNÉE "+String(NJ(G.b)).toUpperCase());
     naT(x,"RÉSULTATS",70,270,{sz:110,max:940});
     if(pages>1)naT(x,(p+1)+"/"+pages,1010,270,{sz:60,al:"right",col:"#1E6BFF"});
     let y=350;ch.forEach(o=>{y=naCardL(x,o,70,y,940)+56});
-    naFoot(x,W,H);dots(x,1+p);out.push({c,name:"national-a-j"+(di+1)+"-"+(2+p)+"-resultats.png"})}
+    naFoot(x,W,H);dots(x,1+p);out.push({c,name:"national-a-"+G.file+"-"+(2+p)+"-resultats.png"})}
   /* 3. classement */
   {const {c,x}=naBg(W,H,.3),st=natStandings(natA),nq=8;
-    naTop(x,W,"APRÈS J"+(di+1));
+    naTop(x,W,"APRÈS J"+String(NJ(G.e)).toUpperCase());
     naT(x,"CLASSEMENT",70,300,{sz:120,max:940});
     const y0=370,rh=Math.min(84,Math.floor(800/Math.max(1,st.length))),cols=[["J",735],["V",815],["D",895],["PTS",995]];
     cols.forEach(([t,cx])=>naT(x,t,cx,y0,{f:"b",w:700,sz:22,ls:3,al:"center",col:t==="PTS"?"#1E6BFF":"#7d879b"}));
@@ -6922,7 +6930,7 @@ async function vzNaDayCar(di){
       if(k===nq-1&&st.length>nq){x.save();x.setLineDash([12,10]);x.strokeStyle="#C8102E";x.lineWidth=3;x.beginPath();x.moveTo(70,y+rh-2);x.lineTo(1010,y+rh-2);x.stroke();x.restore()}
     });
     if(st.length>nq)naT(x,"– – –  LES 8 PREMIERS EN PHASE FINALE",1010,y0+20+st.length*rh+40,{f:"b",w:700,sz:20,ls:2,al:"right",col:"#FF6F7F"});
-    naFoot(x,W,H);dots(x,1+pages);out.push({c,name:"national-a-j"+(di+1)+"-"+(2+pages)+"-classement.png"})}
+    naFoot(x,W,H);dots(x,1+pages);out.push({c,name:"national-a-"+G.file+"-"+(2+pages)+"-classement.png"})}
   /* 4. la suite */
   {const {c,x}=naBg(W,H,.5),nx=natA.days[di+1];
     naTop(x,W,"LA SUITE");
@@ -6932,7 +6940,7 @@ async function vzNaDayCar(di){
     else{naT(x,"RENDEZ-VOUS",70,520,{sz:170,max:940});naT(x,"EN PHASE FINALE",70,690,{sz:130,col:"#1E6BFF",max:940})}
     naT(x,"Résultats, classement et direct sur",70,1060,{f:"b",w:500,sz:38,col:"#9aa3b5"});
     naT(x,"30MFRANCE.FR",70,1130,{sz:64});
-    naFoot(x,W,H);dots(x,n-1);out.push({c,name:"national-a-j"+(di+1)+"-"+n+"-suite.png"})}
+    naFoot(x,W,H);dots(x,n-1);out.push({c,name:"national-a-"+G.file+"-"+n+"-suite.png"})}
   return out;
 }
 /* proposition après une partie terminée */
