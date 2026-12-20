@@ -56,7 +56,7 @@ code{font-size:12px;color:#C9D3E3}
 <script>
 (function(){
 var F=window.M30FB,$=function(i){return document.getElementById(i)};
-var DEF={base:1000,k:32,wOpen:1,wOpenKO:1.2,wNat:1,inM:6,dec:5,indiv:0};var MO=30.44*864e5,CAP=0.5;
+var DEF={base:1000,k:32,wOpen:1,wOpenKO:1.2,wNat:1,inM:7,dec:5,indiv:0};var MO=30.44*864e5;
 var cfg=Object.assign({},DEF),DATA=null,OUT=null,sel=null;
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function fr(n,d){return Number(n).toLocaleString("fr-FR",{minimumFractionDigits:d||0,maximumFractionDigits:d||0})}
@@ -128,9 +128,9 @@ function collect(d){
 function compute(){
   var games=collect(DATA),R={},S={},log=[];
   var get=function(p){if(!(p in R)){R[p]=cfg.base;S[p]={j:0,v:0,d:0,last:0,lt:0,back:false,rj:0}}return R[p]};
-  /* inactivité : au-delà de cfg.inM mois sans partie, la cote au-dessus de la cote de départ baisse de cfg.dec % de l'écart par mois en plus (au plus la moitié de l'écart) */
+  /* inactivité : au-delà de cfg.inM mois sans partie, l'avance sur la cote de départ baisse de cfg.dec % par mois en plus, jusqu'à revenir à la cote de départ au plus */
   var idle=function(p,t){var s=S[p];if(!s.lt)return 0;var m=Math.floor((t-s.lt)/MO)-cfg.inM;return m>0?m:0};
-  var decay=function(p,m){var gap=R[p]-cfg.base;if(m<=0||gap<=0)return 0;var nw=cfg.base+gap*Math.max(1-CAP,Math.pow(1-cfg.dec/100,m));var d=nw-R[p];R[p]=nw;return d};
+  var decay=function(p,m){var gap=R[p]-cfg.base;if(m<=0||gap<=0)return 0;var nw=cfg.base+gap*Math.max(0,1-m*cfg.dec/100);var d=nw-R[p];R[p]=nw;return d};
   games.forEach(function(g){
     g.A.concat(g.B).forEach(function(p){get(p);var m=idle(p,g.t);if(m>0){var before=R[p],d=decay(p,m);S[p].back=true;S[p].rj=0;log.push({dec:true,p:p,t:g.t,m:m,before:before,d:d})}});
     var a1=get(g.A[0]),a2=get(g.A[1]),b1=get(g.B[0]),b2=get(g.B[1]);

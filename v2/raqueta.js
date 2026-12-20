@@ -7,7 +7,7 @@
   "use strict";
   var F = W.M30FB; if (!F || W.RQR) return;
   var RQR_PUBLIC = false;
-  var DEF = { base: 1000, k: 32, wOpen: 1, wOpenKO: 1.2, wNat: 1, inM: 6, dec: 5 }, MO = 30.44 * 864e5, CAP = 0.5;
+  var DEF = { base: 1000, k: 32, wOpen: 1, wOpenKO: 1.2, wNat: 1, inM: 7, dec: 5 }, MO = 30.44 * 864e5;
   var cfg = Object.assign({}, DEF), isAdm = false, players = [], tours = {}, nat = null, OUT = null;
   var RED = "#FF3047", BLU = "#2E6BFF", YEL = "#FFE45C";
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -95,9 +95,9 @@
   function compute() {
     var R = {}, S = {}, H = {};
     var get = function (p) { if (!(p in R)) { R[p] = cfg.base; S[p] = { j: 0, v: 0, d: 0, last: 0, lt: 0, back: false, rj: 0 }; H[p] = []; } return R[p]; };
-    /* inactivité (même règle que /v2/forme.html) : au-delà de cfg.inM mois sans partie, l'écart au-dessus de la cote de départ baisse de cfg.dec % par mois en plus, au plus de moitié */
+    /* inactivité (même règle que /v2/forme.html) : au-delà de cfg.inM mois sans partie, l'avance sur la cote de départ baisse de cfg.dec % par mois en plus, jusqu'à revenir à la cote de départ au plus */
     var idle = function (p, t) { var x = S[p]; if (!x.lt) return 0; var m = Math.floor((t - x.lt) / MO) - cfg.inM; return m > 0 ? m : 0; };
-    var decay = function (p, m) { var gap = R[p] - cfg.base; if (m <= 0 || gap <= 0) return; R[p] = cfg.base + gap * Math.max(1 - CAP, Math.pow(1 - cfg.dec / 100, m)); };
+    var decay = function (p, m) { var gap = R[p] - cfg.base; if (m <= 0 || gap <= 0) return; R[p] = cfg.base + gap * Math.max(0, 1 - m * cfg.dec / 100); };
     games().forEach(function (g) {
       g.A.concat(g.B).forEach(function (p) { get(p); var m = idle(p, g.t); if (m > 0) { decay(p, m); S[p].back = true; S[p].rj = 0; } });
       var ma = (get(g.A[0]) + get(g.A[1])) / 2, mb = (get(g.B[0]) + get(g.B[1])) / 2, e = 1 / (1 + Math.pow(10, (mb - ma) / 400)), res = g.win === "A" ? 1 : 0;
