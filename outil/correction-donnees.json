@@ -1,0 +1,11 @@
+{
+  "note": "Corrections ponctuelles de la base, appliquées par la GitHub Action « Correction de données » à chaque modification de ce fichier. Une correction déjà en place n'est pas réécrite.",
+  "corrections": [
+    {
+      "id": "2026-12-20-video1-j1",
+      "but": "J1 National A (19 déc.) : le direct a été coupé ; 1re vidéo (parties 1 à 3) lancée à 08:56:05 (calée sur ses chapitres YouTube)",
+      "chemin": "pub/nat/a/vd/d0/pv",
+      "valeur": {"__a": 1, "i0": {"u": "https://youtube.com/live/6xrUmPa8sQo", "s": "08:56:05"}}
+    }
+  ]
+}

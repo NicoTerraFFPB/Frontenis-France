@@ -1,0 +1,22 @@
+name: Correction de données
+on:
+  push:
+    branches: [main]
+    paths: ["outil/correction-donnees.json"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  corriger:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Appliquer les corrections
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+        run: |
+          pip install --quiet google-auth requests
+          python outil/corriger-donnees.py
