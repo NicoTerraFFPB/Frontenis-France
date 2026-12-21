@@ -8999,7 +8999,9 @@ function ffxRail(on){
   document.documentElement.classList.toggle("ffx-rail",show);
   let r=document.getElementById("ffxRail");
   if(!on){if(r)r.remove();return}
-  if(!r){r=document.createElement("nav");r.id="ffxRail";r.setAttribute("aria-label","Menu principal");
+  /* le statut admin peut arriver après la première construction du menu : on le reconstruit alors */
+  if(r&&r.dataset.adm!==(isAdmin?"1":"0")){r.remove();r=null}
+  if(!r){r=document.createElement("nav");r.id="ffxRail";r.dataset.adm=isAdmin?"1":"0";r.setAttribute("aria-label","Menu principal");
     const lg=document.querySelector(".logo-img"),ls=lg&&lg.src?lg.src:"";
     r.innerHTML='<a class="fr-logo" href="#accueil" aria-label="Frontenis France, accueil">'+(ls?'<img alt="" src="'+ls+'">':'<b>Frontenis France</b>')+'</a>'+FFX_RAIL.map(x=>x[0]==="-"?'<span class="fr-sep" aria-hidden="true"></span>':ffxRailItem(x)).join("")+
       '<span class="fr-fill"></span><a class="fr-i fr-30" href="#30m">'+ffxIco("back")+'<span>30m FRANCE</span></a>'+(isAdmin?'<a class="fr-i fr-adm" data-fr="adm" href="#parametres">'+ffxIco("adm")+'<span>Admin</span></a>':'');
@@ -15178,6 +15180,7 @@ html.ffx #a2Share{display:none}
 @media (min-width:900px){
 html.ffx.ffx-rail body{padding-left:104px}
 html.ffx.ffx-rail #ffxRail{display:flex}
+html.ffx.ffx-rail #saveDot{left:118px}
 #ffxRail{position:fixed;z-index:46;left:0;top:0;bottom:0;width:104px;flex-direction:column;align-items:stretch;gap:2px;padding:12px 10px;overflow:hidden;background:rgba(10,17,33,.72);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);border-radius:0 30px 30px 0;box-shadow:inset -.5px 0 0 rgba(255,255,255,.14),8px 0 30px rgba(0,0,0,.3);font-family:var(--fx-sf)}
 #ffxRail a{color:var(--fx-mut);text-decoration:none}
 .fr-logo{flex:0 1 auto;min-height:0;display:flex;justify-content:center;margin:0 0 4px}
