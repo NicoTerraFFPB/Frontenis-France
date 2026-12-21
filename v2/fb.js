@@ -345,7 +345,7 @@
     if (!a || W.M30_NOSTREAM) return;
     loadJournal();
     /* durée des échanges (page #echanges, admin seul) */
-    try { var x = document.createElement("script"); x.src = "/v2/echanges.js?v=5"; x.async = true; (document.body || document.head).appendChild(x); } catch (e) {}
+    try { var x = document.createElement("script"); x.src = "/v2/echanges.js?v=6"; x.async = true; (document.body || document.head).appendChild(x); } catch (e) {}
   });
 
   /* ---------- présence : combien de personnes sont sur le site en ce moment ----------
