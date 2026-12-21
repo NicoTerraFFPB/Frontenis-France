@@ -34,6 +34,8 @@
   function matchOf(id) { var o = null; arr(nat && nat.days).forEach(function (d, i) { arr(d && d.ms).forEach(function (m) { if (m && m.id === id) o = { m: m, di: i }; }); }); return o; }
   function low(n) { return String(n || "").toLowerCase().replace(/(^|[\s'-])(\S)/g, function (a, b, c) { return b + c.toUpperCase(); }); }
   function pn(id) { var p = players[id] || {}; return ((p.first || "") + " " + (p.last || "")).trim() || p.name || "?"; }
+  /* « NOM Prénom » : listes rangées par nom de famille */
+  function nf(id) { var p = players[id] || {}; return p.last ? (p.last + " " + (p.first || "")).trim() : pn(id); }
   function teamO(id, k) {
     var i = id.indexOf(":"), t = tours[id.slice(0, i)] || {}, key = id.slice(i + 1), a = /^P\d+__(.+)__(.+)$/.exec(key), e = a && t.teams && t.teams[a[k === "a" ? 1 : 2]];
     if (!e) return { id: "", s: "?", n: "?", p: ["", ""], pid: [] };
@@ -121,9 +123,9 @@
   function uniq(a) { return a.filter(function (x, i) { return x && a.indexOf(x) === i; }); }
   function vJoueur() {
     var g = good(), N = {}; mids(pts()).forEach(function (id) { ["a", "b"].forEach(function (k) { team(id, k).pid.forEach(function (q) { if (q) N[q] = pn(q); }); }); });
-    var ids = Object.keys(N).sort(function (a, b) { return N[a].localeCompare(N[b], "fr"); }); if (!ids.length) return vide(); if (!N[J]) J = ids[0];
+    var ids = Object.keys(N).sort(function (a, b) { return nf(a).localeCompare(nf(b), "fr"); }); if (!ids.length) return vide(); if (!N[J]) J = ids[0];
     var l = deJ(J, g), k = won(l), b = best(l), df = avg(l) - avg(g), P = players[J] || {}, sh = inC(k, CAT[0]), lo = inC(k, CAT[3]), nat1 = l.length > k.length && k.length;
-    return '<select data-ech-j aria-label="Joueur">' + ids.map(function (n) { return '<option value="' + esc(n) + '"' + (n === J ? " selected" : "") + ">" + esc(N[n]) + "</option>"; }).join("") + "</select>" +
+    return '<select data-ech-j aria-label="Joueur">' + ids.map(function (n) { return '<option value="' + esc(n) + '"' + (n === J ? " selected" : "") + ">" + esc(nf(n)) + "</option>"; }).join("") + "</select>" +
       '<div class="ech-pl">' + (P.photo ? '<img alt="" src="' + esc(P.photo) + '">' : '<span class="i">' + esc(N[J].charAt(0)) + "</span>") + '<div><b class="ech-nm">' + esc(N[J]) + "</b><small>avec " + esc(uniq(l.map(function (x) { return x.mate; })).join(", ")) + "</small></div></div>" +
       '<div class="ech-g">' + tile(l.length ? dur(avg(l)) : "–", "par échange, " + (Math.abs(df) < 1 ? "comme la moyenne" : Math.abs(Math.round(df)) + " s de " + (df > 0 ? "plus" : "moins") + " que la moyenne")) + (k.length ? tile(pc(gg(sh), sh.length), "de points gagnés en moins de 10 s") + tile(pc(gg(lo), lo.length), "de points gagnés après 1 min") : tile(inC(l, CAT[0]).length, "échanges de moins de 10 s") + tile(inC(l, CAT[3]).length, "échanges de plus d'1 min")) + "</div>" +
       (k.length ? '<div class="ech-c"><h3>Points gagnés selon la durée</h3>' + barsJ(k) + (nat1 ? '<p class="ech-n" style="margin:10px 0 0">National A seulement : à l\'étape 1 de l\'Open, on ne sait pas qui a gagné chaque point.</p>' : "") + "</div>" : repart(l)) +
