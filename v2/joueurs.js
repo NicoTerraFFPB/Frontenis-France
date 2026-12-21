@@ -66,8 +66,8 @@
         auth.onAuthStateChanged(function (u) {
           me = u; uData = null; ext = { bourse: {}, recv: {}, sentSt: {}, at: 0 }; birthCache = null; tab = "acc";
           try { if (u) localStorage.setItem("m30-joueur", "1"); else localStorage.removeItem("m30-joueur"); } catch (e) {}
-          if (u) loadUser().then(function () { if (first) { first = false; ok(auth); } draw(); if (uData && uData.pid) loadExtra().then(function () { if (cur === "me") draw(); }); });
-          else { if (first) { first = false; ok(auth); } draw(); badge(); }
+          if (u) loadUser().then(loadRole).then(function () { if (first) { first = false; ok(auth); } draw(); if (uData && uData.pid) loadExtra().then(function () { if (cur === "me") draw(); }); });
+          else { role = null; if (F.setMarq) F.setMarq(null); W.dispatchEvent(new CustomEvent("m30-marq", { detail: null })); if (first) { first = false; ok(auth); } draw(); badge(); }
         });
       });
     });
@@ -80,6 +80,30 @@
       if (method === "GET") return fetch(u, { cache: "no-store" });
       return fetch(u + "&x-http-method-override=" + method, { method: "POST", headers: { "Content-Type": "text/plain;charset=UTF-8" }, body: body === undefined ? "" : JSON.stringify(body) });
     }).then(function (r) { if (!r.ok) throw new Error(r.status === 401 ? "Accès refusé" : "Erreur " + r.status); return r.status === 204 ? null : r.json(); });
+  }
+  /* accès « Table de marque » donné par l'admin (roles/<compte>) : relu toutes les minutes, pour qu'un retrait soit pris en compte */
+  var role = null;
+  function loadRole() {
+    if (!me || !F.setMarq) return Promise.resolve();
+    var u = me;
+    return F.isAdmin().then(function (ok) {
+      if (ok) return;
+      return call("GET", "roles/" + u.uid).then(function (r) {
+        if (me !== u) return;
+        role = r && r.to >= Date.now() ? r : null; if (role) role.uid = u.uid;
+        F.setMarq(role, function (force) { return me ? me.getIdToken(!!force) : Promise.reject(new Error("Non connecté")); });
+        if (!role) W.dispatchEvent(new CustomEvent("m30-marq", { detail: null }));
+        door();
+      }, function () {});
+    });
+  }
+  var refT = 0;
+  W.addEventListener("m30-marq-refus", function () { if (Date.now() - refT > 5000) { refT = Date.now(); loadRole(); } });
+  setInterval(function () { if (me && !document.hidden) { var had = !!role; loadRole().then(function () { if (had !== !!role && cur === "me") draw(); }); } }, 60000);
+  function mqCard() {
+    if (!role) return "";
+    var soon = Date.now() < role.from, d = new Date(role.from);
+    return '<a class="mj-season" href="#marque" style="background:#C8102E"><span class="k" style="color:#fff">Table de marque</span><h2 style="margin:6px 0 0">' + esc(role.lab || "") + '</h2><span style="color:#fff">' + (soon ? "Ton accès s'ouvre le " + d.toLocaleDateString("fr-FR", { day: "numeric", month: "long" }) + "." : "Tu peux saisir les scores.") + '</span><span class="mj-more" style="color:#fff">Ouvrir ' + IC.arrow + "</span></a>";
   }
   function loadUser() { return call("GET", "users/" + me.uid).then(function (d) { uData = d || {}; }, function () { uData = {}; }); }
   function errMsg(e) {
@@ -223,8 +247,7 @@
     else if (!me) h = step === "signup" ? vSignup() : step === "reset" ? vReset() : vLogin();
     else if (!uData) h = '<p>Chargement de ton compte…</p>';
     else if (uData.pid) h = vProfile();
-    else if (uData.req) h = vWaiting();
-    else h = vClaim();
+    else h = mqCard() + (uData.req ? vWaiting() : vClaim());
     box.innerHTML = shell(h + '<p class="er" role="alert">' + esc(msg.er) + '</p><p class="ms" role="status">' + esc(msg.ms) + "</p>");
     var wv = box.querySelector(".w"); if (wv && me && uData && uData.pid) wv.classList.add("mj-in");
     bind();
@@ -376,7 +399,7 @@
   function myStats() { try { var A = W.M30APP; return A && A.ready() ? A.playerData(uData.pid) : null; } catch (e) { return null; } }
   function myGames() { try { var A = W.M30APP; return A && A.ready() ? (A.upcoming(uData.pid) || []) : []; } catch (e) { return []; } }
   function vHome() {
-    var pid = uData.pid, p = pById(pid) || {}, d = myStats(), ins = uData.insc || {}, h = "";
+    var pid = uData.pid, p = pById(pid) || {}, d = myStats(), ins = uData.insc || {}, h = mqCard();
     /* ma saison */
     var st = d && d.st || {}, best = d && d.best;
     h += '<a class="mj-season" href="#joueur-' + esc(pid) + '"><span class="mj-wm" aria-hidden="true">30</span><span class="k">Ma saison 26/27</span>' +
@@ -510,7 +533,7 @@
   }, 15000);
   /* hors de Mon espace : pastille sur la porte toutes les minutes */
   setInterval(function () { if (cur !== "me" && me && uData && uData.pid && !document.hidden) loadUser().then(loadExtra); }, 60000);
-  try { if (localStorage.getItem("m30-joueur")) setTimeout(function () { getAuth(); }, 1500); } catch (e) {}
+  try { if (localStorage.getItem("m30-joueur")) setTimeout(function () { getAuth(); }, /^#(marque|table-marque)$/.test(location.hash) ? 0 : 1500); } catch (e) {}
 
   /* ---------- actions joueur ---------- */
   var handSel = null;
@@ -769,7 +792,7 @@
       tools.insertBefore(el, tools.firstChild);
     }
     el.classList.toggle("mj-prev", !siteOpen);
-    door30(show); doorSheet(show); badge();
+    door30(show); doorSheet(show); badge(); doorMarq();
   }
   /* accueil 30m FRANCE : bouton « Mon espace » en haut à droite */
   function door30(show) {
@@ -778,6 +801,13 @@
     if (!show) { if (el) el.remove(); return; }
     if (!el) { el = document.createElement("a"); el.className = "mj-d30"; el.href = "#mon-espace"; el.innerHTML = DOOR + "<span>Mon espace</span><i class=\"mj-dot\" aria-hidden=\"true\"></i>"; w.appendChild(el); }
     el.classList.toggle("mj-prev", !siteOpen);
+  }
+  /* accueil 30m FRANCE : bouton « Scores » pour la personne qui tient la table de marque */
+  function doorMarq() {
+    var w = document.querySelector("#v-30m .m30-top .m30-w"); if (!w) return;
+    var el = w.querySelector(".mj-mq");
+    if (!role || amAdmin) { if (el) el.remove(); return; }
+    if (!el) { el = document.createElement("a"); el.className = "m30-adm mj-mq"; el.href = "#marque"; el.textContent = "Scores"; w.insertBefore(el, w.querySelector(".mj-d30")); }
   }
   /* téléphone : entrée « Mon espace » dans le menu « Plus » de la barre du bas */
   function doorSheet(show) {

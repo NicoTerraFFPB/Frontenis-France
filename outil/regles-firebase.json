@@ -28,6 +28,57 @@
           ".write": "auth != null && root.child('users/' + auth.uid + '/pid').val() === $pid",
           ".validate": "auth.uid === 'el9mE60H7Gb7DYj9IW13HP0FGUq2' || newData.isNumber()"
         }
+      },
+      "nat": {
+        "a": {
+          "res": {
+            "$mid": {
+              ".write": "auth != null && root.child('roles/' + auth.uid + '/from').val() <= now && root.child('roles/' + auth.uid + '/to').val() >= now && root.child('roles/' + auth.uid + '/k').val() === 'nat' && root.child('roles/' + auth.uid + '/ms/' + $mid).val() === true"
+            }
+          },
+          "ts": {
+            "$mid": {
+              ".write": "auth != null && root.child('roles/' + auth.uid + '/from').val() <= now && root.child('roles/' + auth.uid + '/to').val() >= now && root.child('roles/' + auth.uid + '/k').val() === 'nat' && root.child('roles/' + auth.uid + '/ms/' + $mid).val() === true"
+            }
+          },
+          "ls": {
+            "$mid": {
+              ".write": "auth != null && root.child('roles/' + auth.uid + '/from').val() <= now && root.child('roles/' + auth.uid + '/to').val() >= now && root.child('roles/' + auth.uid + '/k').val() === 'nat' && root.child('roles/' + auth.uid + '/ms/' + $mid).val() === true"
+            }
+          },
+          "tp": {
+            "$mid": {
+              ".write": "auth != null && root.child('roles/' + auth.uid + '/from').val() <= now && root.child('roles/' + auth.uid + '/to').val() >= now && root.child('roles/' + auth.uid + '/k').val() === 'nat' && root.child('roles/' + auth.uid + '/ms/' + $mid).val() === true"
+            }
+          }
+        },
+        "test": {
+          ".write": "auth != null && root.child('roles/' + auth.uid + '/to').val() >= now"
+        }
+      },
+      "tournaments": {
+        "$tid": {
+          "m": {
+            "$key": {
+              ".write": "auth != null && root.child('roles/' + auth.uid + '/from').val() <= now && root.child('roles/' + auth.uid + '/to').val() >= now && root.child('roles/' + auth.uid + '/k').val() === 'open' && root.child('roles/' + auth.uid + '/tid').val() === $tid"
+            }
+          },
+          "ts": {
+            "$key": {
+              ".write": "auth != null && root.child('roles/' + auth.uid + '/from').val() <= now && root.child('roles/' + auth.uid + '/to').val() >= now && root.child('roles/' + auth.uid + '/k').val() === 'open' && root.child('roles/' + auth.uid + '/tid').val() === $tid"
+            }
+          },
+          "ls": {
+            "$key": {
+              ".write": "auth != null && root.child('roles/' + auth.uid + '/from').val() <= now && root.child('roles/' + auth.uid + '/to').val() >= now && root.child('roles/' + auth.uid + '/k').val() === 'open' && root.child('roles/' + auth.uid + '/tid').val() === $tid"
+            }
+          },
+          "tp": {
+            "$key": {
+              ".write": "auth != null && root.child('roles/' + auth.uid + '/from').val() <= now && root.child('roles/' + auth.uid + '/to').val() >= now && root.child('roles/' + auth.uid + '/k').val() === 'open' && root.child('roles/' + auth.uid + '/tid').val() === $tid"
+            }
+          }
+        }
       }
     },
     "priv": {
@@ -35,6 +86,13 @@
         "$pid": {
           ".read": "auth != null && root.child('users/' + auth.uid + '/pid').val() === $pid",
           ".write": "auth != null && root.child('users/' + auth.uid + '/pid').val() === $pid"
+        }
+      },
+      "journal": {
+        "$jour": {
+          "$k": {
+            ".write": "auth != null && root.child('roles/' + auth.uid + '/from').val() <= now && root.child('roles/' + auth.uid + '/to').val() >= now && newData.child('by').val() === auth.uid && (!data.exists() || data.child('by').val() === auth.uid)"
+          }
         }
       }
     },
@@ -116,6 +174,19 @@
         },
         "$other": {
           ".validate": false
+        }
+      }
+    },
+    "roles": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid"
+      }
+    },
+    "marque": {
+      "$c": {
+        ".read": "auth != null && root.child('roles/' + auth.uid).exists()",
+        "$d": {
+          ".write": "auth != null && root.child('roles/' + auth.uid + '/from').val() <= now && root.child('roles/' + auth.uid + '/to').val() >= now"
         }
       }
     }

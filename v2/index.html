@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>30m FRANCE · Frontenis France</title><meta name="description" content="Frontenis : résultats, classements, Live et palmarès du haut niveau français sur mur à gauche de 30 m."><meta name="robots" content="noindex,nofollow"><meta property="og:type" content="website"><meta property="og:site_name" content="30m FRANCE"><meta property="og:locale" content="fr_FR"><meta property="og:title" content="30m FRANCE"><meta property="og:description" content="Frontenis : résultats, classements, Live et palmarès du haut niveau français sur mur à gauche de 30 m."><meta property="og:url" content="https://30mfrance.fr/"><meta property="og:image" content="https://30mfrance.fr/og.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://30mfrance.fr/og.png"><meta name="theme-color" content="#0B1628"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="30m FRANCE"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>window.FB_CFG={apiKey:"AIzaSyDRuA3QNFNAgqmspizUsgmJRsKZba9kXN4",dbUrl:"https://m-france-default-rtdb.europe-west1.firebasedatabase.app",authUrl:"https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword",tokenUrl:"https://securetoken.googleapis.com/v1/token",adminUid:"el9mE60H7Gb7DYj9IW13HP0FGUq2"};</script><script src="/v2/fb.js?v=1797893418"></script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>30m FRANCE · Frontenis France</title><meta name="description" content="Frontenis : résultats, classements, Live et palmarès du haut niveau français sur mur à gauche de 30 m."><meta name="robots" content="noindex,nofollow"><meta property="og:type" content="website"><meta property="og:site_name" content="30m FRANCE"><meta property="og:locale" content="fr_FR"><meta property="og:title" content="30m FRANCE"><meta property="og:description" content="Frontenis : résultats, classements, Live et palmarès du haut niveau français sur mur à gauche de 30 m."><meta property="og:url" content="https://30mfrance.fr/"><meta property="og:image" content="https://30mfrance.fr/og.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://30mfrance.fr/og.png"><meta name="theme-color" content="#0B1628"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="30m FRANCE"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>window.FB_CFG={apiKey:"AIzaSyDRuA3QNFNAgqmspizUsgmJRsKZba9kXN4",dbUrl:"https://m-france-default-rtdb.europe-west1.firebasedatabase.app",authUrl:"https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword",tokenUrl:"https://securetoken.googleapis.com/v1/token",adminUid:"el9mE60H7Gb7DYj9IW13HP0FGUq2"};</script><script src="/v2/fb.js?v=1797894045"></script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 
 <title>Frontenis France</title>
 <meta name="claude:search" content="Application du frontenis français : résultats et classements du Circuit Open et du National A, calendrier, page Live, fiches des joueurs, palmarès et photos. Aussi appelée Frontenis France.">
@@ -1537,6 +1537,12 @@ const CAL=[
 const DEFAULTS={name:"",stage:1,date:"",place:"",poolSize:3,qual:2,maxTeams:12,regOpen:true,tie:"after",pools:null,teams:null,m:{},plan:null,gw:"",gf:"",gs:"",kosets:false};
 
 let db=null,myId=null,isAdmin=false,demo=false,readonly=false,snap=null;
+/* accès « Table de marque » (non admin) : {k:"open",tid}|{k:"nat",did,ms}, n, lab, from, to */
+let marq=null,marqWait=(()=>{try{return !!localStorage.getItem("m30-joueur")}catch(e){return false}})(),natReload=null;
+const marqIn=()=>!!marq&&!isAdmin&&!demo&&!readonly&&!!db&&Date.now()<=marq.to;
+const marqOn=()=>marqIn()&&Date.now()>=marq.from;
+const openMay=tid=>(isAdmin&&!demo&&!readonly&&!!db)||(marqOn()&&marq.k==="open"&&marq.tid===tid);
+const natMayM=id=>natLiveOk()||(parseHash().essai?marqIn():marqOn()&&marq.k==="nat"&&!!(marq.ms||{})[id]);
 try{const se=document.getElementById("snap");if(se&&se.textContent.trim())snap=JSON.parse(se.textContent)}catch(e){}
 let players=[],entries=[],tournaments=[],births={};
 let intl=[],intlCfg={},intlConfirm="";
@@ -1555,7 +1561,7 @@ function toast(t){const el=$("#toast");el.textContent=t;el.hidden=false;clearTim
 let svPend=0,svErr=false,svAt=0;
 function svShow(){
   let el=document.getElementById("saveDot");
-  const on=isAdmin&&!demo&&!readonly&&db;
+  const on=(isAdmin&&!demo&&!readonly&&db)||marqIn();
   if(!el){if(!on)return;el=document.createElement("div");el.id="saveDot";el.setAttribute("role","status");el.setAttribute("aria-live","polite");document.body.appendChild(el)}
   if(!on){el.hidden=true;return}
   const off=typeof navigator!=="undefined"&&navigator.onLine===false;
@@ -1733,7 +1739,7 @@ window.ffApplySnap=function(ns){if(!readonly||!ns||!ns.at)return false;try{snap=
 function ytVid(u){const m=/(?:youtu\.be\/|youtube\.com\/(?:live\/|watch\?v=|embed\/|shorts\/))([\w-]{11})/.exec(String(u||""));return m?m[1]:""}
 /* vidéo intégrée pour les spectateurs : site public (30mfrance.fr) hors session admin, ou ancienne version figée */
 /* #jour-j-nat-salle : écran dans la salle, sans vidéo et sans décalage */
-function ytPub(){if(parseHash().salle)return false;return readonly||(!!window.M30FB&&!isAdmin)}
+function ytPub(){if(parseHash().salle||(marqIn()&&parseHash().tm))return false;return readonly||(!!window.M30FB&&!isAdmin)}
 let ytHost=null,ytCur="",ytRaf=0,ytMiss=0;
 function ytLive(body,u){
   const id=ytPub()?ytVid(u):"",j=body.querySelector(".jj2");
@@ -2264,7 +2270,7 @@ document.addEventListener("click",e=>{
 document.addEventListener("submit",e=>{if(e.target&&e.target.id==="naForm"){e.preventDefault();const b=e.target.querySelector("[data-naact=addteam]");if(b)b.click()}});
 document.addEventListener("change",e=>{
   const x=e.target,k=x.dataset&&x.dataset.na;
-  if(!k||!natCan())return;
+  if(!k||!(natCan()||((k==="res"||k==="forf")&&natMayM(x.dataset.mid))))return;
   const di=Number(x.dataset.di),mi=Number(x.dataset.mi);
   if(k==="team"){const t=natA.teams[x.dataset.id];if(!t)return;const v=x.value.trim();if(x.dataset.f==="name"&&!v){toast("Le nom ne peut pas être vide.");render();return}if(x.dataset.f==="p1"||x.dataset.f==="p2"){const r=natLink(t,x.dataset.f.slice(1),v);t[x.dataset.f]=r?r.name:v}else t[x.dataset.f]=v}
   else if(k==="day"){natA.days[di][x.dataset.f]=x.value.trim()}
@@ -2281,7 +2287,7 @@ document.addEventListener("change",e=>{
     if(Object.keys(r).length)natA.fin[id]=r;else delete natA.fin[id];
   }
   else if(k==="mt"){const m=natA.days[di].ms[mi];if(m)m[x.dataset.side]=x.value}
-  else if(k==="forf"){const id=x.dataset.mid;const r={...(natA.res[id]||{})};if(x.value)r.f=x.value;else delete r.f;if(r.f){if(!r.at)r.at=Date.now()}else delete r.at;if(Object.keys(r).length)natA.res[id]=r;else delete natA.res[id]}
+  else if(k==="forf"){const id=x.dataset.mid;const r={...(natA.res[id]||{})};if(x.value)r.f=x.value;else delete r.f;if(r.f){if(!r.at)r.at=Date.now()}else if(!natSets(r).done)delete r.at;if(Object.keys(r).length)natA.res[id]=r;else delete natA.res[id]}
   else if(k==="res"){
     const id=x.dataset.mid,f=x.dataset.f,i=Number(f.slice(1));
     const r={...(natA.res[id]||{})},was=natSets(r).done;
@@ -2289,6 +2295,7 @@ document.addEventListener("change",e=>{
     if(natSets(r).done||r.f){if(!r.at)r.at=Date.now()}else delete r.at;
     if(Object.keys(r).length)natA.res[id]=r;else delete natA.res[id];
     if(!was&&natSets(r).done)setTimeout(()=>naOffer(id),400);
+    natSave();setTimeout(render,40);return;
   }
   natSave();render();
 });
@@ -2315,8 +2322,9 @@ function parseHash(){
   m=h.match(/^jour-j(?:-([1-4]))?(-classique)?$/);
   if(m)return {v:"jj",stage:m[1]?Number(m[1]):null,v1:!!m[2]};
   if(h==="admin"||h==="parametres")return {v:"set",tab:"home"};
+  if(h==="marque")return {v:"set",tab:"marque"};
   if(h==="admin-joueurs")return {v:"set",tab:"comptes"};
-  m=h.match(/^parametres-(open|nat-a|nat-b|joueurs|visuels|3d|galerie|youtube|video|afaire|pps|club30|visibilite|donnees)$/);
+  m=h.match(/^parametres-(open|nat-a|nat-b|joueurs|visuels|3d|galerie|youtube|video|afaire|pps|club30|visibilite|donnees|acces)$/);
   if(m)return {v:"set",tab:m[1]};
   if(h==="joueurs")return {v:"pl"};
   if(h==="joueurs-classique")return {v:"pl",v1:true};
@@ -4887,7 +4895,7 @@ function jjBracket(t,pb,log,showSets){
 }
 let jjTimer=null;
 function jjStage(){
-  const r=parseHash();if(r.stage)return tournaments.find(x=>x.stage===r.stage)||null;
+  const r=parseHash();if(r.tm&&marqOn()&&marq.k==="open")return tournaments.find(x=>x.id===marq.tid)||null;if(r.stage)return tournaments.find(x=>x.stage===r.stage)||null;
   const today=new Date();today.setHours(0,0,0,0);
   const cur=[...tournaments].sort((a,b)=>(a.stage||0)-(b.stage||0)).find(x=>{const d=parseFrDate(x.date||"");return d&&today>=d.start&&today<=d.end});
   if(cur)return cur;
@@ -4896,6 +4904,7 @@ function jjStage(){
 /* Live du National A : une journée de championnat, un seul terrain */
 function jjNatDi(r){
   const days=natA.days||[];if(!days.length)return -1;
+  if(r.tm&&!r.essai&&marqOn())return marq.k==="nat"?days.findIndex(d=>d.id===marq.did):-1;
   if(r.nat&&r.day&&days[r.day-1])return r.day-1;
   const t0=new Date();t0.setHours(0,0,0,0);
   const inDay=d=>{const p=parseFrDate(d.date||"");return !!p&&t0>=p.start&&t0<=p.end};
@@ -4908,7 +4917,7 @@ function renderJJNat(body,di,clock){
   jjCloseAt=0;
   if(natDayDone(di)){const dy=natA.days[di];let le=0;(dy.ms||[]).forEach(m=>{const r=(natA.res||{})[m.id];if(r&&r.at>le)le=r.at});const ca=le?le+36e5:0;
     /* l'admin garde le Live complet après la fin (bandeau vidéo, chapitres YouTube, replays) ; les visiteurs voient l'écran de fin */
-    if((!ca||Date.now()>=ca)&&!natLiveOk()){const st=natStandings(natA).slice(0,4);
+    if((!ca||Date.now()>=ca)&&!natLiveOk()&&!(parseHash().tm&&marqIn())){const st=natStandings(natA).slice(0,4);
       jjClosed(body,"Journée "+NJ(di)+(dy.place&&dy.place!=="Lieu à définir"?" · "+dy.place:""),"La journée est terminée. Merci d'avoir suivi le direct !",
         '<div style="--u:14px;width:100%"><section class="jj2-feat champ jj2-win jj2-nt"><span class="jj2-lb gold">Classement à l\'issue de la journée</span><div class="jj2-pod">'+st.map((x,i)=>'<div class="jj2-pr p'+(i+1)+'"><span class="jj2-pn">'+(i+1)+'</span><div><span>'+esc((natA.teams[x.id]||{}).name||"")+' <em>'+x.pts+' pts</em></span></div></div>').join("")+'</div></section></div>',
         '<a href="#nat-a-classement">Voir le classement complet</a>');clock&&clock();return}
@@ -5033,7 +5042,7 @@ document.addEventListener("click",e=>{
   render();
 });
 function natAdm(m){
-  if(!natLiveOk())return"";
+  if(!natMayM(m.id))return"";const own=natLiveOk();
   const x=natTs(m.id),r=(natA.res||{})[m.id]||{},k=esc(m.id);
   let a='<div class="adm"><span class="tag">Saisie organisateur</span>';
   if(x.s)a+='<span class="st">Début '+esc(hms(x.s))+'</span><button type="button" class="rs" data-ntsreset="'+k+'" title="Annuler le début">✕</button>';
@@ -5041,14 +5050,14 @@ function natAdm(m){
   const cell=(sd,n)=>'<input data-live data-na="res" data-mid="'+k+'" data-f="'+sd+n+'" type="number" inputmode="numeric" min="0" max="'+NSETMAX[n-1]+'" value="'+esc(r[sd+n]!=null?r[sd+n]:"")+'" aria-label="Manche '+n+', '+(sd==="a"?"équipe 1":"équipe 2")+'">';
   a+='<div class="ss"><span class="ss-h"><i></i><b>M1 · 15</b><b>M2 · 15</b><b>M3 · 10</b></span>'+["a","b"].map(sd=>'<span class="ss-r"><i>'+esc(natName(m[sd]))+'</i>'+cell(sd,1)+cell(sd,2)+cell(sd,3)+'</span>').join("")+'</div>';
   if(x.s){const p=natLpGet(m.id);
-    const row=(id,sd,i)=>'<div class="lp-r"><input type="color" class="lp-c" value="'+esc(natCol(id,i))+'" data-ntcol="'+esc(id)+'" aria-label="Couleur de l\'équipe sur le direct"><span class="lp-n">'+esc(natName(id))+'</span><button type="button" class="lp-b" data-nlp="'+k+'" data-sd="'+sd+'" data-d="-1" aria-label="Retirer un point">−1</button><b class="lp-s">'+p[sd]+'</b><button type="button" class="lp-b plus" data-nlp="'+k+'" data-sd="'+sd+'" data-d="1" aria-label="Ajouter un point">+1</button></div>';
+    const row=(id,sd,i)=>'<div class="lp-r">'+(own?'<input type="color" class="lp-c" value="'+esc(natCol(id,i))+'" data-ntcol="'+esc(id)+'" aria-label="Couleur de l\'équipe sur le direct">':"")+'<span class="lp-n">'+esc(natName(id))+'</span><button type="button" class="lp-b" data-nlp="'+k+'" data-sd="'+sd+'" data-d="-1" aria-label="Retirer un point">−1</button><b class="lp-s">'+p[sd]+'</b><button type="button" class="lp-b plus" data-nlp="'+k+'" data-sd="'+sd+'" data-d="1" aria-label="Ajouter un point">+1</button></div>';
     const sn=natLsDone(m.id)+1,tg=NSETMAX[sn-1];
     const endH=(tg&&(p.a>=tg||p.b>=tg))?'<div class="lp-end" role="status"><span>Fin de la manche '+sn+' ?<b>'+esc(natName(m.a))+' '+p.a+' – '+p.b+' '+esc(natName(m.b))+'</b></span><button type="button" class="lp-ok" data-nlpend="'+k+'">Valider la manche</button></div>':'';
-    a+='<div class="lp"><span class="tag">Score en direct · bandeau YouTube</span>'+row(m.a,"a",0)+row(m.b,"b",1)+endH+tpAdmHtml("n",m.id,natName(m.a),natName(m.b),natLsDone(m.id),"",natCol(m.a,0),natCol(m.b,1))+'<p class="lp-note">Ne compte pas dans les résultats : saisis les manches ci-dessus comme d\'habitude.</p>'+natLatBox(m)+'</div>'}
+    a+='<div class="lp"><span class="tag">Score en direct · bandeau YouTube</span>'+row(m.a,"a",0)+row(m.b,"b",1)+endH+tpAdmHtml("n",m.id,natName(m.a),natName(m.b),natLsDone(m.id),"",natCol(m.a,0),natCol(m.b,1))+'<p class="lp-note">Ne compte pas dans les résultats : saisis les manches ci-dessus comme d\'habitude.</p>'+(own?natLatBox(m):"")+'</div>'}
   return a+'</div>';
 }
 document.addEventListener("click",e=>{
-  const b=e.target.closest&&e.target.closest("[data-nts],[data-ntsreset],[data-nlp],[data-nlpend]");if(!b||!natLiveOk())return;
+  const b=e.target.closest&&e.target.closest("[data-nts],[data-ntsreset],[data-nlp],[data-nlpend]");if(!b||!natMayM(b.dataset.nts||b.dataset.ntsreset||b.dataset.nlp||b.dataset.nlpend))return;
   natA.ts={...(natA.ts||{})};
   if(b.dataset.nlpend){const id=b.dataset.nlpend,p=natLpGet(id),n=natLsDone(id)+1;if(n>3)return;
     const r={...((natA.res||{})[id]||{})};r["a"+n]=p.a;r["b"+n]=p.b;if(natSets(r).done&&!r.at)r.at=Date.now();
@@ -5761,7 +5770,7 @@ function lpGet(t,key){const l=((t.ls||{})[key])||{},sd=lpSetsDone(t,key);return 
 function lpCol(t,id,i){return ((t.tcol||{})[id])||LP_DEF[i]}
 function lpHtml(t,m,pb){
   const p=lpGet(t,m.key),k=esc(m.key),ti=esc(t.id);
-  const row=(id,sd,i)=>'<div class="lp-r"><input type="color" class="lp-c" value="'+esc(lpCol(t,id,i))+'" data-tcol="'+esc(id)+'" data-tid="'+ti+'" aria-label="Couleur de l\'équipe sur le direct"><span class="lp-n">'+esc(teamName(t,pb,id," / "))+'</span><button type="button" class="lp-b" data-lp="'+k+'" data-sd="'+sd+'" data-d="-1" data-tid="'+ti+'" aria-label="Retirer un point">−1</button><b class="lp-s">'+p[sd]+'</b><button type="button" class="lp-b plus" data-lp="'+k+'" data-sd="'+sd+'" data-d="1" data-tid="'+ti+'" aria-label="Ajouter un point">+1</button></div>';
+  const row=(id,sd,i)=>'<div class="lp-r"><input type="color" class="lp-c" value="'+esc(lpCol(t,id,i))+'" data-tcol="'+esc(id)+'" data-tid="'+ti+'"'+(isAdmin?"":" hidden")+' aria-label="Couleur de l\'équipe sur le direct"><span class="lp-n">'+esc(teamName(t,pb,id," / "))+'</span><button type="button" class="lp-b" data-lp="'+k+'" data-sd="'+sd+'" data-d="-1" data-tid="'+ti+'" aria-label="Retirer un point">−1</button><b class="lp-s">'+p[sd]+'</b><button type="button" class="lp-b plus" data-lp="'+k+'" data-sd="'+sd+'" data-d="1" data-tid="'+ti+'" aria-label="Ajouter un point">+1</button></div>';
   const sdn=lpSetsDone(t,m.key),sn=sdn.n+1,tg=sdn.ko?NSETMAX[sn-1]:0;
   const endH=(tg&&(p.a>=tg||p.b>=tg))?'<div class="lp-end" role="status"><span>Fin de la manche '+sn+' ?<b>'+p.a+' – '+p.b+'</b></span><button type="button" class="lp-ok" data-lpend="'+k+'" data-tid="'+ti+'">Valider la manche</button></div>':'';
   return '<div class="lp"><span class="tag">Score en direct · bandeau YouTube</span>'+row(m.a,"a",0)+row(m.b,"b",1)+endH+tpAdmHtml("o",m.key,teamName(t,pb,m.a," / "),teamName(t,pb,m.b," / "),lpSetsDone(t,m.key).n,t.id,lpCol(t,m.a,0),lpCol(t,m.b,1))+'<p class="lp-note">Ne compte pas dans les résultats : valide le score officiel comme d\'habitude.</p></div>';
@@ -5796,13 +5805,13 @@ function pcOpen(pid,src,onClose){
 }
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-pphotocrop]");if(!b||!isAdmin||!db||demo)return;const pl=players.find(q=>q.id===b.dataset.pphotocrop);if(pl&&pl.photo)pcOpen(pl.id,pl.photo)});
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-pphotorm]");if(!b||!isAdmin||!db||demo)return;const pid=b.dataset.pphotorm,pl=players.find(q=>q.id===pid);if(pl)pl.photo="";enqueue(()=>db.doc("players/"+pid).update({photo:""}));toast("Photo retirée.");render()});
-document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-lpend]");if(!b||!isAdmin||!db||demo||readonly)return;
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-lpend]");if(!b||!openMay(b.dataset.tid))return;
   const t=tournaments.find(q=>q.id===b.dataset.tid);if(!t)return;const key=b.dataset.lpend,p=lpGet(t,key),n=lpSetsDone(t,key).n+1;if(n>3)return;
   t.m={...(t.m||{})};const r={...(t.m[key]||{})};delete r.a;delete r.b;r["a"+n]=p.a;r["b"+n]=p.b;t.m[key]=r;
   {const old=(t.ls||{})[key]||{},now=Date.now();t.ls={...(t.ls||{})};t.ls[key]={a:0,b:0,n,h:[],t0:now,hs:{...(old.hs||{}),["m"+n]:(Array.isArray(old.h)?old.h:[]).join("")},last:{n,a:p.a,b:p.b,h:Array.isArray(old.h)?old.h:[],t0:old.t0||(n===1?((t.ts||{})[key]||{}).s:0)||0,t1:now}}}
   if(natSets(r).done){const cur=(t.ts||{})[key];if(!(cur&&cur.e)){t.ts={...(t.ts||{})};t.ts[key]={...(cur||{}),e:Date.now()}}}
   saveT(t);toast("Manche "+n+" validée : "+p.a+"-"+p.b);render();if(natSets(r).done&&typeof vzOffer==="function")vzOffer(t.id,key)});
-document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-lp]");if(!b||!isAdmin||!db||demo||readonly)return;
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-lp]");if(!b||!openMay(b.dataset.tid))return;
   const t=tournaments.find(q=>q.id===b.dataset.tid);if(!t)return;const key=b.dataset.lp,sd=b.dataset.sd,d=Number(b.dataset.d);
   const cur=lpGet(t,key),n=lpSetsDone(t,key).n,old=(t.ls||{})[key]||{},same=(old.n||0)===n;
   const nv=Math.max(0,Math.min(40,cur[sd]+d)),h=same&&Array.isArray(old.h)?old.h.slice():[];
@@ -5942,7 +5951,7 @@ function renderJJ(){
   const nm=(id,m)=>id?((m&&m.ko&&!done)?((m.tg&&m.tg[id])||"Qualifié"):teamName(t,pb,id," / ")):"À déterminer";
   const up=planMatches(t).filter(m=>!played(m.key)&&m.a&&m.b&&(!m.ko||done)).sort((a,b)=>dayIx(a)-dayIx(b)).slice(0,done?3:6);
   const log=matchLog().filter(e=>e.tid===t.id).sort((a,b)=>b.ord-a.ord).slice(0,5);
-  const admOk=isAdmin&&!demo&&!readonly;
+  const admOk=openMay(t.id);
   const adm=(m,i)=>{
     if(!admOk||i>2)return"";
     const x=(t.ts||{})[m.key]||{},r=(t.m||{})[m.key]||{},sets=t.kosets&&/^M__/.test(m.key),k=esc(m.key),ti=esc(t.id);
@@ -7495,7 +7504,7 @@ $("#tsel").addEventListener("change",e=>{
 /* ---------- actions organisateur ---------- */
 document.addEventListener("click",e=>{
   const b=e.target.closest&&e.target.closest("[data-ts],[data-vsnow],[data-okscore],[data-tsreset]");
-  if(!b||!isAdmin||!db||demo||readonly)return;
+  if(!b||!(isAdmin||b.dataset.okscore||(!b.dataset.vsnow&&openMay(b.dataset.tid)))||!db||demo||readonly)return;
   if(b.dataset.okscore){const box=b.closest(".adm"),q='input[data-key="'+CSS.escape(b.dataset.okscore)+'"]';const i=box.querySelector(q+'[data-side="b"]')||[...box.querySelectorAll(q)].pop();if(i)i.dispatchEvent(new Event("change",{bubbles:true}));return}
   const t=b.dataset.tid?tournaments.find(q=>q.id===b.dataset.tid):curT();if(!t)return;
   if(b.dataset.tsreset){t.ts={...(t.ts||{})};delete t.ts[b.dataset.tsreset];toast("Heures de la partie effacées")}
@@ -7505,7 +7514,7 @@ document.addEventListener("click",e=>{
 });
 document.addEventListener("change",e=>{
   const x=e.target;
-  if(!isAdmin||!db||demo)return;
+  if(!db||demo||!(isAdmin||(x.dataset.key&&x.dataset.tid&&openMay(x.dataset.tid))))return;
   const t=x.dataset.tid?tournaments.find(q=>q.id===x.dataset.tid):curT();
   if(x.dataset.key&&t){
     const key=x.dataset.key;
@@ -7522,7 +7531,7 @@ document.addEventListener("change",e=>{
      const cur=(t.ts||{})[key];
      if(fin&&!(cur&&cur.e)){t.ts={...(t.ts||{})};t.ts[key]={...(cur||{}),e:Date.now()}}
      else if(!r&&cur&&cur.e){t.ts={...t.ts};delete t.ts[key]}}
-    saveT(t);render();vzOffer(t.id,key);return;
+    saveT(t);setTimeout(render,40);vzOffer(t.id,key);return;
   }
   if(x.dataset.vdd&&t){
     const d=x.dataset.vdd,f=x.dataset.vdf,v=x.value.trim();if(f==="u"&&v&&!/(youtube\.com|youtu\.be)\//i.test(v)){toast(/^rtmp/i.test(v)?"Ce lien rtmp:// est l’adresse du serveur pour OBS. Colle plutôt le lien de la vidéo : YouTube Studio › Partager (youtube.com/live/… ou youtu.be/…)":"Lien non reconnu : colle le lien YouTube de la vidéo (youtube.com/live/… ou youtu.be/…)");x.value="";return}
@@ -7944,7 +7953,7 @@ async function start(){
   db.collection("intlcfg").onSnapshot(s=>{intlCfg={};s.docs.forEach(d=>{intlCfg[d.id]=!!(d.data()||{}).public});render()},()=>{});
   const natOnSnap=s=>{const d=s.docs.find(x=>x.id==="a"),e=s.docs.find(x=>x.id==="test");natSrv=JSON.parse(JSON.stringify(natPick(normNat(d?d.data():null))));
     let curReal=(natT&&natA===natT)?natReal:natA;
-    if(!natRestored&&isAdmin&&!readonly){natRestored=true;const R=wqRestore();
+    if(!natRestored&&(isAdmin||marqIn())&&!readonly){natRestored=true;const R=wqRestore();
       if(R){let n=0;if(R["nat/a"]&&!wqPending("nat/a")){const base=R["nat/a"].b||natSrv,mg=merge3(base,R["nat/a"].d,natSrv);if(stableJ(mg)!==stableJ(natSrv)){wq["nat/a"]=mg;wqBase["nat/a"]=natSrv;curReal=normNat(JSON.parse(JSON.stringify(mg)));n++}}
         if(R["nat/test"]&&!wqPending("nat/test")&&e){wq["nat/test"]=R["nat/test"].d;natT=normNat(JSON.parse(JSON.stringify(R["nat/test"].d)));n++}
         wqPersist();if(n){toast("Saisies faites hors ligne retrouvées : envoi en cours…");setTimeout(wqKick,50)}}}
@@ -7957,6 +7966,7 @@ async function start(){
   let natFirst=true;
   const natOnSnapD=s=>{let L=0;try{const ph=parseHash();if(!natFirst&&ytPub()&&ph.v==="jj"&&ph.nat&&!ph.wait&&!ph.tm){const d=s.docs.find(x=>x.id===(ph.essai?"test":"a")),x=d?normNat(JSON.parse(JSON.stringify(d.data()))):null;if(x)L=natLatOf(x,ph.day?ph.day-1:-1)}}catch(e){}
     natFirst=false;if(L>0)setTimeout(()=>natOnSnap(s),L*1000);else natOnSnap(s)};
+  natReload=()=>db.collection("nat").get().then(natOnSnap).catch(()=>{});
   db.collection("nat").onSnapshot(natOnSnapD,()=>{});
   /* filet de sécurité de l'écran d'attente (OBS) : relit le National A toutes les 10 s, au cas où le temps réel décroche */
   let natPollSig="";setInterval(()=>{if(!parseHash().wait||readonly)return;db.collection("nat").get().then(s=>{const sig=JSON.stringify(s.docs.map(x=>[x.id,x.data()]));if(sig===natPollSig)return;natPollSig=sig;natOnSnap(s)}).catch(()=>{})},10000);
@@ -8738,9 +8748,9 @@ function tpChipN(m){const x=tpObj("n",m.id);return x.c?tpChipHtml(x,natName(m[x.
 function tpChipO(t,m){const x=tpObj("o",m.key,t.id);return x.c?tpChipHtml(x,opShort(t,m[x.c.sd]),0):""}
 /* enregistrement */
 function tpCtx(b){const c=b.dataset.tpc,id=b.dataset.tpm,tid=b.dataset.tid;
-  if(c==="n"){if(!natLiveOk())return null;const m=natAllMatches().find(z=>z.id===id);if(!m)return null;
+  if(c==="n"){if(!natMayM(id))return null;const m=natAllMatches().find(z=>z.id===id);if(!m)return null;
     return {c,id,m,n:natLsDone(id),sc:natLpGet(id),na:natName(m.a),nb:natName(m.b),get:()=>((natA.tp||{})[id])||{},set:v=>{natA.tp={...(natA.tp||{})};natA.tp[id]=v},save:()=>natSave()}}
-  if(!isAdmin||!db||demo||readonly)return null;const t=tournaments.find(q=>q.id===tid);if(!t)return null;
+  if(!openMay(tid))return null;const t=tournaments.find(q=>q.id===tid);if(!t)return null;
   const m=planMatches(t).find(z=>z.key===id)||{key:id,a:"",b:""},pb=pById();
   return {c,id,tid,t,m,n:lpSetsDone(t,id).n,sc:lpGet(t,id),na:m.a?teamName(t,pb,m.a," / "):"",nb:m.b?teamName(t,pb,m.b," / "):"",get:()=>((t.tp||{})[id])||{},set:v=>{t.tp={...(t.tp||{})};t.tp[id]=v},save:()=>saveT(t)}}
 function tpJ(C,o){try{if(window.M30J)M30J.push(Object.assign({c:C.c==="n"?"nat":"open",m:C.id},C.tid?{tid:C.tid}:{},{a:C.sc.a,b:C.sc.b,na:C.na,nb:C.nb},o))}catch(e){}}
@@ -9154,11 +9164,11 @@ window.addEventListener("hashchange",function(){setTimeout(ffxPages,60)});
 (function(){var q=0;try{new MutationObserver(function(){if(q||!document.documentElement.classList.contains("ffx"))return;q=requestAnimationFrame(function(){q=0;ffxPages()})}).observe(document.body,{childList:true,subtree:true})}catch(e){}})();
 
 /* ---------- Admin général 30m FRANCE (#admin) : une seule entrée pour tous les réglages, façon Réglages Apple ---------- */
-const AD_IC={"grid": "<path d=\"M120,56v48a16,16,0,0,1-16,16H56a16,16,0,0,1-16-16V56A16,16,0,0,1,56,40h48A16,16,0,0,1,120,56Zm80-16H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,200,40Zm-96,96H56a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,104,136Zm96,0H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,200,136Z\"/>", "check": "<path d=\"M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm45.66,85.66-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32Z\"/>", "tap": "<path d=\"M64,64a48,48,0,0,1,96,0,8,8,0,0,1-16,0,32,32,0,0,0-64,0,8,8,0,0,1-16,0Zm143.23,56c-8.61.4-15.23,7.82-15.23,16.43v7.28a8.17,8.17,0,0,1-7.47,8.25,8,8,0,0,1-8.53-8V120.45c0-8.61-6.62-16-15.23-16.43A16,16,0,0,0,144,120v15.73a8.17,8.17,0,0,1-7.47,8.25,8,8,0,0,1-8.53-8V64.45c0-8.61-6.62-16-15.23-16.43A16,16,0,0,0,96,64V183.74a8.19,8.19,0,0,1-6.72,8.16l-.12,0a6.09,6.09,0,0,1-6-3.09l-21-36.44c-4.3-7.46-13.74-10.57-21.4-6.62A16,16,0,0,0,34.15,168L65.1,228.05A8,8,0,0,0,72,232H208a8,8,0,0,0,7.16-4.42c.36-.72,8.84-15.06,8.84-40.65V136A16,16,0,0,0,207.23,120Z\"/>", "live": "<path d=\"M168,128a40,40,0,1,1-40-40A40,40,0,0,1,168,128Zm40,0a79.74,79.74,0,0,0-20.37-53.33,8,8,0,1,0-11.92,10.67,64,64,0,0,1,0,85.33,8,8,0,0,0,11.92,10.67A79.79,79.79,0,0,0,208,128ZM80.29,85.34A8,8,0,1,0,68.37,74.67a79.94,79.94,0,0,0,0,106.67,8,8,0,0,0,11.92-10.67,63.95,63.95,0,0,1,0-85.33Zm158.28-4A119.48,119.48,0,0,0,213.71,44a8,8,0,1,0-11.42,11.2,103.9,103.9,0,0,1,0,145.56A8,8,0,1,0,213.71,212,120.12,120.12,0,0,0,238.57,81.29ZM32.17,168.48A103.9,103.9,0,0,1,53.71,55.22,8,8,0,1,0,42.29,44a119.87,119.87,0,0,0,0,168,8,8,0,1,0,11.42-11.2A103.61,103.61,0,0,1,32.17,168.48Z\"/>", "test": "<path d=\"M221.69,199.77,160,96.92V40h8a8,8,0,0,0,0-16H88a8,8,0,0,0,0,16h8V96.92L34.31,199.77A16,16,0,0,0,48,224H208a16,16,0,0,0,13.72-24.23Zm-90.08-42.91c-15.91-8.05-31.05-12.32-45.22-12.81l24.47-40.8A7.93,7.93,0,0,0,112,99.14V40h32V99.14a7.93,7.93,0,0,0,1.14,4.11L183.36,167C171.4,169.34,154.29,168.34,131.61,156.86Z\"/>", "trophy": "<path d=\"M232,64H208V48a8,8,0,0,0-8-8H56a8,8,0,0,0-8,8V64H24A16,16,0,0,0,8,80V96a40,40,0,0,0,40,40h3.65A80.13,80.13,0,0,0,120,191.61V216H96a8,8,0,0,0,0,16h64a8,8,0,0,0,0-16H136V191.58c31.94-3.23,58.44-25.64,68.08-55.58H208a40,40,0,0,0,40-40V80A16,16,0,0,0,232,64ZM48,120A24,24,0,0,1,24,96V80H48v32q0,4,.39,8ZM232,96a24,24,0,0,1-24,24h-.5a81.81,81.81,0,0,0,.5-8.9V80h24Z\"/>", "globe": "<path d=\"M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm88,104a87.62,87.62,0,0,1-6.4,32.94l-44.7-27.49a15.92,15.92,0,0,0-6.24-2.23l-22.82-3.08a16.11,16.11,0,0,0-16,7.86h-8.72l-3.8-7.86a15.91,15.91,0,0,0-11-8.67l-8-1.73L96.14,104h16.71a16.06,16.06,0,0,0,7.73-2l12.25-6.76a16.62,16.62,0,0,0,3-2.14l26.91-24.34A15.93,15.93,0,0,0,166,49.1l-.36-.65A88.11,88.11,0,0,1,216,128ZM40,128a87.53,87.53,0,0,1,8.54-37.8l11.34,30.27a16,16,0,0,0,11.62,10l21.43,4.61L96.74,143a16.09,16.09,0,0,0,14.4,9h1.48l-7.23,16.23a16,16,0,0,0,2.86,17.37l.14.14L128,205.94l-1.94,10A88.11,88.11,0,0,1,40,128Z\"/>", "users": "<path d=\"M64.12,147.8a4,4,0,0,1-4,4.2H16a8,8,0,0,1-7.8-6.17,8.35,8.35,0,0,1,1.62-6.93A67.79,67.79,0,0,1,37,117.51a40,40,0,1,1,66.46-35.8,3.94,3.94,0,0,1-2.27,4.18A64.08,64.08,0,0,0,64,144C64,145.28,64,146.54,64.12,147.8Zm182-8.91A67.76,67.76,0,0,0,219,117.51a40,40,0,1,0-66.46-35.8,3.94,3.94,0,0,0,2.27,4.18A64.08,64.08,0,0,1,192,144c0,1.28,0,2.54-.12,3.8a4,4,0,0,0,4,4.2H240a8,8,0,0,0,7.8-6.17A8.33,8.33,0,0,0,246.17,138.89Zm-89,43.18a48,48,0,1,0-58.37,0A72.13,72.13,0,0,0,65.07,212,8,8,0,0,0,72,224H184a8,8,0,0,0,6.93-12A72.15,72.15,0,0,0,157.19,182.07Z\"/>", "usercheck": "<path d=\"M230.56,110.68a103.92,103.92,0,1,1-85.24-85.24,8,8,0,0,1-2.64,15.78A88.07,88.07,0,0,0,40,128a87.62,87.62,0,0,0,22.24,58.41A79.71,79.71,0,0,1,84,165.1a4,4,0,0,1,4.84.32,59.8,59.8,0,0,0,78.26,0,4,4,0,0,1,4.84-.32,79.86,79.86,0,0,1,21.79,21.31A87.62,87.62,0,0,0,216,128a88.85,88.85,0,0,0-1.22-14.68,8,8,0,1,1,15.78-2.64ZM84,120a44,44,0,1,0,44-44A44,44,0,0,0,84,120ZM237.66,34.34a8,8,0,0,0-11.32,0L200,60.69,189.66,50.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32,0l32-32A8,8,0,0,0,237.66,34.34Z\"/>", "chart": "<path d=\"M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40ZM200,192H56a8,8,0,0,1-8-8V72a8,8,0,0,1,16,0v76.69l34.34-34.35a8,8,0,0,1,11.32,0L128,132.69,172.69,88H144a8,8,0,0,1,0-16h48a8,8,0,0,1,8,8v48a8,8,0,0,1-16,0V99.31l-50.34,50.35a8,8,0,0,1-11.32,0L104,131.31l-40,40V176H200a8,8,0,0,1,0,16Z\"/>", "ball": "<path d=\"M24.81,115.41a103.9,103.9,0,0,1,90.6-90.65,4,4,0,0,1,4.47,3.79,87.82,87.82,0,0,1-91.27,91.33A4,4,0,0,1,24.81,115.41Zm202.54,20.7c-1.12,0-2.23-.07-3.35-.07a87.84,87.84,0,0,0-87.88,91.41,4,4,0,0,0,4.47,3.79,103.9,103.9,0,0,0,90.6-90.66A4,4,0,0,0,227.35,136.11Zm-76.89,14.35A103.33,103.33,0,0,1,224,120c1,0,2.06,0,3.09,0a4,4,0,0,0,4.12-4.43,103.91,103.91,0,0,0-90.88-90.89,4,4,0,0,0-4.43,4.12,103.72,103.72,0,0,1-30.36,76.7A103.33,103.33,0,0,1,32,136c-1,0-2.06,0-3.09,0a4,4,0,0,0-4.12,4.43,103.91,103.91,0,0,0,90.88,90.89,4,4,0,0,0,4.43-4.12A103.72,103.72,0,0,1,150.46,150.46Z\"/>", "heart": "<path d=\"M240,102c0,70-103.79,126.66-108.21,129a8,8,0,0,1-7.58,0C119.79,228.66,16,172,16,102A62.07,62.07,0,0,1,78,40c20.65,0,38.73,8.88,50,23.89C139.27,48.88,157.35,40,178,40A62.07,62.07,0,0,1,240,102Z\"/>", "insta": "<path d=\"M176,24H80A56.06,56.06,0,0,0,24,80v96a56.06,56.06,0,0,0,56,56h96a56.06,56.06,0,0,0,56-56V80A56.06,56.06,0,0,0,176,24ZM128,176a48,48,0,1,1,48-48A48.05,48.05,0,0,1,128,176Zm60-96a12,12,0,1,1,12-12A12,12,0,0,1,188,80Zm-28,48a32,32,0,1,1-32-32A32,32,0,0,1,160,128Z\"/>", "images": "<path d=\"M216,40H72A16,16,0,0,0,56,56V72H40A16,16,0,0,0,24,88V200a16,16,0,0,0,16,16H184a16,16,0,0,0,16-16V184h16a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40ZM172,72a12,12,0,1,1-12,12A12,12,0,0,1,172,72Zm12,128H40V88H56v80a16,16,0,0,0,16,16H184Zm32-32H72V120.69l30.34-30.35a8,8,0,0,1,11.32,0L163.31,140,189,114.34a8,8,0,0,1,11.31,0L216,130.07V168Z\"/>", "medal": "<path d=\"M216,96A88,88,0,1,0,72,163.83V240a8,8,0,0,0,11.58,7.16L128,225l44.43,22.21A8.07,8.07,0,0,0,176,248a8,8,0,0,0,8-8V163.83A87.85,87.85,0,0,0,216,96ZM56,96a72,72,0,1,1,72,72A72.08,72.08,0,0,1,56,96Zm16,0a56,56,0,1,1,56,56A56.06,56.06,0,0,1,72,96Z\"/>", "youtube": "<path d=\"M234.33,69.52a24,24,0,0,0-14.49-16.4C185.56,39.88,131,40,128,40s-57.56-.12-91.84,13.12a24,24,0,0,0-14.49,16.4C19.08,79.5,16,97.74,16,128s3.08,48.5,5.67,58.48a24,24,0,0,0,14.49,16.41C69,215.56,120.4,216,127.34,216h1.32c6.94,0,58.37-.44,91.18-13.11a24,24,0,0,0,14.49-16.41c2.59-10,5.67-28.22,5.67-58.48S236.92,79.5,234.33,69.52Zm-73.74,65-40,28A8,8,0,0,1,108,156V100a8,8,0,0,1,12.59-6.55l40,28a8,8,0,0,1,0,13.1Z\"/>", "eye": "<path d=\"M247.31,124.76c-.35-.79-8.82-19.58-27.65-38.41C194.57,61.26,162.88,48,128,48S61.43,61.26,36.34,86.35C17.51,105.18,9,124,8.69,124.76a8,8,0,0,0,0,6.5c.35.79,8.82,19.57,27.65,38.4C61.43,194.74,93.12,208,128,208s66.57-13.26,91.66-38.34c18.83-18.83,27.3-37.61,27.65-38.4A8,8,0,0,0,247.31,124.76ZM128,168a40,40,0,1,1,40-40A40,40,0,0,1,128,168Z\"/>", "film": "<path d=\"M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40ZM184,56h32V72H184ZM72,200H40V184H72ZM72,72H40V56H72Zm48,128H88V184h32Zm0-128H88V56h32Zm48,128H136V184h32Zm0-128H136V56h32Zm48,128H184V184h32v16Z\"/>", "db": "<path d=\"M128,24C74.17,24,32,48.6,32,80v96c0,31.4,42.17,56,96,56s96-24.6,96-56V80C224,48.6,181.83,24,128,24Zm80,104c0,9.62-7.88,19.43-21.61,26.92C170.93,163.35,150.19,168,128,168s-42.93-4.65-58.39-13.08C55.88,147.43,48,137.62,48,128V111.36c17.06,15,46.23,24.64,80,24.64s62.94-9.68,80-24.64Zm-21.61,74.92C170.93,211.35,150.19,216,128,216s-42.93-4.65-58.39-13.08C55.88,195.43,48,185.62,48,176V159.36c17.06,15,46.23,24.64,80,24.64s62.94-9.68,80-24.64V176C208,185.62,200.12,195.43,186.39,202.92Z\"/>", "search": "<path d=\"M232.49,215.51,185,168a92.12,92.12,0,1,0-17,17l47.53,47.54a12,12,0,0,0,17-17ZM44,112a68,68,0,1,1,68,68A68.07,68.07,0,0,1,44,112Z\"/>", "cal": "<path d=\"M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32Zm0,48H48V48H72v8a8,8,0,0,0,16,0V48h80v8a8,8,0,0,0,16,0V48h24Z\"/>", "shake": "<path d=\"M254.3,107.91,228.78,56.85a16,16,0,0,0-21.47-7.15L182.44,62.13,130.05,48.27a8.14,8.14,0,0,0-4.1,0L73.56,62.13,48.69,49.7a16,16,0,0,0-21.47,7.15L1.7,107.9a16,16,0,0,0,7.15,21.47l27,13.51,55.49,39.63a8.06,8.06,0,0,0,2.71,1.25l64,16a8,8,0,0,0,7.6-2.1l40-40,15.08-15.08,26.42-13.21a16,16,0,0,0,7.15-21.46Zm-54.89,33.37L165,113.72a8,8,0,0,0-10.68.61C136.51,132.27,116.66,130,104,122L147.24,80h31.81l27.21,54.41Zm-41.87,41.86L99.42,168.61l-49.2-35.14,28-56L128,64.28l9.8,2.59-45,43.68-.08.09a16,16,0,0,0,2.72,24.81c20.56,13.13,45.37,11,64.91-5L188,152.66Zm-25.72,34.8a8,8,0,0,1-7.75,6.06,8.13,8.13,0,0,1-1.95-.24L80.41,213.33a7.89,7.89,0,0,1-2.71-1.25L51.35,193.26a8,8,0,0,1,9.3-13l25.11,17.94L126,208.24A8,8,0,0,1,131.82,217.94Z\"/>", "file": "<path d=\"M213.66,82.34l-56-56A8,8,0,0,0,152,24H56A16,16,0,0,0,40,40V216a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V88A8,8,0,0,0,213.66,82.34ZM160,176H96a8,8,0,0,1,0-16h64a8,8,0,0,1,0,16Zm0-32H96a8,8,0,0,1,0-16h64a8,8,0,0,1,0,16Zm-8-56V44l44,44Z\"/>", "flag": "<path d=\"M232,56V176a8,8,0,0,1-2.76,6c-15.28,13.23-29.89,18-43.82,18-18.91,0-36.57-8.74-53-16.85C105.87,170,82.79,158.61,56,179.77V224a8,8,0,0,1-16,0V56a8,8,0,0,1,2.77-6h0c36-31.18,68.31-15.21,96.79-1.12C167,62.46,190.79,74.2,218.76,50A8,8,0,0,1,232,56Z\"/>", "lock": "<path d=\"M208,80H176V56a48,48,0,0,0-96,0V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80Zm-72,78.63V184a8,8,0,0,1-16,0V158.63a24,24,0,1,1,16,0ZM160,80H96V56a32,32,0,0,1,64,0Z\"/>", "list": "<path d=\"M208,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM56.84,75.58a8,8,0,0,1,3.58-10.74l16-8A8,8,0,0,1,88,64v48a8,8,0,0,1-16,0V76.94l-4.42,2.22A8,8,0,0,1,56.84,75.58ZM92,180a8,8,0,0,1,0,16H68a8,8,0,0,1-6.4-12.8l21.67-28.89A3.92,3.92,0,0,0,84,152a4,4,0,0,0-7.77-1.33,8,8,0,0,1-15.09-5.34,20,20,0,1,1,35,18.53L84,180Zm100,4H120a8,8,0,0,1,0-16h72a8,8,0,0,1,0,16Zm0-48H120a8,8,0,0,1,0-16h72a8,8,0,0,1,0,16Zm0-48H120a8,8,0,0,1,0-16h72a8,8,0,0,1,0,16Z\"/>"};
+const AD_IC={"key": "<path d=\"M216.57,39.43A80,80,0,0,0,83.91,120.78L28.69,176A15.86,15.86,0,0,0,24,187.31V216a16,16,0,0,0,16,16H72a8,8,0,0,0,8-8V208H96a8,8,0,0,0,8-8V184h16a8,8,0,0,0,5.66-2.34l9.56-9.57A79.73,79.73,0,0,0,160,176h.1A80,80,0,0,0,216.57,39.43ZM180,92a16,16,0,1,1,16-16A16,16,0,0,1,180,92Z\"/>", "grid": "<path d=\"M120,56v48a16,16,0,0,1-16,16H56a16,16,0,0,1-16-16V56A16,16,0,0,1,56,40h48A16,16,0,0,1,120,56Zm80-16H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,200,40Zm-96,96H56a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,104,136Zm96,0H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,200,136Z\"/>", "check": "<path d=\"M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm45.66,85.66-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32Z\"/>", "tap": "<path d=\"M64,64a48,48,0,0,1,96,0,8,8,0,0,1-16,0,32,32,0,0,0-64,0,8,8,0,0,1-16,0Zm143.23,56c-8.61.4-15.23,7.82-15.23,16.43v7.28a8.17,8.17,0,0,1-7.47,8.25,8,8,0,0,1-8.53-8V120.45c0-8.61-6.62-16-15.23-16.43A16,16,0,0,0,144,120v15.73a8.17,8.17,0,0,1-7.47,8.25,8,8,0,0,1-8.53-8V64.45c0-8.61-6.62-16-15.23-16.43A16,16,0,0,0,96,64V183.74a8.19,8.19,0,0,1-6.72,8.16l-.12,0a6.09,6.09,0,0,1-6-3.09l-21-36.44c-4.3-7.46-13.74-10.57-21.4-6.62A16,16,0,0,0,34.15,168L65.1,228.05A8,8,0,0,0,72,232H208a8,8,0,0,0,7.16-4.42c.36-.72,8.84-15.06,8.84-40.65V136A16,16,0,0,0,207.23,120Z\"/>", "live": "<path d=\"M168,128a40,40,0,1,1-40-40A40,40,0,0,1,168,128Zm40,0a79.74,79.74,0,0,0-20.37-53.33,8,8,0,1,0-11.92,10.67,64,64,0,0,1,0,85.33,8,8,0,0,0,11.92,10.67A79.79,79.79,0,0,0,208,128ZM80.29,85.34A8,8,0,1,0,68.37,74.67a79.94,79.94,0,0,0,0,106.67,8,8,0,0,0,11.92-10.67,63.95,63.95,0,0,1,0-85.33Zm158.28-4A119.48,119.48,0,0,0,213.71,44a8,8,0,1,0-11.42,11.2,103.9,103.9,0,0,1,0,145.56A8,8,0,1,0,213.71,212,120.12,120.12,0,0,0,238.57,81.29ZM32.17,168.48A103.9,103.9,0,0,1,53.71,55.22,8,8,0,1,0,42.29,44a119.87,119.87,0,0,0,0,168,8,8,0,1,0,11.42-11.2A103.61,103.61,0,0,1,32.17,168.48Z\"/>", "test": "<path d=\"M221.69,199.77,160,96.92V40h8a8,8,0,0,0,0-16H88a8,8,0,0,0,0,16h8V96.92L34.31,199.77A16,16,0,0,0,48,224H208a16,16,0,0,0,13.72-24.23Zm-90.08-42.91c-15.91-8.05-31.05-12.32-45.22-12.81l24.47-40.8A7.93,7.93,0,0,0,112,99.14V40h32V99.14a7.93,7.93,0,0,0,1.14,4.11L183.36,167C171.4,169.34,154.29,168.34,131.61,156.86Z\"/>", "trophy": "<path d=\"M232,64H208V48a8,8,0,0,0-8-8H56a8,8,0,0,0-8,8V64H24A16,16,0,0,0,8,80V96a40,40,0,0,0,40,40h3.65A80.13,80.13,0,0,0,120,191.61V216H96a8,8,0,0,0,0,16h64a8,8,0,0,0,0-16H136V191.58c31.94-3.23,58.44-25.64,68.08-55.58H208a40,40,0,0,0,40-40V80A16,16,0,0,0,232,64ZM48,120A24,24,0,0,1,24,96V80H48v32q0,4,.39,8ZM232,96a24,24,0,0,1-24,24h-.5a81.81,81.81,0,0,0,.5-8.9V80h24Z\"/>", "globe": "<path d=\"M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm88,104a87.62,87.62,0,0,1-6.4,32.94l-44.7-27.49a15.92,15.92,0,0,0-6.24-2.23l-22.82-3.08a16.11,16.11,0,0,0-16,7.86h-8.72l-3.8-7.86a15.91,15.91,0,0,0-11-8.67l-8-1.73L96.14,104h16.71a16.06,16.06,0,0,0,7.73-2l12.25-6.76a16.62,16.62,0,0,0,3-2.14l26.91-24.34A15.93,15.93,0,0,0,166,49.1l-.36-.65A88.11,88.11,0,0,1,216,128ZM40,128a87.53,87.53,0,0,1,8.54-37.8l11.34,30.27a16,16,0,0,0,11.62,10l21.43,4.61L96.74,143a16.09,16.09,0,0,0,14.4,9h1.48l-7.23,16.23a16,16,0,0,0,2.86,17.37l.14.14L128,205.94l-1.94,10A88.11,88.11,0,0,1,40,128Z\"/>", "users": "<path d=\"M64.12,147.8a4,4,0,0,1-4,4.2H16a8,8,0,0,1-7.8-6.17,8.35,8.35,0,0,1,1.62-6.93A67.79,67.79,0,0,1,37,117.51a40,40,0,1,1,66.46-35.8,3.94,3.94,0,0,1-2.27,4.18A64.08,64.08,0,0,0,64,144C64,145.28,64,146.54,64.12,147.8Zm182-8.91A67.76,67.76,0,0,0,219,117.51a40,40,0,1,0-66.46-35.8,3.94,3.94,0,0,0,2.27,4.18A64.08,64.08,0,0,1,192,144c0,1.28,0,2.54-.12,3.8a4,4,0,0,0,4,4.2H240a8,8,0,0,0,7.8-6.17A8.33,8.33,0,0,0,246.17,138.89Zm-89,43.18a48,48,0,1,0-58.37,0A72.13,72.13,0,0,0,65.07,212,8,8,0,0,0,72,224H184a8,8,0,0,0,6.93-12A72.15,72.15,0,0,0,157.19,182.07Z\"/>", "usercheck": "<path d=\"M230.56,110.68a103.92,103.92,0,1,1-85.24-85.24,8,8,0,0,1-2.64,15.78A88.07,88.07,0,0,0,40,128a87.62,87.62,0,0,0,22.24,58.41A79.71,79.71,0,0,1,84,165.1a4,4,0,0,1,4.84.32,59.8,59.8,0,0,0,78.26,0,4,4,0,0,1,4.84-.32,79.86,79.86,0,0,1,21.79,21.31A87.62,87.62,0,0,0,216,128a88.85,88.85,0,0,0-1.22-14.68,8,8,0,1,1,15.78-2.64ZM84,120a44,44,0,1,0,44-44A44,44,0,0,0,84,120ZM237.66,34.34a8,8,0,0,0-11.32,0L200,60.69,189.66,50.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32,0l32-32A8,8,0,0,0,237.66,34.34Z\"/>", "chart": "<path d=\"M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40ZM200,192H56a8,8,0,0,1-8-8V72a8,8,0,0,1,16,0v76.69l34.34-34.35a8,8,0,0,1,11.32,0L128,132.69,172.69,88H144a8,8,0,0,1,0-16h48a8,8,0,0,1,8,8v48a8,8,0,0,1-16,0V99.31l-50.34,50.35a8,8,0,0,1-11.32,0L104,131.31l-40,40V176H200a8,8,0,0,1,0,16Z\"/>", "ball": "<path d=\"M24.81,115.41a103.9,103.9,0,0,1,90.6-90.65,4,4,0,0,1,4.47,3.79,87.82,87.82,0,0,1-91.27,91.33A4,4,0,0,1,24.81,115.41Zm202.54,20.7c-1.12,0-2.23-.07-3.35-.07a87.84,87.84,0,0,0-87.88,91.41,4,4,0,0,0,4.47,3.79,103.9,103.9,0,0,0,90.6-90.66A4,4,0,0,0,227.35,136.11Zm-76.89,14.35A103.33,103.33,0,0,1,224,120c1,0,2.06,0,3.09,0a4,4,0,0,0,4.12-4.43,103.91,103.91,0,0,0-90.88-90.89,4,4,0,0,0-4.43,4.12,103.72,103.72,0,0,1-30.36,76.7A103.33,103.33,0,0,1,32,136c-1,0-2.06,0-3.09,0a4,4,0,0,0-4.12,4.43,103.91,103.91,0,0,0,90.88,90.89,4,4,0,0,0,4.43-4.12A103.72,103.72,0,0,1,150.46,150.46Z\"/>", "heart": "<path d=\"M240,102c0,70-103.79,126.66-108.21,129a8,8,0,0,1-7.58,0C119.79,228.66,16,172,16,102A62.07,62.07,0,0,1,78,40c20.65,0,38.73,8.88,50,23.89C139.27,48.88,157.35,40,178,40A62.07,62.07,0,0,1,240,102Z\"/>", "insta": "<path d=\"M176,24H80A56.06,56.06,0,0,0,24,80v96a56.06,56.06,0,0,0,56,56h96a56.06,56.06,0,0,0,56-56V80A56.06,56.06,0,0,0,176,24ZM128,176a48,48,0,1,1,48-48A48.05,48.05,0,0,1,128,176Zm60-96a12,12,0,1,1,12-12A12,12,0,0,1,188,80Zm-28,48a32,32,0,1,1-32-32A32,32,0,0,1,160,128Z\"/>", "images": "<path d=\"M216,40H72A16,16,0,0,0,56,56V72H40A16,16,0,0,0,24,88V200a16,16,0,0,0,16,16H184a16,16,0,0,0,16-16V184h16a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40ZM172,72a12,12,0,1,1-12,12A12,12,0,0,1,172,72Zm12,128H40V88H56v80a16,16,0,0,0,16,16H184Zm32-32H72V120.69l30.34-30.35a8,8,0,0,1,11.32,0L163.31,140,189,114.34a8,8,0,0,1,11.31,0L216,130.07V168Z\"/>", "medal": "<path d=\"M216,96A88,88,0,1,0,72,163.83V240a8,8,0,0,0,11.58,7.16L128,225l44.43,22.21A8.07,8.07,0,0,0,176,248a8,8,0,0,0,8-8V163.83A87.85,87.85,0,0,0,216,96ZM56,96a72,72,0,1,1,72,72A72.08,72.08,0,0,1,56,96Zm16,0a56,56,0,1,1,56,56A56.06,56.06,0,0,1,72,96Z\"/>", "youtube": "<path d=\"M234.33,69.52a24,24,0,0,0-14.49-16.4C185.56,39.88,131,40,128,40s-57.56-.12-91.84,13.12a24,24,0,0,0-14.49,16.4C19.08,79.5,16,97.74,16,128s3.08,48.5,5.67,58.48a24,24,0,0,0,14.49,16.41C69,215.56,120.4,216,127.34,216h1.32c6.94,0,58.37-.44,91.18-13.11a24,24,0,0,0,14.49-16.41c2.59-10,5.67-28.22,5.67-58.48S236.92,79.5,234.33,69.52Zm-73.74,65-40,28A8,8,0,0,1,108,156V100a8,8,0,0,1,12.59-6.55l40,28a8,8,0,0,1,0,13.1Z\"/>", "eye": "<path d=\"M247.31,124.76c-.35-.79-8.82-19.58-27.65-38.41C194.57,61.26,162.88,48,128,48S61.43,61.26,36.34,86.35C17.51,105.18,9,124,8.69,124.76a8,8,0,0,0,0,6.5c.35.79,8.82,19.57,27.65,38.4C61.43,194.74,93.12,208,128,208s66.57-13.26,91.66-38.34c18.83-18.83,27.3-37.61,27.65-38.4A8,8,0,0,0,247.31,124.76ZM128,168a40,40,0,1,1,40-40A40,40,0,0,1,128,168Z\"/>", "film": "<path d=\"M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40ZM184,56h32V72H184ZM72,200H40V184H72ZM72,72H40V56H72Zm48,128H88V184h32Zm0-128H88V56h32Zm48,128H136V184h32Zm0-128H136V56h32Zm48,128H184V184h32v16Z\"/>", "db": "<path d=\"M128,24C74.17,24,32,48.6,32,80v96c0,31.4,42.17,56,96,56s96-24.6,96-56V80C224,48.6,181.83,24,128,24Zm80,104c0,9.62-7.88,19.43-21.61,26.92C170.93,163.35,150.19,168,128,168s-42.93-4.65-58.39-13.08C55.88,147.43,48,137.62,48,128V111.36c17.06,15,46.23,24.64,80,24.64s62.94-9.68,80-24.64Zm-21.61,74.92C170.93,211.35,150.19,216,128,216s-42.93-4.65-58.39-13.08C55.88,195.43,48,185.62,48,176V159.36c17.06,15,46.23,24.64,80,24.64s62.94-9.68,80-24.64V176C208,185.62,200.12,195.43,186.39,202.92Z\"/>", "search": "<path d=\"M232.49,215.51,185,168a92.12,92.12,0,1,0-17,17l47.53,47.54a12,12,0,0,0,17-17ZM44,112a68,68,0,1,1,68,68A68.07,68.07,0,0,1,44,112Z\"/>", "cal": "<path d=\"M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32Zm0,48H48V48H72v8a8,8,0,0,0,16,0V48h80v8a8,8,0,0,0,16,0V48h24Z\"/>", "shake": "<path d=\"M254.3,107.91,228.78,56.85a16,16,0,0,0-21.47-7.15L182.44,62.13,130.05,48.27a8.14,8.14,0,0,0-4.1,0L73.56,62.13,48.69,49.7a16,16,0,0,0-21.47,7.15L1.7,107.9a16,16,0,0,0,7.15,21.47l27,13.51,55.49,39.63a8.06,8.06,0,0,0,2.71,1.25l64,16a8,8,0,0,0,7.6-2.1l40-40,15.08-15.08,26.42-13.21a16,16,0,0,0,7.15-21.46Zm-54.89,33.37L165,113.72a8,8,0,0,0-10.68.61C136.51,132.27,116.66,130,104,122L147.24,80h31.81l27.21,54.41Zm-41.87,41.86L99.42,168.61l-49.2-35.14,28-56L128,64.28l9.8,2.59-45,43.68-.08.09a16,16,0,0,0,2.72,24.81c20.56,13.13,45.37,11,64.91-5L188,152.66Zm-25.72,34.8a8,8,0,0,1-7.75,6.06,8.13,8.13,0,0,1-1.95-.24L80.41,213.33a7.89,7.89,0,0,1-2.71-1.25L51.35,193.26a8,8,0,0,1,9.3-13l25.11,17.94L126,208.24A8,8,0,0,1,131.82,217.94Z\"/>", "file": "<path d=\"M213.66,82.34l-56-56A8,8,0,0,0,152,24H56A16,16,0,0,0,40,40V216a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V88A8,8,0,0,0,213.66,82.34ZM160,176H96a8,8,0,0,1,0-16h64a8,8,0,0,1,0,16Zm0-32H96a8,8,0,0,1,0-16h64a8,8,0,0,1,0,16Zm-8-56V44l44,44Z\"/>", "flag": "<path d=\"M232,56V176a8,8,0,0,1-2.76,6c-15.28,13.23-29.89,18-43.82,18-18.91,0-36.57-8.74-53-16.85C105.87,170,82.79,158.61,56,179.77V224a8,8,0,0,1-16,0V56a8,8,0,0,1,2.77-6h0c36-31.18,68.31-15.21,96.79-1.12C167,62.46,190.79,74.2,218.76,50A8,8,0,0,1,232,56Z\"/>", "lock": "<path d=\"M208,80H176V56a48,48,0,0,0-96,0V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80Zm-72,78.63V184a8,8,0,0,1-16,0V158.63a24,24,0,1,1,16,0ZM160,80H96V56a32,32,0,0,1,64,0Z\"/>", "list": "<path d=\"M208,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM56.84,75.58a8,8,0,0,1,3.58-10.74l16-8A8,8,0,0,1,88,64v48a8,8,0,0,1-16,0V76.94l-4.42,2.22A8,8,0,0,1,56.84,75.58ZM92,180a8,8,0,0,1,0,16H68a8,8,0,0,1-6.4-12.8l21.67-28.89A3.92,3.92,0,0,0,84,152a4,4,0,0,0-7.77-1.33,8,8,0,0,1-15.09-5.34,20,20,0,1,1,35,18.53L84,180Zm100,4H120a8,8,0,0,1,0-16h72a8,8,0,0,1,0,16Zm0-48H120a8,8,0,0,1,0-16h72a8,8,0,0,1,0,16Zm0-48H120a8,8,0,0,1,0-16h72a8,8,0,0,1,0,16Z\"/>"};
 const adSvg=k=>'<svg viewBox="0 0 256 256" aria-hidden="true">'+(AD_IC[k]||"")+'</svg>';
 const adTile=(ic,col)=>'<span class="ad-ic" style="background:'+col+'">'+(ic.length===1?'<b>'+ic+'</b>':adSvg(ic))+'</span>';
 const AD_CH='<svg class="ad-ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',AD_EX='<svg class="ad-ch" viewBox="0 0 24 24" aria-label="s\'ouvre dans un nouvel onglet"><path d="M8 16L18 6M10 6h8v8"/></svg>';
-let adQ="",adUsers=null,adUsersAt=0,adSite={},adSiteSub=false,adPq="";
+let acAt=0,adUL=null,adQ="",adUsers=null,adUsersAt=0,adSite={},adSiteSub=false,adPq="";
 /* demandes des joueurs : comptes, inscriptions, photos (site seulement) */
 function adLoad(){
   if(!window.M30FB||!natCan())return;
@@ -9167,7 +9177,8 @@ function adLoad(){
   window.M30FB.readPath("users").then(u=>{
     const o={c:0,i:0,p:0};
     Object.values(u||{}).forEach(x=>{if(!x)return;if(!x.pid&&x.req&&x.status!=="refuse")o.c++;if(x.pid&&x.photo_att)o.p++;if(x.pid)Object.values(x.insc||{}).forEach(r=>{if(r&&r.status==="attente")o.i++})});
-    adUsers=o;adSide();if(parseHash().tab==="home")renderSet();
+    adUL=Object.keys(u||{}).map(k=>{const x=u[k]||{};return {uid:k,pid:x.pid||"",nm:x.name||"",mail:x.email||"",get name(){const p=this.pid&&players.find(q=>q.id===this.pid);return (p&&p.name)||this.nm||this.mail||"Compte sans nom"}}});
+    adUsers=o;adSide();if(["home","acces"].includes(parseHash().tab))renderSet();
   },()=>{});
 }
 setInterval(()=>{if(!document.hidden&&parseHash().v==="set")adLoad()},20000);
@@ -9179,7 +9190,7 @@ function adGroups(){
   const S="https://30mfrance.fr/v2/";
   return [
     ["",[["home","Vue d'ensemble","grid","#636A7A","#admin","","accueil résumé demandes"],["afaire","À faire","check","#FF9F0A","#parametres-afaire",td,"liste tâches publications"]]],
-    ["Jour de compétition",[["tm","Table de marque","tap","#FF453A","#table-marque","","score saisie points +1 arbitre tiempo"],["live","Page Live","live","#FF453A","#jour-j","","direct horaires lien vidéo youtube"],["essai","Test du direct","test","#636A7A","#essai","","essai répétition obs"]],"jj"],
+    ["Jour de compétition",[["tm","Table de marque","tap","#FF453A","#table-marque","","score saisie points +1 arbitre tiempo"],["live","Page Live","live","#FF453A","#jour-j","","direct horaires lien vidéo youtube"],["essai","Test du direct","test","#636A7A","#essai","","essai répétition obs"],["acces","Accès table de marque","key","#30B15B","#parametres-acces","","rôle droit bénévole remplaçant personne scores partager"]],"jj"],
     ["Frontenis France",[["open","Circuit Open","trophy","#C8102E","#parametres-open",nx?"Étape "+nx.stage:"","étape lieu date format inscriptions gains tirage poules"],["nat-a","National A","A","#0A6CFF","#parametres-nat-a",nt?nt+" équipes":"","journées équipes calendrier lieu"],["nat-b","National B","B","#1F8A5B","#parametres-nat-b","Bientôt",""],["intl","International","globe","#5E5CE6","#international-seniors","","équipe de france seniors -22 ans mondial compétition actu"]]],
     ["Joueurs",[["joueurs","Fiches joueurs","users","#0A84FF","#parametres-joueurs",String(players.length||""),"licenciés photo naissance main forte ajouter"],["comptes","Comptes et demandes","usercheck","#30B15B","#admin-joueurs","","mon espace valider inscription photo compte espace joueurs"],["rq","Raqueta Rank","chart","#D9A200",S+"forme.html","","cote calculs réglages forme classement"]]],
     ["Autres univers",[["pps","Paleta Pro Series","ball","#1F5A48","#parametres-pps","","paleta pps joueurs étapes logistique partenaires documents bilbao"],["club30","Club 30","heart","#C8643F","#parametres-club30","","photos albums partenaires équipe de france communauté"]]],
@@ -9187,8 +9198,9 @@ function adGroups(){
     ["Site et données",[["visibilite","Visibilité du site","eye","#0A84FF","#parametres-visibilite","","public caché mon espace international ouvrir masquer"],["video","Analyse vidéo","film","#5E5CE6","#parametres-video","","découpage journal étiquetage drive"],["donnees","Données et sauvegardes","db","#636A7A","#parametres-donnees","","journal des points sauvegarde connexion diagnostic"]]]
   ];
 }
-const AD_T={home:"Admin",afaire:"À faire",open:"Circuit Open","nat-a":"National A","nat-b":"National B",joueurs:"Fiches joueurs",comptes:"Comptes et demandes",pps:"Paleta Pro Series",club30:"Club 30",visuels:"Visuels Instagram",youtube:"Descriptions YouTube",galerie:"Galerie des visuels","3d":"Médailles et trophée",visibilite:"Visibilité du site",video:"Analyse vidéo",donnees:"Données et sauvegardes"};
+const AD_T={home:"Admin",acces:"Accès table de marque",marque:"Table de marque",afaire:"À faire",open:"Circuit Open","nat-a":"National A","nat-b":"National B",joueurs:"Fiches joueurs",comptes:"Comptes et demandes",pps:"Paleta Pro Series",club30:"Club 30",visuels:"Visuels Instagram",youtube:"Descriptions YouTube",galerie:"Galerie des visuels","3d":"Médailles et trophée",visibilite:"Visibilité du site",video:"Analyse vidéo",donnees:"Données et sauvegardes"};
 const AD_P={
+  acces:"Laisse une autre personne saisir les scores quand tu n'es pas là, pour une seule compétition.",
   open:"Lieu, dates, format et gains de chaque étape. Les équipes, le tirage et les scores sont dans la page de l'étape.",
   "nat-a":"Les équipes engagées, les journées et la répartition des parties.",
   joueurs:"Touche un joueur pour modifier sa fiche. La date de naissance reste privée : seul l'âge s'affiche.",
@@ -9303,12 +9315,13 @@ function renderSet(){
   adClass();
   const body=$("#setBody");if(!body)return;
   const rt=parseHash();if(rt.v!=="set")return;
-  const tab=rt.tab,ok=natCan(),bar=$("#adBar");
+  const tab=rt.tab,ok=natCan(),bar=$("#adBar"),mq=tab==="marque";
   const wait=!ok&&!ready();
-  $("#v-set").classList.toggle("ad-off",!ok);
-  const bh='<a class="ad-bk" href="'+(tab==="home"||!ok?"#30m":"#admin")+'">'+AD_CH+(tab==="home"||!ok?"30m FRANCE":"Admin")+'</a><h1>'+(tab==="home"&&ok?'<span class="ad-d">Vue d\'ensemble</span><span class="ad-m">Admin</span>':esc(AD_T[tab]||"Admin"))+'</h1>'+(ok&&AD_P[tab]?'<p>'+AD_P[tab]+'</p>':"");
+  $("#v-set").classList.toggle("ad-off",!ok||mq);
+  const bh='<a class="ad-bk" href="'+(tab==="home"||mq||!ok?"#30m":"#admin")+'">'+AD_CH+(tab==="home"||mq||!ok?"30m FRANCE":"Admin")+'</a><h1>'+(tab==="home"&&ok?'<span class="ad-d">Vue d\'ensemble</span><span class="ad-m">Admin</span>':esc(AD_T[tab]||"Admin"))+'</h1>'+(mq&&marq?'<p>'+esc(marq.lab||"")+'</p>':ok&&AD_P[tab]?'<p>'+AD_P[tab]+'</p>':"");
   if(bar._h!==bh){bar._h=bh;bar.innerHTML=bh}
   adSide();
+  if(mq){const h=mqPage();if(body._k!==h){body._k=h;body.innerHTML=h}return}
   if(!ok){body._k="";body.innerHTML=wait?'<p class="ad-none">Chargement…</p>':'<div class="ad-list ad-login"><b>Accès réservé</b><p>Cette page est réservée à l\'administrateur.</p>'+(window.M30FB?'<a class="btn" href="#connexion">Se connecter</a>':"")+'</div>';return}
   adLoad();
   let h="";
@@ -9324,6 +9337,7 @@ function renderSet(){
   else if(tab==="club30")h=adClub();
   else if(tab==="visibilite")h=adVis();
   else if(tab==="donnees")h=adData();
+  else if(tab==="acces"){if(!acRoles||Date.now()-acAt>30000){acAt=Date.now();acLoad()}h=acTab()}
   else if(tab==="youtube")h=ytTab();
   else if(tab==="video")h=vaTab();
   else if(tab==="afaire")h=todoTab();
@@ -9357,6 +9371,147 @@ function adPpsBack(){
   const a=document.createElement("a");a.className="ad-retour";a.href="#parametres-pps";a.textContent="‹ Admin 30m FRANCE";a.style.cssText="display:inline-flex;align-items:center;min-height:44px;color:inherit;font-weight:800;text-decoration:none";w.insertBefore(a,w.firstChild);
 }
 setInterval(adPpsBack,800);window.addEventListener("hashchange",()=>setTimeout(adPpsBack,60));
+
+/* ---------- Accès « Table de marque » : une autre personne saisit les scores d'une seule compétition ----------
+   Le droit est donné dans Admin › Accès table de marque (Firebase : roles/<compte>) et vérifié par les règles de la base.
+   Cette personne n'est pas admin (isAdmin reste faux) : seules la saisie des scores et les corrections lui sont ouvertes. */
+const mqKey=()=>marq?(marq.k==="nat"?"nat":marq.tid):"";
+const mqFr=ts=>{const d=new Date(ts);return d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})};
+let mqOthers=[],mqDev="";
+try{mqDev=sessionStorage.getItem("m30-dev")||"";if(!mqDev){mqDev="d"+Math.random().toString(36).slice(2,10);sessionStorage.setItem("m30-dev",mqDev)}}catch(e){mqDev="d"+Math.random().toString(36).slice(2,10)}
+/* joueurs.js prévient dès que le compte connecté a (ou n'a plus) un accès */
+window.addEventListener("m30-marq",e=>{
+  const r=e.detail||null,was=!!marq;marqWait=false;marq=r&&(r.k==="nat"||r.k==="open")?r:null;
+  if(marq&&!was&&!isAdmin){natRestored=false;if(natReload)natReload()}
+  if(was&&!marq&&!isAdmin){
+    /* accès retiré ou terminé : ce qui n'a pas pu partir ne partira plus */
+    Object.keys(wq).forEach(k=>{delete wq[k];delete wqBase[k]});wqPersist();wqFail=false;svErr=false;clearTimeout(wqTimer);
+    toast("Ton accès à la table de marque est terminé.");
+    if(parseHash().tm){location.hash="marque";svShow();return}
+  }
+  svShow();render();showTab();
+});
+/* parties que cette personne peut saisir */
+function mqList(){
+  if(!marq)return [];const pb=pById();
+  if(marq.k==="nat")return natAllMatches().filter(m=>(marq.ms||{})[m.id]&&natKnown(m)).map(m=>{const r=(natA.res||{})[m.id]||{},fin=natFin(m),on=!fin&&!!natTs(m.id).s;
+    return {id:m.id,a:natName(m.a),b:natName(m.b),h:m.h||"",lab:"",fin,on,sc:r.f?"Forfait de "+natName(r.f==="2"?m.b:m.a):natSetList(r).map(s=>s.join("-")).join(" · "),r,sets:true}});
+  const t=tournaments.find(x=>x.id===marq.tid);if(!t||!t.pools)return [];
+  const plan=t.plan||{},pd=poolsDone(t),ix=m=>{const e=plan[m.key];return e&&e.j&&e.h?DAYS.indexOf(e.j)*1440+Number(e.h.slice(0,2))*60+Number(e.h.slice(3)):1e9};
+  return planMatches(t).filter(m=>m.a&&m.b&&(!m.ko||pd)).sort((x,y)=>ix(x)-ix(y)).map(m=>{const r=(t.m||{})[m.key]||{},sets=!!(t.kosets&&/^M__/.test(m.key)),fin=sets?!!natSets(r).done:validRes(r),e=plan[m.key]||{};
+    return {id:m.key,tid:t.id,a:teamName(t,pb,m.a," / "),b:teamName(t,pb,m.b," / "),h:[(e.j||"").slice(0,3).toLowerCase(),e.h||""].filter(Boolean).join(" "),lab:m.label,fin,on:!fin&&!!((t.ts||{})[m.key]||{}).s,sc:sets?natSetList(r).map(s=>s.join("-")).join(" · "):(fin?r.a+"-"+r.b:""),r,sets}});
+}
+function mqFix(m){
+  const k=esc(m.id),nat=marq.k==="nat";
+  const at=(sd,n)=>nat?'data-na="res" data-mid="'+k+'" data-f="'+sd+n+'"':'data-key="'+k+'" data-tid="'+esc(m.tid)+'" data-side="'+sd+(m.sets?n:"")+'"';
+  const c=(sd,n)=>{const f=sd+(m.sets?n:""),mx=m.sets?NSETMAX[n-1]:20;return '<input data-live '+at(sd,n)+' type="number" inputmode="numeric" min="0" max="'+mx+'" value="'+esc(m.r[f]!=null?m.r[f]:"")+'" aria-label="'+(m.sets?"Manche "+n:"Score")+', '+esc(sd==="a"?m.a:m.b)+'">'};
+  const ns=m.sets?[1,2,3]:[1];
+  return '<div class="adm mq-fix'+(m.sets?"":" one")+'"><div class="mq-r mq-h"><span></span>'+(m.sets?"<b>M1 · 15</b><b>M2 · 15</b><b>M3 · 10</b>":"<b>Score</b>")+'</div>'+["a","b"].map(sd=>'<div class="mq-r"><span>'+esc(m[sd])+'</span>'+ns.map(n=>c(sd,n)).join("")+'</div>').join("")+'</div>'+
+    (nat?'<label class="mq-f">Forfait<select data-na="forf" data-mid="'+k+'"><option value="">Aucun</option><option value="1"'+(m.r.f==="1"?" selected":"")+'>'+esc(m.a)+'</option><option value="2"'+(m.r.f==="2"?" selected":"")+'>'+esc(m.b)+'</option></select></label>':"")+
+    '<p class="ad-ft" style="margin-inline:0">Chaque case est enregistrée dès que tu en sors.</p>';
+}
+function mqRank(){
+  if(marq.k==="nat")return '<div class="ad-list">'+natStandings(natA).map((r,i)=>'<div class="ad-row mq-rk"><span class="ad-v">'+(i+1)+'</span><span class="ad-tx"><b>'+esc(natShort(r.id))+'</b><small>'+r.w+' V · '+(r.l+r.f)+' D</small></span><span class="mq-pt">'+r.pts+' pts</span></div>').join("")+'</div><p class="ad-ft"><a href="#nat-a-classement">Voir la page du classement</a></p>';
+  const t=tournaments.find(x=>x.id===marq.tid),pb=pById();if(!t||!t.pools)return "";
+  return t.pools.map((p,pi)=>'<h3 class="mq-po">Poule '+String.fromCharCode(65+pi)+'</h3><div class="ad-list">'+standings(t,pi).map((r,i)=>'<div class="ad-row mq-rk"><span class="ad-v">'+(i+1)+'</span><span class="ad-tx"><b>'+esc(teamName(t,pb,r.id," / "))+'</b></span><span class="mq-pt">'+r.w+' V · '+r.l+' D</span></div>').join("")+'</div>').join("")+'<p class="ad-ft"><a href="#'+stageHash(t.stage,"finale")+'">Voir le tableau final</a></p>';
+}
+function mqPage(){
+  if(!marq){
+    if(marqWait)return '<p class="ad-none">Chargement…</p>';
+    return '<div class="ad-list ad-login"><b>Pas d\'accès pour ce compte</b><p>Cette page sert à saisir les scores d\'une compétition. L\'organisateur donne l\'accès à ton compte 30m FRANCE ; connecte-toi, puis reviens ici.</p><a class="btn" href="#mon-espace">Ouvrir Mon espace</a></div>';
+  }
+  if(!ready()||(marq.k==="nat"&&!(natA.days||[]).length))return '<p class="ad-none">Chargement…</p>';
+  const now=Date.now(),on=now>=marq.from&&now<=marq.to,over=now>marq.to,L=mqList(),cur=L.find(m=>m.on)||L.find(m=>!m.fin);
+  let h='<p class="mq-st'+(on?" on":"")+'"><i></i>'+(over?"Accès terminé":on?"Accès ouvert jusqu'au "+mqFr(marq.to):"Ton accès s'ouvre "+mqFr(marq.from))+'</p>';
+  if(on)h+='<a class="mq-go" href="#table-marque">'+adSvg("tap")+'<span><b>Ouvrir la table de marque</b><small>'+(cur?(cur.on?"En cours : ":"Prochaine partie : ")+esc(cur.a)+' – '+esc(cur.b):L.length?"Toutes les parties sont jouées":"Les parties ne sont pas encore prêtes")+'</small></span></a>';
+  if(!over)h+=adSec("",'<button class="ad-row" type="button" data-mqtrain>'+adTile("test","#636A7A")+'<span class="ad-tx"><b>S\'entraîner</b><small>Deux fausses parties, sans toucher aux résultats</small></span>'+AD_CH+'</button>');
+  if(L.length)h+='<section class="ad-sec"><h3>Parties</h3><div class="ad-list acc-list">'+L.map(m=>{
+    const v=m.fin?m.sc:m.on?"En cours"+(m.sc?" · "+m.sc:""):"À jouer",s='<span class="acc-t">'+esc(m.a)+' – '+esc(m.b)+'</span><span class="acc-s">'+esc([m.h,m.lab,v].filter(Boolean).join(" · "))+'</span>';
+    return on?'<details class="acc" data-ok="mq-'+esc(m.id)+'"'+accOpen("mq-"+m.id,false)+'><summary>'+s+'</summary><div class="acc-b">'+mqFix(m)+'</div></details>':'<div class="ad-row"><span class="ad-tx"><b>'+esc(m.a)+' – '+esc(m.b)+'</b><small>'+esc([m.h,m.lab,v].filter(Boolean).join(" · "))+'</small></span></div>'}).join("")+'</div>'+(on?'<p class="ad-ft">Touche une partie pour corriger un score.</p>':"")+'</section>';
+  else h+=adSec("Parties",'<div class="ad-row"><span class="ad-tx"><b>Pas encore de parties</b><small>'+(marq.k==="open"?"Elles s'affichent dès que l'organisateur a tiré les poules.":"Elles s'affichent dès que l'organisateur les a créées.")+'</small></span></div>');
+  const rk=mqRank();if(rk)h+='<section class="ad-sec"><h3>Classement</h3>'+rk+'</section>';
+  return h+adSec("Mode d'emploi",["Au début de la partie, touche « Début ».","À chaque point, touche +1 du côté de l'équipe qui marque. −1 corrige une erreur.",marq.k==="nat"?"Quand la manche est finie, touche « Valider la manche ».":"À la fin, saisis le score officiel puis « Valider le score ». En manches, touche « Valider la manche » à chaque manche.","Sans réseau, continue sans fermer la page : les scores partent dès que la connexion revient."].map((x,i)=>'<div class="ad-row"><span class="ad-v">'+(i+1)+'</span><span class="ad-tx">'+x+'</span></div>').join(""));
+}
+document.addEventListener("click",e=>{
+  if(!e.target.closest)return;
+  if(e.target.closest("[data-mqtrain]")){if(!marqIn())return;
+    const d=natT&&natT.days&&natT.days[0],p=d&&parseFrDate(d.date||""),t0=new Date();t0.setHours(0,0,0,0);
+    const all=d&&(d.ms||[]).every(m=>natSets((natT.res||{})[m.id]||{}).done);
+    if(!natT||!p||+p.start!==+t0||all){const N=essaiData();natT=normNat(N);wqSave("nat/test",JSON.parse(JSON.stringify(N)))}
+    location.hash="essai-table";return}
+  /* « Quitter » de la table de marque : retour à sa page */
+  const q=e.target.closest('.jj2-btn a[href="#saison"],.jj-btn a[href="#saison"]');
+  if(q&&parseHash().tm&&(marqIn()||natCan())){e.preventDefault();location.hash=natCan()?"admin":"marque"}
+},true);
+/* une seule table de marque à la fois : on prévient si un autre appareil saisit aussi */
+function mqComp(){const r=parseHash();if(!r.tm||r.essai)return"";if(marqOn())return mqKey();if(!natCan())return"";const di=jjNatDi(r);if(di>=0)return"nat";const t=jjStage();return t?t.id:""}
+let mqLast="";
+async function mqBeat(){
+  const F=window.M30FB,c=mqComp();
+  if(!F||!db){return}
+  if(mqLast&&mqLast!==c){const p=mqLast;mqLast="";F.rest("DELETE","marque/"+F.escKey(p)+"/"+mqDev).catch(()=>{});mqOthers=[];mqBar()}
+  if(!c||document.hidden)return;mqLast=c;
+  try{await F.rest("PUT","marque/"+F.escKey(c)+"/"+mqDev,{n:isAdmin?"l'organisateur":(marq.n||"une autre personne"),t:{".sv":"timestamp"}});
+    const v=await F.readPath("marque/"+F.escKey(c))||{},me=(v[mqDev]||{}).t||Date.now();
+    mqOthers=Object.keys(v).filter(k=>k!==mqDev&&v[k]&&me-(v[k].t||0)<50000&&(isAdmin||v[k].n!==marq.n)).map(k=>v[k].n||"une autre personne");mqBar()}catch(e){}
+}
+function mqBar(){let b=document.getElementById("mqBar");if(!mqOthers.length||!mqComp()){if(b)b.remove();return}
+  if(!b){b=document.createElement("div");b.id="mqBar";b.setAttribute("role","status");document.body.appendChild(b)}
+  b.textContent="Saisie aussi ouverte ailleurs par "+[...new Set(mqOthers)].join(", ")+" : gardez une seule table de marque."}
+setInterval(mqBeat,15000);window.addEventListener("hashchange",()=>setTimeout(mqBeat,400));
+/* ----- Admin › Accès table de marque ----- */
+let acRoles=null,acMsg=null,acDraft={u:"",c:"",f:"",t:""},acArm="";
+const acIso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+function acComps(){
+  const now=new Date();now.setHours(0,0,0,0);const L=[];
+  [...tournaments].sort((a,b)=>(a.stage||0)-(b.stage||0)).forEach(t=>{const p=parseFrDate(t.date||"");if(p&&p.end>=now)L.push({v:"open:"+t.id,l:"Circuit Open · Étape "+t.stage+(t.place?" · "+t.place:""),s:p.start,e:p.end})});
+  (natA.days||[]).forEach((d,i)=>{const p=parseFrDate(d.date||"");if(p&&p.end>=now&&(d.ms||[]).length)L.push({v:"nat:"+d.id,l:"National A · "+(d.pool===false?"Phases finales":"Journée "+NJ(i))+(d.place&&d.place!=="Lieu à définir"?" · "+d.place:""),s:p.start,e:p.end})});
+  return L.sort((a,b)=>a.s-b.s);
+}
+const acMs=did=>{const o={};((natA.days||[]).find(d=>d.id===did)||{ms:[]}).ms.forEach(m=>{o[m.id]=true});return o};
+function acLoad(){
+  const F=window.M30FB;if(!F||!natCan())return;
+  F.readPath("roles").then(r=>{acRoles=r||{};
+    /* parties ajoutées ou changées depuis : l'accès suit la journée */
+    Object.keys(acRoles).forEach(u=>{const x=acRoles[u];if(!x||x.k!=="nat"||x.to<Date.now()||!(natA.days||[]).some(d=>d.id===x.did))return;const ms=acMs(x.did);if(stableJ(ms)!==stableJ(x.ms||{})){x.ms=ms;F.rest("PATCH","roles/"+u,{ms}).catch(()=>{})}});
+    if(parseHash().tab==="acces")renderSet()},()=>{acRoles=acRoles||{};if(parseHash().tab==="acces")renderSet()});
+}
+const acWho=u=>{const x=(adUL||[]).find(q=>q.uid===u);return x?x.name:""};
+function acTab(){
+  if(!window.M30FB)return adSec("",'<div class="ad-row"><span class="ad-tx"><b>Disponible sur 30mfrance.fr</b></span></div>');
+  if(!acRoles||!adUL)return '<p class="ad-none">Chargement…</p>';
+  const now=Date.now(),ids=Object.keys(acRoles).filter(u=>acRoles[u]).sort((a,b)=>(acRoles[b].to||0)-(acRoles[a].to||0));
+  const msg=x=>"Salut ! Tu as l'accès à la table de marque : "+x.lab+". Connecte-toi avec ton compte 30m FRANCE (Mon espace), puis ouvre https://30mfrance.fr/#marque";
+  let h=adSec("Accès donnés",ids.length?ids.map(u=>{const x=acRoles[u],st=now>x.to?"Terminé":now<x.from?"À venir":"Ouvert";
+    return '<div class="ad-row ac-r"><span class="ad-tx"><b>'+esc(acWho(u)||x.n||"Compte")+'</b><small>'+esc(x.lab||"")+'<br>'+esc(mqFr(x.from)+(mqFr(x.from)===mqFr(x.to)?"":" → "+mqFr(x.to)))+'</small></span><span class="ac-s'+(st==="Ouvert"?" on":"")+'">'+st+'</span><span class="ac-b">'+(now<=x.to?'<a class="btn alt sm" href="https://wa.me/?text='+encodeURIComponent(msg(x))+'" target="_blank" rel="noopener">Prévenir</a>':"")+'<button type="button" class="btn warn sm" data-acdel="'+esc(u)+'">'+(acArm===u?"Confirmer":now>x.to?"Effacer":"Retirer")+'</button></span></div>'}).join(""):'<div class="ad-row"><span class="ad-tx"><b>Personne pour l\'instant</b><small>Tu es le seul à pouvoir saisir les scores.</small></span></div>');
+  const C=acComps(),D=acDraft,cs=C.find(c=>c.v===D.c);
+  h+='<section class="ad-sec"><h3>Donner un accès</h3><div class="ad-list ac-f"><div class="acc-b"><div class="settings">'+
+    '<label>Personne<select data-ac="u"><option value="">Choisir un compte</option>'+[...adUL].sort((a,b)=>norm(a.name).localeCompare(norm(b.name))).map(x=>'<option value="'+esc(x.uid)+'"'+(x.uid===D.u?" selected":"")+'>'+esc(x.name+(x.mail&&x.mail!==x.name?" · "+x.mail:""))+'</option>').join("")+'</select></label>'+
+    '<label>Compétition<select data-ac="c"><option value="">Choisir</option>'+C.map(c=>'<option value="'+esc(c.v)+'"'+(c.v===D.c?" selected":"")+'>'+esc(c.l)+'</option>').join("")+'</select></label>'+
+    '<label>Ouvert du<input data-ac="f" type="date" value="'+esc(D.f)+'"></label><label>Jusqu\'au (inclus)<input data-ac="t" type="date" value="'+esc(D.t)+'"></label></div>'+
+    (D.u&&acRoles[D.u]&&acRoles[D.u].to>=now?'<p class="flagnote" style="margin:14px 0 0">'+esc(acWho(D.u))+' a déjà un accès ('+esc(acRoles[D.u].lab||"")+') : le nouveau le remplacera.</p>':"")+
+    (cs&&cs.v.startsWith("open:")&&!(tournaments.find(t=>"open:"+t.id===cs.v)||{}).pools?'<p class="ad-ft" style="margin:14px 0 0">Pense à tirer les poules avant la compétition : cette personne ne pourra pas le faire.</p>':"")+
+    '<div class="row" style="margin-top:16px"><button type="button" class="btn" data-acadd'+(D.u&&D.c&&D.f&&D.t?"":" disabled")+'>Donner l\'accès</button></div></div></div><p class="ad-ft">La personne doit avoir un compte : elle le crée sur 30mfrance.fr, bouton « Mon espace ». L\'accès se ferme tout seul après la dernière date.</p></section>';
+  return h+adSec("Ce que l'accès permet",[["check","#30B15B","Saisir les scores","Début, points, tiempos, manches, corrections et forfaits"],["eye","#0A84FF","Suivre le classement","Il se calcule tout seul"],["lock","#636A7A","Rien d'autre","Pas de joueurs, d'équipes, de tirage, de dates de naissance ni de réglages"]].map(x=>'<div class="ad-row">'+adTile(x[0],x[1])+'<span class="ad-tx"><b>'+x[2]+'</b><small>'+x[3]+'</small></span></div>').join(""));
+}
+document.addEventListener("change",e=>{const x=e.target;if(!x||!x.dataset||!x.dataset.ac||!natCan())return;
+  acDraft[x.dataset.ac]=x.value;
+  if(x.dataset.ac==="c"){const c=acComps().find(q=>q.v===x.value);acDraft.f=c?acIso(c.s):"";acDraft.t=c?acIso(c.e):""}
+  renderSet()});
+document.addEventListener("click",e=>{
+  const c=s=>e.target.closest&&e.target.closest(s),F=window.M30FB;let b;
+  if((b=c("[data-acdel]"))){if(!F||!natCan())return;const u=b.dataset.acdel;
+    if(acArm!==u){acArm=u;renderSet();setTimeout(()=>{if(acArm===u){acArm="";if(parseHash().tab==="acces")renderSet()}},4000);return}
+    acArm="";F.rest("DELETE","roles/"+u).then(()=>{delete acRoles[u];toast("Accès retiré.");renderSet()},()=>toast("L'accès n'a pas pu être retiré. Réessaie."));return}
+  if((b=c("[data-acadd]"))){if(!F||!natCan()||b.disabled)return;const D=acDraft,k=acComps().find(q=>q.v===D.c),who=(adUL||[]).find(x=>x.uid===D.u);if(!k||!who)return;
+    const from=new Date(D.f+"T00:00:00").getTime(),to=new Date(D.t+"T23:59:59").getTime();
+    if(!(to>=from)){toast("La date de fin est avant la date de début.");return}
+    if(to<Date.now()){toast("Ces dates sont déjà passées.");return}
+    const i=k.v.indexOf(":"),ty=k.v.slice(0,i),id=k.v.slice(i+1),o={k:ty,n:who.name,lab:k.l,from,to,at:Date.now()};
+    if(ty==="open")o.tid=id;else{o.did=id;o.ms=acMs(id)}
+    b.disabled=true;
+    F.rest("PUT","roles/"+D.u,o).then(()=>{acRoles[D.u]=o;acDraft={u:"",c:"",f:"",t:""};toast("Accès donné à "+who.name+".");renderSet();window.scrollTo(0,0)},()=>{b.disabled=false;toast("L'accès n'a pas pu être enregistré. Réessaie.")})}
+});
 
 try{window.M30APP={playerData:playerData,upcoming:upcoming,ready:ready,seo:function(){
   var pb=pById(),iso=function(d){return d?d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"):""};
@@ -15636,8 +15791,8 @@ html.adm-on #mj .k{display:none}
  html.adm-home #adSide{display:contents!important}html.adm-home.adm-on .ad-main{display:contents}
  html.adm-home #adBar{order:1}html.adm-home #adSide>.ad-q{order:2;margin:18px 0 0;height:44px}html.adm-home #setBody{order:3}html.adm-home #adNav{order:4}
  html.adm-home .ad:has(#adQ:not(:placeholder-shown)) #setBody{display:none}html.adm-home .ad:has(#adQ:not(:placeholder-shown)) #adNav{margin-top:22px}
- html.ffx.op2 body #v-set #adNav .ad-g>h2{font-size:14px!important}html.ffx #v-set .ad-home+.ad-row::before{content:none}
- #adBar .ad-d{display:none}#adNav .ad-g{margin:0 0 30px}#adNav .ad-jj{display:none}
+ html.ffx.op2 body #v-set #adNav .ad-g>h2{font-size:14px!important}#adNav .ad-jj .ad-row:not([href="#parametres-acces"]){display:none!important}html.ffx #v-set #adNav .ad-jj .ad-row::before{content:none}html.ffx #v-set .ad-home+.ad-row::before{content:none}
+ #adBar .ad-d{display:none}#adNav .ad-g{margin:0 0 30px}
  .ad-tiles{gap:9px}.ad-tiles a{padding:13px 11px}.ad-tiles b{font-size:15px}.ad-tiles small{display:none}.ad-tiles .ad-ic{margin-bottom:8px}
  html.ffx #v-set .acc-list>.acc>summary{flex-wrap:wrap;position:relative;padding-right:40px;gap:1px 12px}
  html.ffx #v-set .acc-list>.acc>summary::before{position:absolute;right:16px;top:50%;margin-top:-5px}
@@ -15656,6 +15811,25 @@ html.adm-on #mj .k{display:none}
 @media (max-width:480px){.m30-adm{padding:0 14px;gap:7px}.m30-top .m30-w{gap:8px}.m30-adm~.mj-d30>span{display:none}}
 @media (prefers-reduced-motion:reduce){#v-set *{transition:none!important}}
 @media print{#adSide{display:none!important}.ad{display:block}}
+</style>
+
+<style id="marq-css">
+/* accès « Table de marque » */
+#v-acc2{overflow-x:clip}
+.mq-st{display:flex;align-items:center;gap:9px;margin:0 0 16px;color:var(--ad-mut);font-size:16px}.mq-st i{flex:none;width:10px;height:10px;border-radius:50%;background:#8A93A6}.mq-st.on i{background:#30D158}.mq-st:first-letter{text-transform:uppercase}
+html.ffx #v-set a.mq-go{display:flex;align-items:center;gap:16px;margin:0 0 26px;padding:20px;border-radius:20px;background:#C8102E;color:#fff;text-decoration:none}
+.mq-go svg{flex:none;width:38px;height:38px;fill:#fff}.mq-go b{display:block;font-weight:700;font-size:20px;line-height:1.2}.mq-go small{display:block;margin-top:4px;font-size:15px;line-height:1.35;color:#fff}
+.mq-r{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,64px);gap:8px;align-items:center;margin-top:8px}.mq-fix.one .mq-r{grid-template-columns:minmax(0,1fr) 84px}
+.mq-r span{font-weight:500;font-size:15px;line-height:1.25}.mq-h b{text-align:center;font-weight:500;font-size:13px;color:var(--ad-mut)}
+html.ffx #v-set .mq-fix input[type=number]{min-height:52px;padding:0;text-align:center;font-size:22px;font-weight:600}
+html.ffx #v-set .mq-f{margin-top:16px;max-width:360px}
+.mq-pt{flex:none;font-weight:600;font-variant-numeric:tabular-nums}.mq-rk .ad-v{min-width:18px}
+html.ffx.op2 body #v-set h3.mq-po{margin:14px 0 8px 16px;padding:0;border:0;font:600 14px/1.2 var(--fx-sf)!important;letter-spacing:0!important;text-transform:none!important;color:var(--ad-mut)}
+html.ffx.op2 #v-set h3.mq-po::after{content:none!important}
+.ac-s{flex:none;font-size:14px;color:var(--ad-mut)}.ac-s.on{color:#5DD68A;font-weight:600}.ac-b{flex:none;display:flex;gap:8px}
+html.ffx #v-set .ac-f>.acc-b{padding:16px}@media (min-width:700px){html.ffx #v-set .ac-f .settings{grid-template-columns:1fr 1fr}}
+@media (max-width:899px){html.ffx #v-set .ac-r{flex-wrap:wrap}.ac-b{flex:1 0 100%}.mq-r{grid-template-columns:minmax(0,1fr) repeat(3,54px)}}
+#mqBar{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:9200;max-width:560px;margin:0 auto;padding:13px 16px;border-radius:14px;background:#FFD60A;color:#0B1628;font:600 15px/1.35 system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.4)}
 </style>
 
 

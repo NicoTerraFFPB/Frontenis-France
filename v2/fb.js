@@ -92,7 +92,27 @@
     return postJ(C.tokenUrl + "?key=" + encodeURIComponent(C.apiKey), "grant_type=refresh_token&refresh_token=" + encodeURIComponent(refresh), true)
       .then(function (j) { setTok(j.id_token, j.expires_in, j.refresh_token, j.user_id); return tok; });
   }
-  function token() { return (tok && Date.now() < exp) ? Promise.resolve(tok) : renew(); }
+  function token() { return (!refresh && marqTok) ? marqTok(false) : (tok && Date.now() < exp) ? Promise.resolve(tok) : renew(); }
+  /* ---------- accès « Table de marque » : un compte joueur autorisé (roles/<compte>) saisit les scores d'une compétition.
+     Les règles Firebase refusent tout le reste ; ici on n'envoie que les champs permis. ---------- */
+  var marq = null, marqTok = null, marqSig = "";
+  function setMarq(r, f) {
+    if (isAdmin) return;
+    marq = r || null; marqTok = r ? f : null;
+    var sig = JSON.stringify(marq); if (sig === marqSig) return; marqSig = sig;
+    if (marq) loadJournal();
+    try { W.dispatchEvent(new CustomEvent("m30-marq", { detail: clone(marq) })); } catch (e) {}
+  }
+  function marqDiff(col, id, a, b) {
+    var out = { ops: {}, n: 0 }, sub = marq && marq.k === "nat" && col === "nat" && id === "a" ? "res" : marq && marq.k === "open" && col === "tournaments" && id === marq.tid ? "m" : null;
+    if (!sub) return out;
+    [sub, "ts", "ls", "tp"].forEach(function (f) {
+      var o = (a && a[f]) || {}, n = (b && b[f]) || {}, ks = {};
+      Object.keys(o).concat(Object.keys(n)).forEach(function (k) { if (k.indexOf("__") !== 0) ks[k] = 1; });
+      Object.keys(ks).forEach(function (k) { if (sub === "res" && !(marq.ms || {})[unescKey(k)]) return; diff(o[k], n[k], f + "/" + k, out); });
+    });
+    return out;
+  }
   function signOut() { tok = null; refresh = null; uid = null; try { localStorage.removeItem(SKEY); } catch (e) {} }
   function adminReady() {
     if (!ready) ready = refresh ? renew().then(function () { return uid === C.adminUid; }, function (e) {
@@ -110,6 +130,7 @@
       /* POST + x-http-method-override + text/plain : requête « simple », sans pré-vérification CORS (bloquée sur certains PC) */
       return fetch(url(path, t) + "&x-http-method-override=" + method, { method: "POST", headers: { "Content-Type": "text/plain;charset=UTF-8" }, body: body === undefined ? "" : JSON.stringify(body) });
     }).then(function (r) {
+      if ((r.status === 401 || r.status === 403) && !refresh && marqTok) { marqTok(true).catch(function () {}); try { W.dispatchEvent(new Event("m30-marq-refus")); } catch (e) {} var x = new Error("Accès refusé"); x.code = marq && Date.now() <= marq.to ? "unavailable" : "revoked"; throw x; }
       if (r.status === 401 || r.status === 403) { tok = null; var e = new Error("Écriture refusée : connecte-toi en admin."); e.code = "permission-denied"; throw e; }
       if (!r.ok) throw new Error("HTTP " + r.status);
       kickPath(path);
@@ -119,7 +140,7 @@
   function readPath(path) {
     /* délai max 15 s : une requête bloquée ne doit pas occuper une connexion du navigateur indéfiniment */
     var go = function (t) { var ac = W.AbortController ? new AbortController() : null, tm = setTimeout(function () { if (ac) ac.abort(); }, 15000); return fetch(url(path, t), { cache: "no-store", signal: ac ? ac.signal : undefined }).then(function (r) { clearTimeout(tm); return r; }, function (e) { clearTimeout(tm); var x = new Error("Pas de réponse de la base"); x.code = "unavailable"; throw x; }).then(function (r) { if (!r.ok) { var e = new Error("HTTP " + r.status); e.code = r.status === 401 ? "permission-denied" : "unavailable"; throw e; } return r.json(); }); };
-    return isAdmin ? token().then(go) : go(null);
+    return isAdmin || (marqTok && /^marque\//.test(path)) ? token().then(go) : go(null);
   }
 
   /* ---------- flux en direct (un par racine : pub, pubi, priv) ---------- */
@@ -242,6 +263,11 @@
       get: function () { return readPath(path).then(function (v) { var d = dec(v); return { id: id, exists: v != null, data: function () { return clone(d); } }; }); },
       set: function (data) {
         var st = streams[root(col)], nv = enc(data), old = st && st.loaded ? st.peek([escKey(col), escKey(id)]) : undefined;
+        if (!isAdmin && marq && !(col === "nat" && id === "test")) {
+          if (!old || typeof old !== "object") { var nr = new Error("Données pas encore chargées"); nr.code = "unavailable"; return Promise.reject(nr); }
+          var md = marqDiff(col, id, old, nv);
+          return md.n ? rest("PATCH", path, md.ops).then(function () {}) : Promise.resolve();
+        }
         if (old && typeof old === "object" && nv && typeof nv === "object") {
           var d = diff(old, nv, "", { ops: {}, n: 0 });
           if (!d.n) return Promise.resolve();
@@ -301,19 +327,23 @@
     }
   };
   W.claude = { use: function (name) { return started.then(function () { return api[name] ? api[name]() : null; }); } };
-  W.M30FB = { enc: enc, dec: dec, escKey: escKey, unescKey: unescKey, base: base, rest: rest, token: token, signIn: signIn, signOut: signOut, isAdmin: function () { return started; }, readPath: readPath, ageOf: ageOf, db: db, cfg: C };
+  W.M30FB = { enc: enc, dec: dec, escKey: escKey, unescKey: unescKey, base: base, rest: rest, token: token, signIn: signIn, signOut: signOut, isAdmin: function () { return started; }, readPath: readPath, ageOf: ageOf, db: db, cfg: C, setMarq: setMarq, marq: function () { return marq; } };
   /* espace joueurs : module à part, chargé après l'appli (sans effet sur elle s'il échoue) */
   (function () {
     var done = false;
-    function go() { if (done || W.M30_NOSTREAM) return; done = true; try { var s = document.createElement("script"); s.src = "/v2/joueurs.js?v=14"; s.async = true; (document.body || document.head).appendChild(s); } catch (e) {} }
+    function go() { if (done || W.M30_NOSTREAM) return; done = true; try { var s = document.createElement("script"); s.src = "/v2/joueurs.js?v=15"; s.async = true; (document.body || document.head).appendChild(s); } catch (e) {} }
     /* sans attendre la fin du chargement des images : l'espace joueurs doit s'ouvrir tout de suite */
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { setTimeout(go, 300); }); else setTimeout(go, 300);
-    W.addEventListener("hashchange", function () { if (/^#(mon-espace|admin-joueurs)$/.test(location.hash)) go(); });
+    W.addEventListener("hashchange", function () { if (/^#(mon-espace|admin-joueurs|marque|table-marque)$/.test(location.hash)) go(); });
   })();
   /* journal des points (analyse vidéo) : admin seul, sans effet sur l'appli s'il échoue */
+  function loadJournal() {
+    if (W.M30_NOSTREAM) return;
+    try { var s = document.createElement("script"); s.src = "/v2/journal.js?v=3"; s.async = true; (document.body || document.head).appendChild(s); } catch (e) {}
+  }
   started.then(function (a) {
     if (!a || W.M30_NOSTREAM) return;
-    try { var s = document.createElement("script"); s.src = "/v2/journal.js?v=2"; s.async = true; (document.body || document.head).appendChild(s); } catch (e) {}
+    loadJournal();
     /* durée des échanges (page #echanges, admin seul) */
     try { var x = document.createElement("script"); x.src = "/v2/echanges.js?v=3"; x.async = true; (document.body || document.head).appendChild(x); } catch (e) {}
   });

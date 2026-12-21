@@ -1,6 +1,7 @@
 /* =====================================================================
    30m FRANCE · Journal des points (pour l'analyse vidéo)
-   Chargé par fb.js, actif seulement pour l'admin connecté.
+   Chargé par fb.js, actif pour l'admin connecté et pour une personne qui a l'accès « Table de marque »
+   (ses appuis portent by = son compte, bn = son nom).
    N'intervient pas dans l'appli : il écoute les boutons de la table de
    marque (+1 / −1, Valider la manche, Début) et enregistre chaque appui
    avec l'heure exacte dans Firebase :
@@ -40,17 +41,25 @@
       var r = loadQ().filter(function (y) { return y.k !== x.k; });
       saveQ(r); busy = false; retry = 0;
       if (r.length) flush();
-    }, function () {
+    }, function (e) {
       busy = false;
+      /* accès retiré ou terminé : cet appui ne passera jamais, il ne doit pas bloquer les suivants */
+      if (e && e.code === "revoked") { saveQ(loadQ().filter(function (y) { return y.k !== x.k; })); return; }
       clearTimeout(retry); retry = setTimeout(flush, 15000);
     });
   }
   function push(o) {
     o.t = Date.now();
+    var mq = who();
+    /* entraînement : rien dans le journal */
+    if (!adm && (!mq || /^#essai/.test(location.hash))) return;
+    if (mq) { o.by = mq.uid; o.bn = mq.n || ""; }
     o.k = o.t.toString(36) + Math.random().toString(36).slice(2, 7);
     var q = loadQ(); q.push(o); saveQ(q); flush();
   }
 
+  var adm = false;
+  function who() { return adm ? null : F.marq && F.marq(); }
   function num(el) { var n = parseInt(el && el.textContent, 10); return isFinite(n) ? n : 0; }
   function scoreBox(btn) {
     var box = btn.closest(".lp"), rows = box ? box.querySelectorAll(".lp-r") : [];
@@ -87,7 +96,8 @@
   }
 
   F.isAdmin().then(function (ok) {
-    if (!ok) return;
+    adm = !!ok;
+    if (!ok && !who()) { W.M30_JOURNAL = false; return; }
     /* l'appli envoie elle-même les tiempos et les points remis (fin automatique du minuteur comprise) */
     W.M30J = { push: push };
     /* phase de capture : on lit le score affiché avant que l'appli ne redessine */

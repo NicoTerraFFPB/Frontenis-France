@@ -61,7 +61,7 @@ function show(){
   $("csv").disabled=$("json").disabled=!rows.length;
   $("out").innerHTML=ids.map(function(id){var l=by[id],f=l[0];
     return '<div class="card"><h2>'+esc(f.na)+' – '+esc(f.nb)+' <small style="color:#9FB2D0">'+(f.c==="nat"?"National A":"Circuit Open")+'</small></h2><table><tr><th>Heure</th><th>Manche</th><th>Événement</th><th>Score</th></tr>'+
-      l.map(function(x){return'<tr><td class="h">'+hms(x.t)+'</td><td>'+x.manche+'</td><td>'+esc(EV[x.e]||x.e)+(x.e==="pt"?" · "+esc(x.equipe)+(x.d<0?" (retiré)":""):"")+'</td><td>'+(x.a!=null?x.a+" – "+x.b:"")+'</td></tr>'}).join("")+'</table></div>'}).join("");
+      l.map(function(x){return'<tr><td class="h">'+hms(x.t)+'</td><td>'+x.manche+'</td><td>'+esc(EV[x.e]||x.e)+(x.e==="pt"?" · "+esc(x.equipe)+(x.d<0?" (retiré)":""):"")+(x.bn?" · "+esc(x.bn):"")+'</td><td>'+(x.a!=null?x.a+" – "+x.b:"")+'</td></tr>'}).join("")+'</table></div>'}).join("");
 }
 function load(){
   var d=$("day").value||today();$("sum").textContent="Chargement…";
@@ -71,9 +71,9 @@ function load(){
 }
 function dl(name,type,txt){var u=URL.createObjectURL(new Blob([txt],{type:type})),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},5000)}
 $("csv").onclick=function(){
-  var H=["heure","t_ms","competition","etape","partie","equipe_a","equipe_b","manche","evenement","equipe","plus_moins","score_a","score_b"];
+  var H=["heure","t_ms","competition","etape","partie","equipe_a","equipe_b","manche","evenement","equipe","plus_moins","score_a","score_b","saisi_par"];
   var q=function(s){s=String(s==null?"":s);return/[;"\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
-  var t=H.join(";")+"\n"+rows.map(function(x){return[hms(x.t),x.t,x.c==="nat"?"National A":"Circuit Open",x.tid||"",x.m,x.na,x.nb,x.manche,EV[x.e]||x.e,x.equipe,x.d||"",x.a,x.b].map(q).join(";")}).join("\n");
+  var t=H.join(";")+"\n"+rows.map(function(x){return[hms(x.t),x.t,x.c==="nat"?"National A":"Circuit Open",x.tid||"",x.m,x.na,x.nb,x.manche,EV[x.e]||x.e,x.equipe,x.d||"",x.a,x.b,x.bn||""].map(q).join(";")}).join("\n");
   dl("journal-points-"+($("day").value||today())+".csv","text/csv;charset=utf-8","﻿"+t);
 };
 $("json").onclick=function(){dl("journal-points-"+($("day").value||today())+".json","application/json",JSON.stringify(rows,null,1))};
