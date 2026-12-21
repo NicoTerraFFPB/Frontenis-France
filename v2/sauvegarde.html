@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Ouvrir une sauvegarde · 30m FRANCE</title>
+<style>
+body{margin:0;background:#070F1C;color:#fff;font:500 15px system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:22px 16px 60px;display:flex;flex-direction:column;gap:14px}
+h1{margin:0;font-size:26px}h2{margin:0;font-size:17px}
+p{margin:0;line-height:1.5;color:#C9D6EA}
+.card{background:#0B1628;border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+label{display:flex;flex-direction:column;gap:6px;font-weight:600}
+input{height:46px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:#070F1C;color:#fff;padding:0 12px;font:600 15px system-ui,sans-serif}
+input[type=file]{padding:10px 12px;height:auto}
+button,a.btn{min-height:46px;border:0;border-radius:12px;background:#0055A4;color:#fff;font:700 15px system-ui,sans-serif;padding:0 18px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+button:disabled{opacity:.5;cursor:default}
+a.btn.alt{background:#152844}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+#msg{font-weight:600}#msg.ko{color:#FF8A96}#msg.ok{color:#9BE5B6}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:left;padding:6px 8px;border-bottom:1px solid rgba(255,255,255,.1)}th{color:#9FB2D0;font-weight:600}
+</style>
+</head>
+<body>
+<main>
+  <h1>Ouvrir une sauvegarde</h1>
+  <p>Chaque nuit, une copie chiffrée de toute la base (journal des points, comptes, inscriptions, dates de naissance…) est enregistrée sur GitHub. Cette page la déchiffre <b>dans ton navigateur</b> : le fichier et le mot de passe ne partent nulle part.</p>
+  <div class="card">
+    <h2>1. Le fichier</h2>
+    <div class="row"><a class="btn alt" href="https://github.com/NicoTerraFFPB/Frontenis-France/raw/main/sauvegarde-firebase/prive.enc.json" download>Télécharger la dernière sauvegarde</a></div>
+    <p>Pour une sauvegarde plus ancienne : l'historique du fichier <code>sauvegarde-firebase/prive.enc.json</code> sur GitHub (une version par nuit).</p>
+    <label>Fichier prive.enc.json<input type="file" id="f" accept=".json,application/json"></label>
+  </div>
+  <div class="card">
+    <h2>2. Le mot de passe</h2>
+    <label>Mot de passe de la sauvegarde (le secret SAUVEGARDE_MDP)<input type="password" id="p" autocomplete="off"></label>
+    <div class="row"><button type="button" id="go">Déchiffrer</button></div>
+    <div id="msg" role="status" aria-live="polite"></div>
+  </div>
+  <div class="card" id="res" hidden>
+    <h2>3. Contenu</h2>
+    <div id="sum"></div>
+    <div class="row"><button type="button" id="dl">Télécharger la base en clair (JSON)</button><button type="button" id="dlj">Journal des points seul (JSON)</button></div>
+    <p>Le fichier en clair contient des données personnelles : garde-le sur ton ordinateur et supprime-le après usage.</p>
+  </div>
+</main>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)},data=null,date="";
+  function b64(s){var b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+  function msg(t,c){var m=$("msg");m.textContent=t;m.className=c||""}
+  function save(obj,name){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(obj,null,1)],{type:"application/json"}));a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500)}
+  function count(o){return o&&typeof o==="object"?Object.keys(o).length:0}
+  async function run(){
+    var file=$("f").files[0],pw=$("p").value;
+    if(!file){msg("Choisis d'abord le fichier prive.enc.json.","ko");return}
+    if(!pw){msg("Saisis le mot de passe.","ko");return}
+    $("go").disabled=true;msg("Déchiffrement en cours (quelques secondes)…");
+    try{
+      var f=JSON.parse(await file.text());
+      if(f.format!=="30m-sauvegarde-v1")throw new Error("format");
+      var k0=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]);
+      var key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:b64(f.sel),iterations:f.iter,hash:"SHA-256"},k0,{name:"AES-GCM",length:256},false,["decrypt"]);
+      var gz;
+      try{gz=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(f.iv),additionalData:new TextEncoder().encode(f.aad)},key,b64(f.donnees))}
+      catch(e){throw new Error("mdp")}
+      var txt=await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+      data=JSON.parse(txt);date=String(f.date||"").slice(0,10);
+      var pub=data.pub||{},priv=data.priv||{},jr=priv.journal||{},days=Object.keys(jr).sort(),pts=0;
+      days.forEach(function(d){pts+=count(jr[d])});
+      var rows=[["Sauvegarde du",String(f.date||"?").replace("T"," à ").replace("Z"," (UTC)")],["Joueurs",count(pub.players)],["Comptes joueurs",count(data.users)],["Étapes du Circuit Open",count(pub.tournaments)],["Journal des points",days.length?days.length+" jours, "+pts+" lignes ("+days[0]+" → "+days[days.length-1]+")":"vide"],["Dates de naissance",count(priv.birth)],["Parties de la base",Object.keys(data).sort().join(", ")]];
+      $("sum").innerHTML="<table><tbody>"+rows.map(function(r){return "<tr><th>"+r[0]+"</th><td>"+String(r[1]).replace(/[<&]/g,function(c){return c==="<"?"&lt;":"&amp;"})+"</td></tr>"}).join("")+"</tbody></table>";
+      $("res").hidden=false;msg("Sauvegarde déchiffrée.","ok");
+    }catch(e){
+      $("res").hidden=true;data=null;
+      msg(e.message==="mdp"?"Mot de passe incorrect, ou fichier abîmé.":(e.message==="format"?"Ce fichier n'est pas une sauvegarde 30m FRANCE.":"Lecture impossible : "+e.message),"ko");
+    }finally{$("go").disabled=false}
+  }
+  $("go").addEventListener("click",run);
+  $("p").addEventListener("keydown",function(e){if(e.key==="Enter")run()});
+  $("dl").addEventListener("click",function(){if(data)save(data,"base-30mfrance-"+date+".json")});
+  $("dlj").addEventListener("click",function(){if(data)save(((data.priv||{}).journal)||{},"journal-points-"+date+".json")});
+})();
+</script>
+</body>
+</html>
