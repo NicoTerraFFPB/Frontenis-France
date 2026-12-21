@@ -56,7 +56,7 @@ SEO_JS = r"""function(){
     var teams=Object.keys(t.teams||{}).map(function(id){var x=t.teams[id];return {p1:x.p1,p2:x.p2,n1:pname(pb,x.p1),n2:pname(pb,x.p2),place:pl?pl[id]:null}});
     return {id:t.id,stage:t.stage,name:t.name||"",place:t.place||"",date:t.date||"",done:!!pl,teams:teams}});
   var ns=[];try{ns=natStandings(natA)}catch(e){}
-  var N={teams:Object.keys(natA.teams||{}).map(function(id){var x=natA.teams[id];return {id:id,name:x.name||"",p1:x.p1||"",p2:x.p2||""}}),
+  var N={teams:Object.keys(natA.teams||{}).map(function(id){var x=natA.teams[id];return {id:id,name:x.name||"",p1:x.p1||"",p2:x.p2||"",pid1:x.pid1||null,pid2:x.pid2||null}}),
     standings:ns.map(function(r){return {name:natName(r.id),j:r.j,pts:r.pts,w:r.w,l:r.l}}),
     days:(natA.days||[]).map(function(d,di){return {label:d.pool===false?"Phase finale":"Journée "+(window.NJ?window.NJ(di):di+1),date:d.date||"",place:d.place||"",addr:d.addr||"",
       ms:(d.ms||[]).map(function(m){var r=(natA.res||{})[m.id]||{},s=natSets(r),w=natWinner(m,r);return {h:m.h||"",a:natName(m.a),b:natName(m.b),st:natStatus(r),w:w===m.a?"a":w===m.b?"b":"",sets:setsTxt(r),f:!!r.f,rv:natReplay(m,di)||""}})}})};

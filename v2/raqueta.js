@@ -89,7 +89,7 @@
     });
     var a = nat && nat.teams ? nat : null;
     if (a) { var res = a.res || {}, nts = a.ts || {}; (a.days || []).forEach(function (day, di) { if (!day) return; (day.ms || []).forEach(function (m, mi) { if (!m) return; var r = res[m.id]; if (!r || r.f) return; var s = natSets(r); if (!s.done) return; var ta = a.teams[m.a], tb = a.teams[m.b]; if (!ta || !tb) return;
-      out.push({ comp: "nat", lab: "National A", t: (nts[m.id] && nts[m.id].s) || dayMs(day.date, m.h) || (di * 1e6 + mi), A: [pid(ta.p1), pid(ta.p2)], B: [pid(tb.p1), pid(tb.p2)], win: s.a > s.b ? "A" : "B" }); }); }); }
+      out.push({ comp: "nat", lab: "National A", t: (nts[m.id] && nts[m.id].s) || dayMs(day.date, m.h) || (di * 1e6 + mi), A: [(ta.pid1||pid(ta.p1)), (ta.pid2||pid(ta.p2))], B: [(tb.pid1||pid(tb.p1)), (tb.pid2||pid(tb.p2))], win: s.a > s.b ? "A" : "B" }); }); }); }
     return out.sort(function (x, y) { return x.t - y.t; });
   }
   function compute() {
@@ -190,7 +190,7 @@
     var cand = function (t, A, B, lab, when, w) { if (A.indexOf(pid) < 0 && B.indexOf(pid) < 0) return; if (t && t < now) return; if (!best || (t || 9e15) < (best.t || 9e15)) best = { t: t, mine: A.indexOf(pid) >= 0 ? A : B, opp: A.indexOf(pid) >= 0 ? B : A, lab: lab, when: when, w: w }; };
     var a = nat && nat.teams ? nat : null;
     if (a) { var res = a.res || {}; (a.days || []).forEach(function (day, di) { if (!day) return; (day.ms || []).forEach(function (m) { if (!m || !m.a || !m.b) return; var r = res[m.id]; if (r && (r.f || natSets(r).done)) return; var ta = a.teams[m.a], tb = a.teams[m.b]; if (!ta || !tb) return;
-      cand(dayMs(day.date, m.h), [pidOf(ta.p1), pidOf(ta.p2)], [pidOf(tb.p1), pidOf(tb.p2)], "National A · " + (ta.name || "") + " – " + (tb.name || ""), (day.date || "") + (m.h ? " · " + m.h.replace(":", " h ") : ""), cfg.wNat); }); }); }
+      cand(dayMs(day.date, m.h), [(ta.pid1||pidOf(ta.p1)), (ta.pid2||pidOf(ta.p2))], [(tb.pid1||pidOf(tb.p1)), (tb.pid2||pidOf(tb.p2))], "National A · " + (ta.name || "") + " – " + (tb.name || ""), (day.date || "") + (m.h ? " · " + m.h.replace(":", " h ") : ""), cfg.wNat); }); }); }
     Object.keys(tours).forEach(function (tid) { var t = tours[tid]; if (!t || !t.teams || !t.pools) return; var base = dayMs(t.date), ord = 0;
       t.pools.forEach(function (p, pi) { if (!p || !p.ids) return; poolMatches(pi, p.ids).forEach(function (x) { ord++; if (validRes((t.m || {})[x.key])) return; var A = t.teams[x.a], B = t.teams[x.b]; if (!A || !B) return;
         cand(base ? base + ord : 0, [A.p1, A.p2], [B.p1, B.p2], (t.name || "Open") + " · poule " + String.fromCharCode(65 + pi), t.date || "", cfg.wOpen); }); }); });

@@ -145,9 +145,11 @@ def page(path, title, desc, body, active="", ld=None):
 players = D["players"]
 by_name = {p["name"]: p for p in players}
 nat_names = set()
+nat_ids = set()
 for t in D["nat"]["teams"]:
     nat_names.update([t["p1"], t["p2"]])
-act = [p for p in players if p["lines"] or p["stages"] or p["up"] or (p.get("nat") or {}).get("team") or p["name"] in nat_names]
+    nat_ids.update([x for x in (t.get("pid1"), t.get("pid2")) if x])
+act = [p for p in players if p["lines"] or p["stages"] or p["up"] or (p.get("nat") or {}).get("team") or p["name"] in nat_names or p["id"] in nat_ids]
 slugs, seen = {}, {}
 for p in sorted(act, key=lambda p: p["id"]):
     s = slug(p["name"])
@@ -277,7 +279,7 @@ if N["teams"]:
         b.append('<section><h2>Classement</h2><table><thead><tr><th>#</th><th>Équipe</th><th class="n">J</th><th class="n">V</th><th class="n">D</th><th class="n">Pts</th></tr></thead><tbody>%s</tbody></table></section>' % "".join(
             '<tr><td>%d</td><td>%s</td><td class="n">%s</td><td class="n">%s</td><td class="n">%s</td><td class="n pt">%s</td></tr>' % (i + 1, e(r["name"]), r["j"], r["w"], r["l"], r["pts"]) for i, r in enumerate(N["standings"])))
     b.append('<section><h2>Les équipes</h2><ul class="l">%s</ul></section>' % "".join(
-        '<li><div class="tx"><b>%s</b><small>%s · %s</small></div></li>' % (e(t["name"]), plink(name=t["p1"]), plink(name=t["p2"])) for t in N["teams"]))
+        '<li><div class="tx"><b>%s</b><small>%s · %s</small></div></li>' % (e(t["name"]), plink(t.get("pid1"), t["p1"]), plink(t.get("pid2"), t["p2"])) for t in N["teams"]))
     for d in N["days"]:
         if not d["ms"]:
             continue

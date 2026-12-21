@@ -120,7 +120,7 @@ function collect(d){
     (nat.days||[]).forEach(function(day,di){if(!day)return;(day.ms||[]).forEach(function(m,mi){if(!m)return;var r=res[m.id];if(!r||r.f)return;var s=natSets(r);if(!s.done)return;
       var ta=nat.teams[m.a],tb=nat.teams[m.b];if(!ta||!tb)return;
       var sc=[1,2,3].filter(function(i){return r["a"+i]!=null&&r["a"+i]!==""}).map(function(i){return r["a"+i]+"-"+r["b"+i]}).join(" · ");
-      games.push({comp:"nat",lab:"National A · journée "+njLab(nat.days,di),what:(ta.name||"")+" – "+(tb.name||""),t:(nts[m.id]&&nts[m.id].s)||dayMs(day.date,m.h)||(di*1e6+mi),A:[pid(ta.p1),pid(ta.p2)],B:[pid(tb.p1),pid(tb.p2)],win:s.a>s.b?"A":"B",score:sc})})})}
+      games.push({comp:"nat",lab:"National A · journée "+njLab(nat.days,di),what:(ta.name||"")+" – "+(tb.name||""),t:(nts[m.id]&&nts[m.id].s)||dayMs(day.date,m.h)||(di*1e6+mi),A:[(ta.pid1||pid(ta.p1)),(ta.pid2||pid(ta.p2))],B:[(tb.pid1||pid(tb.p1)),(tb.pid2||pid(tb.p2))],win:s.a>s.b?"A":"B",score:sc})})})}
   games.sort(function(x,y){return x.t-y.t});
   return games}
 
