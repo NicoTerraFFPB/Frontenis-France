@@ -27,10 +27,12 @@ table{border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:left;p
   <h1>Ouvrir une sauvegarde</h1>
   <p>Chaque nuit, une copie chiffrée de toute la base (journal des points, comptes, inscriptions, dates de naissance…) est enregistrée sur GitHub. Cette page la déchiffre <b>dans ton navigateur</b> : le fichier et le mot de passe ne partent nulle part.</p>
   <div class="card">
-    <h2>1. Le fichier</h2>
-    <div class="row"><a class="btn alt" href="https://github.com/NicoTerraFFPB/Frontenis-France/raw/main/sauvegarde-firebase/prive.enc.json" download>Télécharger la dernière sauvegarde</a></div>
-    <p>Pour une sauvegarde plus ancienne : l'historique du fichier <code>sauvegarde-firebase/prive.enc.json</code> sur GitHub (une version par nuit).</p>
-    <label>Fichier prive.enc.json<input type="file" id="f" accept=".json,application/json"></label>
+    <h2>1. La sauvegarde</h2>
+    <p id="last">Recherche de la dernière sauvegarde…</p>
+    <details><summary>Ouvrir une sauvegarde plus ancienne</summary>
+      <p style="margin-top:8px">Sur GitHub, ouvre l'historique du fichier <code>sauvegarde-firebase/prive.enc.json</code> (une version par nuit), télécharge la version voulue, puis choisis-la ici.</p>
+      <label style="margin-top:8px">Fichier prive.enc.json<input type="file" id="f" accept=".json,application/json"></label>
+    </details>
   </div>
   <div class="card">
     <h2>2. Le mot de passe</h2>
@@ -51,14 +53,20 @@ table{border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:left;p
   function b64(s){var b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
   function msg(t,c){var m=$("msg");m.textContent=t;m.className=c||""}
   function save(obj,name){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(obj,null,1)],{type:"application/json"}));a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500)}
+  function when(d){var x=new Date(String(d||"").replace("Z",":00Z"));return isNaN(x)?String(d||"?"):x.toLocaleString("fr-FR",{weekday:"long",day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"})}
   function count(o){return o&&typeof o==="object"?Object.keys(o).length:0}
+  var lastTxt=null;
+  fetch("/sauvegarde-firebase/prive.enc.json?t="+Date.now(),{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){
+    lastTxt=t;var d="";try{d=when(JSON.parse(t).date)}catch(e){}
+    $("last").innerHTML="Dernière sauvegarde trouvée : <b>"+(d||"date inconnue")+"</b>. Elle est déjà chargée : passe à l'étape 2.";
+  }).catch(function(){$("last").textContent="Dernière sauvegarde introuvable sur le site. Choisis un fichier ci-dessous."});
   async function run(){
     var file=$("f").files[0],pw=$("p").value;
-    if(!file){msg("Choisis d'abord le fichier prive.enc.json.","ko");return}
+    if(!file&&!lastTxt){msg("Aucune sauvegarde chargée : choisis le fichier prive.enc.json.","ko");return}
     if(!pw){msg("Saisis le mot de passe.","ko");return}
     $("go").disabled=true;msg("Déchiffrement en cours (quelques secondes)…");
     try{
-      var f=JSON.parse(await file.text());
+      var f=JSON.parse(file?await file.text():lastTxt);
       if(f.format!=="30m-sauvegarde-v1")throw new Error("format");
       var k0=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]);
       var key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:b64(f.sel),iterations:f.iter,hash:"SHA-256"},k0,{name:"AES-GCM",length:256},false,["decrypt"]);
@@ -69,7 +77,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:left;p
       data=JSON.parse(txt);date=String(f.date||"").slice(0,10);
       var pub=data.pub||{},priv=data.priv||{},jr=priv.journal||{},days=Object.keys(jr).sort(),pts=0;
       days.forEach(function(d){pts+=count(jr[d])});
-      var rows=[["Sauvegarde du",String(f.date||"?").replace("T"," à ").replace("Z"," (UTC)")],["Joueurs",count(pub.players)],["Comptes joueurs",count(data.users)],["Étapes du Circuit Open",count(pub.tournaments)],["Journal des points",days.length?days.length+" jours, "+pts+" lignes ("+days[0]+" → "+days[days.length-1]+")":"vide"],["Dates de naissance",count(priv.birth)],["Parties de la base",Object.keys(data).sort().join(", ")]];
+      var rows=[["Sauvegarde du",when(f.date)],["Joueurs",count(pub.players)],["Comptes joueurs",count(data.users)],["Étapes du Circuit Open",count(pub.tournaments)],["Journal des points",days.length?days.length+" jours, "+pts+" lignes ("+days[0]+" → "+days[days.length-1]+")":"vide"],["Dates de naissance",count(priv.birth)],["Parties de la base",Object.keys(data).sort().join(", ")]];
       $("sum").innerHTML="<table><tbody>"+rows.map(function(r){return "<tr><th>"+r[0]+"</th><td>"+String(r[1]).replace(/[<&]/g,function(c){return c==="<"?"&lt;":"&amp;"})+"</td></tr>"}).join("")+"</tbody></table>";
       $("res").hidden=false;msg("Sauvegarde déchiffrée.","ok");
     }catch(e){
