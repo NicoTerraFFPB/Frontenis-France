@@ -59,19 +59,21 @@
   function flags(p) { var a = []; if (p.f === "e") a.push("début estimé"); if (p.f === "r") a.push("balle remise"); if (p.g > ARRET) a.push(p.ga - p.g < 2 ? "départ trop tôt ? (rien pendant " + Math.round(p.g) + " s)" : "arrêt possible vers " + dur(Math.max(0, p.ga - p.g))); return a; }
   function pts(all) {
     var out = [];
-    Object.keys(DAYS || {}).sort().forEach(function (d) { var D = DAYS[d], C = D.comp || "nat"; if (!all && ((comp && C !== comp) || (day && (C === "open" ? D.tid : d) !== day))) return; var P = D.pts || {}; Object.keys(P).forEach(function (c) {
+    Object.keys(DAYS || {}).sort().forEach(function (d) { var D = DAYS[d], C = D.comp || "nat"; if (all !== "vid" && aside(d) && (all || comp !== "open")) return; if (!all && ((comp && C !== comp) || (day && (C === "open" ? D.tid : d) !== day))) return; var P = D.pts || {}; Object.keys(P).forEach(function (c) {
       var p = P[c], k = CTL[c], x = { c: c, day: d, comp: C, fn: p.fn || c, ver: !!p.v, m: C === "open" ? D.tid + ":" + p.m : p.m, s: p.s, k: p.k, t: p.t, d: p.d, d0: p.d, w: p.w || "", mg: p.mg == null ? 3 : p.mg, why: flags(p), ctl: k ? k.v : "" };
       if (k && k.v === "debut") { x.d = Math.max(1, p.d - (+k.x || 0)); x.t = p.t + (+k.x || 0) * 1000; }
       x.ok = k ? k.v !== "non" : !x.why.length;
       out.push(x); }); });
     return out.sort(function (a, b) { return a.t - b.t; });
   }
+  /* étape sans table de marque : montrée sous Open, mais hors TCC, fiches joueurs et contrôle tant que l'admin ne la compte pas (priv/ech/<jour>/on) */
+  function aside(d) { var D = DAYS[d] || {}, P = D.pts || {}; return D.comp === "open" && !D.on && !Object.keys(P).some(function (c) { return P[c].w; }); }
   function good(all) { return pts(all).filter(function (x) { return x.ok; }); }
-  function todo() { return pts(true).filter(function (x) { return x.d0 >= LONG && !x.ctl && !x.ver; }).sort(function (a, b) { return b.d0 - a.d0; }); }
+  function todo() { return pts(true).filter(function (x) { return x.d0 >= LONG && x.why.length && !x.ctl && !x.ver; }).sort(function (a, b) { return b.d0 - a.d0; }); }
   var CAT = [["Moins de 10 s", 0, 10], ["10 à 30 s", 10, 30], ["30 s à 1 min", 30, 60], ["Plus d'1 min", 60, 1e9]];
   function inC(l, c) { return l.filter(function (x) { return x.d >= c[1] && x.d < c[2]; }); }
   function tile(b, s) { return '<div class="ech-c"><b>' + b + "</b><span>" + s + "</span></div>"; }
-  function badge(x) { return x.d >= LONG ? x.ctl || x.ver ? '<span class="ech-b ok">Contrôlé</span>' : '<span class="ech-b">À contrôler</span>' : ""; }
+  function badge(x) { return x.d >= LONG && (x.ctl || x.ver) ? '<span class="ech-b ok">Contrôlé</span>' : ""; }
   function won(l) { return l.filter(function (x) { return x.w; }); }
   function tcc(x) { return comp ? "" : (x.comp === "open" ? "Open · " : x.comp === "natb" ? "National B · " : "National A · "); }
   function ptx(x) { return x.w ? ", point " + team(x.m, x.w).s : ""; }
@@ -131,10 +133,10 @@
   function vCtl() {
     var T = todo(), D = pts(true).filter(function (x) { return x.d0 >= LONG && (x.ctl || x.ver); }).sort(function (a, b) { return b.d0 - a.d0; }), L = filt === "todo" ? T : D, nf = Object.keys(files).length;
     var c = L.filter(function (x) { return x.c === cur; })[0] || L[0]; cur = c ? c.c : ""; curF = c ? c.fn : "";
-    var h = '<div class="ech-c"><h3>Échanges de plus d\'1 min</h3><p class="ech-n">Lis chaque clip et dis si c\'est bien un seul échange. Les stats se mettent à jour tout de suite.</p>' +
+    var h = '<div class="ech-c"><h3>Échanges de plus d\'1 min avec une alerte</h3><p class="ech-n">Début estimé, balle remise ou silence de plus de 5 s : ces points ne comptent pas dans les stats tant que tu ne les as pas contrôlés. Les autres n\'ont pas d\'alerte et comptent déjà.</p>' +
       '<div class="ech-row"><button type="button" class="ech-btn" data-ech-f="todo" aria-pressed="' + (filt === "todo") + '">À contrôler · ' + T.length + '</button><button type="button" class="ech-btn" data-ech-f="done" aria-pressed="' + (filt === "done") + '">Contrôlés · ' + D.length + "</button>" +
       '<label class="ech-btn">' + (nf ? nv("clip", nf) + " ouvert" + (nf > 1 ? "s" : "") : "Ouvrir le dossier des clips") + '<input type="file" data-ech-dir webkitdirectory multiple accept="video/mp4"></label></div></div>';
-    if (!c) return h + '<p class="ech-n">' + (filt === "todo" ? "Tout est contrôlé." : "Rien de contrôlé pour l'instant.") + "</p>";
+    if (!c) return h + '<p class="ech-n">' + (filt === "todo" ? "Plus aucune alerte à contrôler." : "Rien de contrôlé pour l'instant.") + "</p>";
     var f = files[c.fn + ".mp4"], A = team(c.m, "a").s, B = team(c.m, "b").s;
     h += '<div class="ech-ctl"><div class="ech-c"><b class="ech-big">' + dur(c.d0) + "</b><small>" + esc((c.comp === "open" ? "Open · " : "National A · ") + A + " – " + B + (c.comp === "open" ? "" : ", manche " + c.s) + ", point " + c.k + " de la partie" + (c.w ? ", gagné par " + team(c.m, c.w).s : "")) + "</small>" +
       (c.why.length ? '<p class="ech-w">Signalé : ' + esc(c.why.join(", ")) + "</p>" : '<p class="ech-n">' + (c.ver ? "Déjà vérifié par toi au découpage." : "Aucun arrêt détecté au son.") + "</p>") +
@@ -146,7 +148,7 @@
   }
   /* recalage d'une vidéo : l'heure de lancement publique (nat/a/vd) est corrigée, les replays et chapitres du site suivent */
   function vCale() {
-    var seen = {}, h = ""; pts(true).forEach(function (x) { var r = vidOf(x); if (!r) return; var k = r.key; if (!seen[k]) seen[k] = { r: r, l: [] }; seen[k].l.push(x); });
+    var seen = {}, h = ""; pts("vid").forEach(function (x) { var r = vidOf(x); if (!r) return; var k = r.key; if (!seen[k]) seen[k] = { r: r, l: [] }; seen[k].l.push(x); });
     Object.keys(seen).forEach(function (k) { var o = seen[k], x = best(o.l.filter(function (q) { return q.ok && (q.ctl === "ok" || q.d >= 40) && q.s === 1; })) || o.l[0], r = vidOf(x), T = [team(x.m, "a").s, team(x.m, "b").s];
       var sc = [0, 0]; o.l.forEach(function (q) { if (q.m === x.m && q.s === x.s && q.k < x.k) sc[q.w === "a" ? 0 : 1]++; });
       h += '<div class="ech-c"><h3>' + esc((DAYS[x.day].lab || x.day) + " · " + T[0] + " – " + T[1]) + '</h3><p class="ech-n">Vidéo lancée à ' + esc(r.v.s) + ". Repère : l'échange de " + dur(x.d) + (x.w ? ", manche " + x.s + ", quand le score filmé est " + sc.join("-") : ", " + x.k + "e échange de la partie") + ". Il devrait commencer à <b>" + clock(r.t) + "</b> sur YouTube.</p>" + yt(x, "Vérifier sur YouTube") +
@@ -190,7 +192,11 @@
     if (comp === "open") sub = Object.keys(tours).map(function (k) { return [k, tours[k]]; }).filter(function (x) { return x[1] && x[1].stage; }).sort(function (a, b) { return a[1].stage - b[1].stage; }).map(function (x) { return [x[0], "Étape " + x[1].stage + (x[1].place ? " · " + x[1].place.split(" ")[0] : "")]; });
     else if (comp) sub = ds.filter(function (d) { return (DAYS[d].comp || "nat") === comp; }).map(function (d) { return [d, DAYS[d].lab || d]; });
     return '<div class="ech-cp" role="group" aria-label="Compétition">' + COMPS.map(function (c) { return '<button type="button" data-ech-cp="' + c[0] + '" aria-pressed="' + (c[0] === comp) + '" aria-label="' + (c[0] ? c[1] : "Toutes compétitions confondues") + '" title="' + (c[0] ? c[1] : "Toutes compétitions confondues") + '">' + (c[0] && L[c[0]] ? '<img alt="" src="' + L[c[0]] + '">' : "<b>" + c[1] + "</b>") + "</button>"; }).join("") + "</div>" +
-      (sub.length ? '<div class="ech-row ech-days">' + [["", comp === "open" ? "Toutes les étapes" : "Toutes les journées"]].concat(sub).map(function (d) { return '<button type="button" class="ech-btn" data-ech-d="' + d[0] + '" aria-pressed="' + (d[0] === day) + '">' + esc(d[1]) + "</button>"; }).join("") + "</div>" : "");
+      (sub.length ? '<div class="ech-row ech-days">' + [["", comp === "open" ? "Toutes les étapes" : "Toutes les journées"]].concat(sub).map(function (d) { return '<button type="button" class="ech-btn" data-ech-d="' + d[0] + '" aria-pressed="' + (d[0] === day) + '">' + esc(d[1]) + "</button>"; }).join("") + "</div>" : "") + cote();
+  }
+  function cote() {
+    if (comp !== "open") return ""; return Object.keys(DAYS).filter(function (d) { var D = DAYS[d]; return D.comp === "open" && (!day || D.tid === day) && (aside(d) || D.on); }).map(function (d) { var D = DAYS[d], off = aside(d);
+      return '<div class="ech-c ech-cote"><p class="ech-n">' + esc(D.lab) + " : " + (off ? "mise de côté. Elle ne compte ni dans TCC ni dans les fiches joueurs (découpage sans table de marque, un peu moins sûr)." : "comptée dans TCC et dans les fiches joueurs.") + '</p><button type="button" class="ech-btn" data-ech-on="' + d + '">' + (off ? "Compter cette étape" : "Mettre de côté") + "</button></div>"; }).join("");
   }
   function html() {
     if (err) return '<div class="ech-c"><h3>Données illisibles</h3><p class="ech-n">' + esc(err) + '</p><button type="button" class="ech-btn" data-ech-re>Réessayer</button></div>';
@@ -226,14 +232,17 @@
   document.addEventListener("click", function (e) {
     var go = e.target.closest && e.target.closest("[data-ech-go]"); if (go) { V = "joueur"; comp = day = ""; J = go.dataset.echGo; return; }
     var b = e.target.closest && e.target.closest("#ecRoot button"); if (!b) return; var d = b.dataset, L;
-    if (d.echT) { V = d.echT; draw(true); } else if (d.echD != null) { day = d.echD; draw(true); } else if (d.echCp != null) { comp = d.echCp; day = ""; draw(true); } else if (d.echF) { filt = d.echF; cur = ""; draw(true); } else if (d.echC) { cur = d.echC; draw(true); } else if (d.echRe != null) { lastH = ""; load(); }
+    if (d.echT) { V = d.echT; draw(true); } else if (d.echD != null) { day = d.echD; draw(true); } else if (d.echOn) {
+      var on = !DAYS[d.echOn].on; DAYS[d.echOn].on = on; draw(true);
+      F.rest("PUT", "priv/ech/" + d.echOn + "/on", on).catch(function (e3) { DAYS[d.echOn].on = !on; draw(true); toast("Pas enregistré : " + e3.message); });
+    } else if (d.echCp != null) { comp = d.echCp; day = ""; draw(true); } else if (d.echF) { filt = d.echF; cur = ""; draw(true); } else if (d.echC) { cur = d.echC; draw(true); } else if (d.echRe != null) { lastH = ""; load(); }
     else if (d.echV != null) {
       L = pts(true).filter(function (x) { return x.c === cur; })[0]; if (!L) return;
       var v = d.echV ? { v: d.echV, at: Date.now() } : null;
       if (d.echV === "debut") { var x = Math.round((vid ? vid.currentTime : 0) - L.mg); if (x < 1 || x >= L.d0) { toast("Mets d'abord la vidéo sur pause au vrai début de l'échange."); return; } v.x = x; }
       var T = filt === "todo" ? todo() : [], i = T.map(function (x) { return x.c; }).indexOf(cur), nx = T[i + 1] || T[i - 1], c = cur; if (filt === "todo") cur = nx ? nx.c : ""; save(c, v);
     } else if (d.echCale) {
-      var x2 = pts(true).filter(function (q) { return q.c === d.echCale; })[0], r = x2 && vidOf(x2), inp = document.querySelector('[data-ech-ct="' + d.echCale + '"]'), s = sec(inp && inp.value);
+      var x2 = pts("vid").filter(function (q) { return q.c === d.echCale; })[0], r = x2 && vidOf(x2), inp = document.querySelector('[data-ech-ct="' + d.echCale + '"]'), s = sec(inp && inp.value);
       if (!r || !inp.value || isNaN(s)) { toast("Écris l'heure sous la forme 2:11:05."); return; }
       var ns = hms(x2.t) - s; if (ns < 0 || Math.abs(ns - sec(r.v.s)) > 1800) { toast("Plus de 30 minutes d'écart : vérifie l'heure."); return; }
       var hv = clock(ns), fix = r.set || function (h) { r.v.s = h; }; b.disabled = true;
@@ -258,7 +267,7 @@
     ".ech-b{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:#4A3A08;color:#FFEB7A;vertical-align:2px}.ech-b.ok{background:#0F4A2A;color:#8FF0B8}.ech-sc{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center}.ech-sc>:last-child{text-align:right}.ech-sc b{font-size:19px}.ech-sets{font-size:21px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums}.ech-k{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}.ech-k.a{background:#4C8DFF}.ech-k.b{background:#FF5A66}.ech-lg{display:flex;gap:6px 16px;flex-wrap:wrap;margin:10px 0 0;color:#A9B8D0;font-size:13px}.ech-film{overflow-x:auto}.ech-film svg{display:block;width:100%;min-width:680px;height:auto}.ech-pl{display:flex;gap:16px;align-items:center;margin:0 0 16px}.ech-pl img,.ech-pl .i{width:76px;height:76px;border-radius:50%;object-fit:cover;background:#26405F;display:grid;place-items:center;font-size:28px;font-weight:800;flex:none}.ech-nm,.ech-big{font-size:25px;font-weight:800;line-height:1.15}" +
     ".ech-ctl{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:14px;align-items:start}.ech-ctl video{display:block;width:100%;aspect-ratio:16/9;background:#000;border-radius:12px;margin:10px 0 4px}.ech-nov{display:grid;place-items:center;text-align:center;min-height:130px;border:1px dashed rgba(255,255,255,.3);border-radius:12px;padding:16px;margin:10px 0 4px;color:#C9D4E6}.ech-list{max-height:640px;overflow-y:auto;padding:8px}.ech-list button{display:grid;grid-template-columns:86px 1fr;gap:8px;width:100%;text-align:left;background:none;border:0;border-radius:10px;color:#fff;font:14px/1.35 inherit;font-family:inherit;padding:10px;min-height:44px;cursor:pointer}.ech-list button[aria-current]{background:rgba(255,255,255,.16)}.ech-list em{display:block;color:#FFEB7A;font-style:normal;font-size:12px}.ech-lb{font-size:14px;color:#C9D4E6}.ech-lb input{margin:6px 0 0;width:170px;display:block}.ech-foot{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:20px}.ech-adm{font-size:13px;color:#A9B8D0}.ech-toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#fff;color:#0A1424;font:600 15px/1.35 system-ui,sans-serif;padding:12px 18px;border-radius:14px;z-index:9999;max-width:88vw}" +
     "#ecRoot .rqr-page{display:flex;flex-direction:column;gap:14px;padding:0;max-width:none}#ecRoot .rqr-hero{display:none}#ecRoot .rqr-sec{background:rgba(120,150,200,.13)!important;border-radius:18px;margin:0!important;padding:18px}#ecRoot .rqr-sec:last-child{order:-1}#ecRoot .rqr-sec h2{font-size:22px!important;margin:0 0 12px}#ecRoot .rqr-steps>div{background:rgba(0,0,0,.22)!important}#ecRoot .rqr-steps b{color:#fff!important}" +
-    ".ech-cp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 12px}.ech-cp button{display:grid;place-items:center;height:62px;padding:8px 12px;border-radius:16px;background:rgba(255,255,255,.06);border:2px solid transparent;color:#fff;font-family:inherit;cursor:pointer}.ech-cp button[aria-pressed=true]{background:rgba(255,255,255,.14);border-color:#fff}.ech-cp b{font-size:22px;font-weight:900;font-style:italic}.ech-cp img{display:block;max-width:100%;height:36px;object-fit:contain}.ech-days .ech-btn{white-space:nowrap}.ech-wide .ech-r{grid-template-columns:minmax(104px,190px) 1fr auto}@media(max-width:560px){.ech-cp{gap:6px}.ech-cp button{padding:6px;height:54px}.ech-cp img{height:26px}.ech-cp b{font-size:18px}.ech-wide .ech-r{grid-template-columns:130px 1fr auto}.ech-days{flex-wrap:nowrap;overflow-x:auto;padding:2px}.ech-days .ech-btn{flex:none}}.ech-fc{margin:12px 0 0;color:#fff}.ech-fh{display:block;margin:0 0 8px}.ech-fc .ech-fh+.ech-r{border:0}.ech-fl>div{color:#C9D4E6}.ech-fl b{color:#fff}@media(max-width:560px){.ech-fc .ech-fl{grid-template-columns:1fr auto}.ech-fc .ech-fl>span{grid-column:1/-1}}" +
+    ".ech-cote{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}.ech-cote .ech-n{margin:0;flex:1 1 260px}.ech-cp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 12px}.ech-cp button{display:grid;place-items:center;height:62px;padding:8px 12px;border-radius:16px;background:rgba(255,255,255,.06);border:2px solid transparent;color:#fff;font-family:inherit;cursor:pointer}.ech-cp button[aria-pressed=true]{background:rgba(255,255,255,.14);border-color:#fff}.ech-cp b{font-size:22px;font-weight:900;font-style:italic}.ech-cp img{display:block;max-width:100%;height:36px;object-fit:contain}.ech-days .ech-btn{white-space:nowrap}.ech-wide .ech-r{grid-template-columns:minmax(104px,190px) 1fr auto}@media(max-width:560px){.ech-cp{gap:6px}.ech-cp button{padding:6px;height:54px}.ech-cp img{height:26px}.ech-cp b{font-size:18px}.ech-wide .ech-r{grid-template-columns:130px 1fr auto}.ech-days{flex-wrap:nowrap;overflow-x:auto;padding:2px}.ech-days .ech-btn{flex:none}}.ech-fc{margin:12px 0 0;color:#fff}.ech-fh{display:block;margin:0 0 8px}.ech-fc .ech-fh+.ech-r{border:0}.ech-fl>div{color:#C9D4E6}.ech-fl b{color:#fff}@media(max-width:560px){.ech-fc .ech-fl{grid-template-columns:1fr auto}.ech-fc .ech-fl>span{grid-column:1/-1}}" +
     "@media(max-width:800px){.ech-ctl{grid-template-columns:1fr}.ech-list{max-height:320px}}@media(max-width:560px){.ech-g{gap:8px}.ech-g .ech-c{padding:12px}.ech-g span{font-size:12px}.ech-c{padding:15px}.ech-r{grid-template-columns:92px 1fr auto;gap:9px}.ech-t{grid-template-columns:18px 1fr auto}}";
   document.head.appendChild(st);
   F.db.collection("players").onSnapshot(function (sn) { var o = {}; sn.docs.forEach(function (d) { o[d.id] = d.data() || {}; }); players = o; draw(); });
