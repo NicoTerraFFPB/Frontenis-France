@@ -1,6 +1,9 @@
 /* =====================================================================
-   30m FRANCE · Durée des échanges (admin seul pour l'instant)
-   Chargé par fb.js quand l'admin est connecté. Page #echanges (rubrique Stats).
+   30m FRANCE · Durée des échanges
+   Page #echanges (rubrique Stats), bloc des fiches joueurs, du Club 30 et du mode duel.
+   Visiteur : lit pub/ech, une copie avec les seuls points comptés, écrite par la session de l'admin (publier()) :
+     pub/ech/<AAAA-MM-JJ>   = { lab, comp, tid, jour, t0 : 1er point (ms), n:{ <partie> : points filmés }, p:{ <partie> : "manche.n°.secondes depuis t0.durée.a|b,…" } }
+   Admin : données complètes, onglets « À contrôler » et « Caler les vidéos », import.
    Données privées, jamais dans le dépôt public :
      priv/ech/<AAAA-MM-JJ>  = { lab, comp:"nat"|"natb"|"open", tid : étape et jour : "Samedi"|"Dimanche" (Open), pts:{ <clip> : {
          m : id de la partie, s : manche, k : n° du point, t : début (ms), d : durée (s), fn : nom du fichier s'il diffère, v : 1 si déjà vérifié au découpage,
@@ -14,7 +17,7 @@
   "use strict";
   var F = W.M30FB; if (!F || W.ECH) return;
   var ARRET = 5, LONG = 60;
-  var DAYS = null, CTL = {}, nat = null, tours = {}, players = {}, comp = "", err = "", files = {}, V = "bilan", M = "", J = "", cur = "", curF = "", filt = "todo", day = "";
+  var ADM = false, DAYS = null, CTL = {}, nat = null, tours = {}, players = {}, comp = "", err = "", files = {}, V = "bilan", M = "", J = "", cur = "", curF = "", filt = "todo", day = "";
   var COMPS = [["", "TCC"], ["open", "Circuit Open"], ["nat", "National A"], ["natb", "National B"]];
   function $(s) { return document.querySelector(s); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -55,7 +58,9 @@
     o = matchOf(x.m); if (!o) return null; vids(o.di).forEach(function (q) { if (sec(q.s) <= h) r = q; });
     return r ? { v: r, key: "n" + o.di + r.p, path: "pub/nat/a/vd/d" + o.di + "/" + (r.p ? "pv/i" + r.p.slice(3) + "/s" : "s"), set: function (hv) { var w = nat.vd["d" + o.di]; if (r.p) w.pv[+r.p.slice(3)].s = hv; else w.s = hv; }, t: h - sec(r.s) } : null;
   }
-  function yt(x, lab, cls) { var r = vidOf(x); if (!r) return ""; var id = (/(?:live\/|v=|youtu\.be\/)([A-Za-z0-9_-]{11})/.exec(r.v.u) || [])[1]; if (!id) return ""; return '<a class="ech-yt' + (cls || "") + '" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=' + id + "&t=" + Math.max(0, r.t - 4) + 's">▶ ' + esc(lab || "Revoir l'échange") + "</a>"; }
+  /* 2e vidéo du 19 déc. : heure de lancement connue comme fausse ; pas de lien pour les visiteurs tant qu'elle n'est pas recalée */
+  function faux(v) { return /mcq6op3Gcmk/.test(v.u) && v.s === "14:24:07"; }
+  function yt(x, lab, cls) { var r = vidOf(x); if (!r || (!ADM && faux(r.v))) return ""; var id = (/(?:live\/|v=|youtu\.be\/)([A-Za-z0-9_-]{11})/.exec(r.v.u) || [])[1]; if (!id) return ""; return '<a class="ech-yt' + (cls || "") + '" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=' + id + "&t=" + Math.max(0, r.t - 4) + 's">▶ ' + esc(lab || "Revoir l'échange") + "</a>"; }
 
   /* ---------- points, contrôle ---------- */
   function flags(p) { var a = []; if (p.f === "e") a.push("début estimé"); if (p.f === "r") a.push("balle remise"); if (p.g > ARRET) a.push(p.ga - p.g < 2 ? "départ trop tôt ? (rien pendant " + Math.round(p.g) + " s)" : "arrêt possible vers " + dur(Math.max(0, p.ga - p.g))); return a; }
@@ -78,29 +83,42 @@
     if (p.g > ARRET) o.push(p.ga - p.g < 2 ? "Départ trop tôt : on n'entend aucune frappe pendant les " + Math.round(p.g) + " premières secondes." : "Arrêt possible : on n'entend aucune frappe pendant " + Math.round(p.g) + " s, à partir de " + dur(Math.max(0, p.ga - p.g)) + ".");
     return o;
   }
+  /* copie publique : points comptés seulement, sans alertes ni contrôles */
+  function pubSet() {
+    var o = {}; good(true).forEach(function (x) { var D = DAYS[x.day], e = o[x.day], m = D.comp === "open" ? x.m.slice(x.m.indexOf(":") + 1) : x.m;
+      if (!e) { e = o[x.day] = { lab: D.lab || x.day, comp: x.comp, t0: x.t, n: {}, p: {} }; if (D.tid) e.tid = D.tid; if (D.jour) e.jour = D.jour; Object.keys(D.pts).forEach(function (c) { var q = D.pts[c].m; e.n[q] = (e.n[q] || 0) + 1; }); }
+      e.p[m] = (e.p[m] ? e.p[m] + "," : "") + [x.s, x.k, Math.round((x.t - e.t0) / 1000), x.d, x.w].join("."); }); return o;
+  }
+  function pubLire(o) { var D = {}; Object.keys(o || {}).forEach(function (d) { var e = o[d], P = {}; Object.keys(e.p || {}).forEach(function (m) { String(e.p[m]).split(",").forEach(function (q) { var a = q.split("."); P[m + "_" + a[1]] = { m: m, s: +a[0], k: +a[1], t: e.t0 + a[2] * 1000, d: +a[3], w: a[4] || "", f: "", g: 0 }; }); }); D[d] = { lab: e.lab, comp: e.comp, tid: e.tid, jour: e.jour, on: true, n: e.n || {}, pts: P }; }); return D; }
+  function tri(v) { return v && typeof v === "object" ? "{" + Object.keys(v).sort().map(function (k) { return k + ":" + tri(v[k]); }).join() + "}" : String(v); }
+  var pt = 0;
+  function publier() { if (!ADM) return; clearTimeout(pt); pt = setTimeout(function () { if (!DAYS || !Object.keys(DAYS).length) return; var o = pubSet();
+    F.readPath("pub/ech").then(function (v) { if (tri(F.dec(v) || {}) !== tri(o)) return F.rest("PUT", "pub/ech", F.enc(o)); }).catch(function (e) { if (W.console) console.error(e); toast("Stats des visiteurs pas mises à jour : " + e.message); }); }, 1200); }
+  /* points filmés (visiteur : compte publié) */
+  function filmes(l) { if (ADM) return pts().filter(function (x) { return !l || x.m === l; }).length; var n = 0; Object.keys(DAYS).forEach(function (d) { var D = DAYS[d]; if ((comp && D.comp !== comp) || (day && (D.comp === "open" ? D.tid : d) !== day)) return; Object.keys(D.n).forEach(function (m) { if (!l || l === (D.comp === "open" ? D.tid + ":" + m : m)) n += D.n[m]; }); }); return n; }
   function good(all) { return pts(all).filter(function (x) { return x.ok; }); }
   /* points non comptés, pas encore contrôlés ; k : "todo" = plus d'1 min, "court" = moins, rien = tous */
   function todo(k) { return pts(true).filter(function (x) { return (!k || (k === "court") === (x.d0 < LONG)) && x.why.length && !x.ctl && !x.ver; }).sort(function (a, b) { return b.d0 - a.d0; }); }
   var CAT = [["Moins de 10 s", 0, 10], ["10 à 30 s", 10, 30], ["30 s à 1 min", 30, 60], ["Plus d'1 min", 60, 1e9]];
   function inC(l, c) { return l.filter(function (x) { return x.d >= c[1] && x.d < c[2]; }); }
   function tile(b, s) { return '<div class="ech-c"><b>' + b + "</b><span>" + s + "</span></div>"; }
-  function badge(x) { return x.d >= LONG && (x.ctl || x.ver) ? '<span class="ech-b ok">Contrôlé</span>' : ""; }
+  function badge(x) { return ADM && x.d >= LONG && (x.ctl || x.ver) ? '<span class="ech-b ok">Contrôlé</span>' : ""; }
   function won(l) { return l.filter(function (x) { return x.w; }); }
   function tcc(x) { return comp ? "" : (x.comp === "open" ? "Open · " : x.comp === "natb" ? "National B · " : "National A · "); }
   function ptx(x) { return x.w ? ", point " + team(x.m, x.w).s : ""; }
   function mids(l) { var o = []; l.forEach(function (x) { if (o.indexOf(x.m) < 0) o.push(x.m); }); return o; }
-  function note(l) { var n = pts().filter(function (x) { return !l || x.m === l; }), g = n.filter(function (x) { return x.ok; }).length; return '<p class="ech-n">Calculé sur ' + g + " échanges sur les " + n.length + " filmés." + (n.length > g ? " " + (n.length - g) + " écartés : début estimé, balle remise ou arrêt possible." : "") + "</p>"; }
+  function note(l) { var n = filmes(l), g = good().filter(function (x) { return !l || x.m === l; }).length; return '<p class="ech-n">Calculé sur ' + g + " échanges sur les " + n + " filmés." + (n > g ? " " + (n - g) + (ADM ? " écartés : début estimé, balle remise ou arrêt possible." : " écartés, car leur début n'est pas assez net sur la vidéo.") : "") + "</p>"; }
 
   /* ---------- vues ---------- */
   function vBilan() {
     var l = good(); if (!l.length) return vide();
-    var top = l.slice().sort(function (a, b) { return b.d - a.d; }).slice(0, 5), T = {}, NC = { open: "Circuit Open", nat: "National A", natb: "National B" };
+    var top = l.slice().sort(function (a, b) { return b.d - a.d; }).slice(0, 5), T = {}, NC = { open: "Circuit Open", nat: "National A", natb: "National B" }, parC = !comp && l.some(function (x) { return x.comp !== l[0].comp; });
     /* toutes compétitions confondues : par compétition ; sinon par équipe */
-    l.forEach(function (x) { if (!comp) (T[NC[x.comp]] = T[NC[x.comp]] || []).push(x); else ["a", "b"].forEach(function (k) { var t = team(x.m, k).s; (T[t] = T[t] || []).push(x); }); });
+    l.forEach(function (x) { if (parC) (T[NC[x.comp]] = T[NC[x.comp]] || []).push(x); else ["a", "b"].forEach(function (k) { var t = team(x.m, k).s; (T[t] = T[t] || []).push(x); }); });
     var R = Object.keys(T).map(function (n) { return [n, avg(T[n])]; }).sort(function (a, b) { return b[1] - a[1]; });
     return '<div class="ech-g">' + tile(dur(avg(l)), "durée moyenne") + tile(pc(inC(l, CAT[0]).length, l.length), "des points en moins de 10 s") + tile(pc(inC(l, CAT[3]).length, l.length), "des points après 1 min") + "</div>" +
       '<div class="ech-c"><h3>Les 5 échanges les plus longs</h3>' + top.map(function (x, i) { return '<div class="ech-t"><span class="n">' + (i + 1) + "</span><div><b>" + dur(x.d) + "</b> " + badge(x) + "<small>" + esc(tcc(x) + team(x.m, "a").s + " – " + team(x.m, "b").s + ptx(x)) + "</small></div>" + yt(x, "Revoir") + "</div>"; }).join("") + "</div>" +
-      '<div class="ech-c ech-wide"><h3>Durée moyenne par ' + (comp ? "équipe" : "compétition") + "</h3>" + R.map(function (r) { return '<div class="ech-r"><span>' + esc(r[0]) + '</span><div class="ech-bar"><i style="width:' + 100 * r[1] / R[0][1] + '%;background:#4C8DFF"></i></div><b>' + dur(r[1]) + "</b></div>"; }).join("") + "</div>" + note();
+      '<div class="ech-c ech-wide"><h3>Durée moyenne par ' + (parC ? "compétition" : "équipe") + "</h3>" + R.map(function (r) { return '<div class="ech-r"><span>' + esc(r[0]) + '</span><div class="ech-bar"><i style="width:' + 100 * r[1] / R[0][1] + '%;background:#4C8DFF"></i></div><b>' + dur(r[1]) + "</b></div>"; }).join("") + "</div>" + note();
   }
   function film(l, id) {
     var W0 = 900, h = 230, gap = 26, ns = {}, s = 0, x = 44, o = ""; l.forEach(function (q) { ns[q.s] = 1; });
@@ -121,11 +139,11 @@
     return '<select data-ech-m aria-label="Partie">' + ids.map(function (i) { return '<option value="' + esc(i) + '"' + (i === M ? " selected" : "") + ">" + esc((comp ? "" : isO(i) ? "Open · " : "National A · ") + team(i, "a").s + " – " + team(i, "b").s) + "</option>"; }).join("") + "</select>" +
       '<div class="ech-c ech-sc"><div><b><i class="ech-k a"></i>' + esc(A.s) + "</b><small>" + A.p.map(esc).join("<br>") + '</small></div><div class="ech-sets">' + sets + '</div><div><b><i class="ech-k b"></i>' + esc(B.s) + "</b><small>" + B.p.map(esc).join("<br>") + "</small></div></div>" +
       '<div class="ech-g">' + tile(dur(avg(g)), "durée moyenne") + tile(b ? dur(b.d) : "–", "échange le plus long") + tile(n1, "échange" + (n1 > 1 ? "s" : "") + " de plus d'1 min") + "</div>" +
-      '<div class="ech-c"><h3>Le film de la partie</h3>' + film(l, M) + (!W1.length ? '<div class="ech-lg"><span>Pas de table de marque à cette étape : on ne sait pas qui a gagné chaque point. Pâle : non compté</span></div>' : '<div class="ech-lg"><span><i class="ech-k a"></i>Point ' + esc(A.s) + '</span><span><i class="ech-k b"></i>Point ' + esc(B.s) + "</span><span>Pâle : non compté</span></div>") + (b ? yt(b, "Revoir l'échange de " + dur(b.d)) : "") + "</div>" +
+      '<div class="ech-c"><h3>Le film de la partie</h3>' + film(l, M) + (!W1.length ? '<div class="ech-lg"><span>Pas de table de marque à cette étape : on ne sait pas qui a gagné chaque point.' + (ADM ? " Pâle : non compté" : "") + "</span></div>" : '<div class="ech-lg"><span><i class="ech-k a"></i>Point ' + esc(A.s) + '</span><span><i class="ech-k b"></i>Point ' + esc(B.s) + "</span>" + (ADM ? "<span>Pâle : non compté</span>" : "") + "</div>") + (b ? yt(b, "Revoir l'échange de " + dur(b.d)) : "") + "</div>" +
       (W1.length ? '<div class="ech-c"><h3>Qui gagne selon la durée</h3>' + CAT.map(function (c) { var z = inC(W1, c), a = z.filter(function (x) { return x.w === "a"; }).length, d = z.length - a; return '<div class="ech-r"><span>' + c[0] + '</span><div class="ech-bar">' + (a ? '<i style="flex:' + a + ';background:#4C8DFF"></i>' : "") + (d ? '<i style="flex:' + d + ';background:#FF5A66"></i>' : "") + "</div><b>" + a + " – " + d + "</b></div>"; }).join("") + "</div>" : repart(g)) + note(M);
   }
   function repart(g) { return '<div class="ech-c"><h3>Répartition des échanges</h3>' + CAT.map(function (c) { var n = inC(g, c).length; return '<div class="ech-r"><span>' + c[0] + '</span><div class="ech-bar"><i style="width:' + (g.length ? 100 * n / g.length : 0) + '%;background:#4C8DFF"></i></div><b>' + n + "</b></div>"; }).join("") + "</div>"; }
-  function vide() { return '<div class="ech-c"><p class="ech-n" style="margin:0">' + (comp === "natb" ? "Pas encore de journée de National B découpée." : comp === "open" ? "Pas encore de découpage pour cette étape." : "Aucun échange.") + "</p></div>"; }
+  function vide() { return '<div class="ech-c"><p class="ech-n" style="margin:0">' + (comp === "natb" ? "Pas encore de chiffres pour le National B." : comp === "open" ? day ? "Pas encore de chiffres pour cette étape." : "Pas encore de chiffres pour le Circuit Open." : "Aucun échange.") + "</p></div>"; }
   /* tous les échanges d'un joueur, quelle que soit la paire ; g : gagné, null si inconnu */
   function deJ(pid, src) { var l = []; src.forEach(function (x) { ["a", "b"].forEach(function (k) { var t = team(x.m, k); if (pid && t.pid.indexOf(pid) >= 0) l.push({ d: x.d, x: x, m: x.m, comp: x.comp, w: x.w, g: x.w ? x.w === k : null, t: t, mate: t.p[1 - t.pid.indexOf(pid)], adv: team(x.m, k === "a" ? "b" : "a").s }); }); }); return l; }
   function gg(z) { return z.filter(function (x) { return x.g; }).length; }
@@ -177,7 +195,7 @@
       (k.length ? tl(pc(gg(sh), sh.length), "Points gagnés en moins de 10 s", gg(sh) + " sur " + sh.length) + tl(pc(gg(lo), lo.length), "Points gagnés après 1 min", gg(lo) + " sur " + lo.length) : tl(inC(l, CAT[0]).length, "Échanges de moins de 10 s", "sur " + l.length) + tl(inC(l, CAT[3]).length, "Échanges de plus d'1 min", "sur " + l.length)) + "</div>" +
       '<div class="ech-c ech-fc">' + (k.length ? '<b class="ech-fh">Points gagnés selon la durée' + (both ? " (National A)" : "") + "</b>" + barsJ(k) : "") +
       '<div class="ech-r ech-fl"><span>Plus long échange</span><div><b>' + dur(b.d) + "</b> " + badge(b.x) + " " + (b.g == null ? "" : b.g ? "gagné " : "perdu ") + "contre " + esc(b.adv) + "</div>" + yt(b.x, "Revoir") + "</div></div>" +
-      '<p class="' + (c30 ? "ffx-c30n" : "note") + '" style="margin-top:10px">Sur ' + nv("échange", l.length) + " de " + nv("partie", n) + " (stats de la paire). Visible par l'admin seulement. <a href=\"#echanges\" data-ech-go=\"" + esc(pid) + '">Voir la page Échanges</a></p>';
+      '<p class="' + (c30 ? "ffx-c30n" : "note") + '" style="margin-top:10px">Sur ' + nv("échange", l.length) + " de " + nv("partie", n) + " (stats de la paire). <a href=\"#echanges\" data-ech-go=\"" + esc(pid) + '">Voir la page Échanges</a></p>';
   }
   /* fiche du Club 30 : même bloc, à la fin de l'onglet Stats */
   function decoC30() {
@@ -207,7 +225,7 @@
     var bar = function (x, y) { return x == null || y == null || !(x > 0 || y > 0) ? 0 : Math.round(100 * x / Math.max(x, y)); };
     var same = A.length && B.length && A.length === B.length && A.every(function (x, i) { return x.x.c === B[i].x.c && x.g === B[i].g; });
     return '<span class="pl2-k">Durée des échanges</span>' + rows.map(function (r) { var bt = r[5] && r[3] != null && r[4] != null && r[3] !== r[4]; return '<div class="pl2-vr"><b class="v l' + (bt && r[3] > r[4] ? " best" : "") + '">' + r[1] + '</b><i class="l"><em style="width:' + bar(r[3], r[4]) + '%"></em></i><span>' + r[0] + '</span><i class="r"><em style="width:' + bar(r[4], r[3]) + '%"></em></i><b class="v r' + (bt && r[4] > r[3] ? " best" : "") + '">' + r[2] + "</b></div>"; }).join("") +
-      '<p class="ech-n">' + (same ? "Ils jouent ensemble : ce sont les mêmes échanges. " : "Part des points gagnés par leur paire selon la durée de l'échange. ") + "Visible par l'admin seulement.</p>";
+      '<p class="ech-n">' + (same ? "Ils jouent ensemble : ce sont les mêmes échanges." : "Part des points gagnés par leur paire selon la durée de l'échange.") + "</p>";
   }
   function decoDuel() {
     var m = /^#comparateur-([A-Za-z0-9_]+)-([A-Za-z0-9_]+)$/.exec(location.hash || ""), t = document.querySelector("#v-pl .pl2-vs > .pl2-vst:not(.ech-du)"); if (!m || !t) return;
@@ -235,11 +253,12 @@
     if (!DAYS || !nat) return '<p class="ech-n">Chargement…</p>';
     var ds = Object.keys(DAYS).sort(), n = todo().length;
     var imp = '<label class="ech-btn">Importer un découpage<input type="file" data-ech-imp accept=".json,application/json"></label>';
+    if (!ds.length && !ADM) return '<div class="ech-c"><p class="ech-n" style="margin:0">Les premiers chiffres arrivent bientôt.</p></div>';
     if (!ds.length) return '<div class="ech-c"><h3>Aucun découpage importé</h3><p class="ech-n">Importe le fichier « echanges » préparé après le découpage des vidéos.</p>' + imp + "</div>";
-    var tabs = [["bilan", "Bilan"], ["partie", "Par partie"], ["joueur", "Par joueur"], ["ctl", "À contrôler" + (n ? " · " + n : "")], ["cale", "Caler les vidéos"]];
+    var tabs = [["bilan", "Bilan"], ["partie", "Par partie"], ["joueur", "Par joueur"], ["ctl", "À contrôler" + (n ? " · " + n : "")], ["cale", "Caler les vidéos"]].slice(0, ADM ? 5 : 3);
     return '<div class="ech-tabs" role="tablist">' + tabs.map(function (t) { return '<button type="button" role="tab" data-ech-t="' + t[0] + '" aria-selected="' + (t[0] === V) + '">' + t[1] + "</button>"; }).join("") + "</div>" +
       (/^(bilan|partie|joueur)$/.test(V) ? filtre(ds) : "") +
-      { bilan: vBilan, partie: vPartie, joueur: vJoueur, ctl: vCtl, cale: vCale }[V]() + '<div class="ech-foot"><span class="ech-adm">Visible par l\'admin seulement</span>' + imp + "</div>";
+      { bilan: vBilan, partie: vPartie, joueur: vJoueur, ctl: vCtl, cale: vCale }[V]() + (ADM ? '<div class="ech-foot"><span class="ech-adm">Les visiteurs voient Bilan, Par partie et Par joueur. « À contrôler », « Caler les vidéos » et l\'import sont pour toi seul.</span>' + imp + "</div>" : "");
   }
   var asked = false, lastH = "", url = "", vid = null;
   function draw(force) {
@@ -257,16 +276,19 @@
     else if (vid) { vid.pause(); }
   }
   function toast(t) { var d = document.createElement("div"); d.className = "ech-toast"; d.setAttribute("role", "status"); d.textContent = t; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 3500); }
-  function load() { err = ""; return Promise.all([F.readPath("priv/ech"), F.readPath("priv/echctl")]).then(function (r) { var o = F.dec(r[0]) || {}; DAYS = o; CTL = F.dec(r[1]) || {}; draw(true); }, function (e) { err = e.message || "Pas de réponse de la base"; draw(true); }); }
+  function load() { err = ""; return F.isAdmin().then(function (a) { ADM = !!a; return ADM ? loadA() : visit(); }); }
+  var vu = false;
+  function visit() { if (vu) return; vu = true; F.db.collection("ech").onSnapshot(function (sn) { var o = {}; sn.docs.forEach(function (d) { o[d.id] = d.data(); }); DAYS = pubLire(o); draw(true); }, function (e) { err = e.message || "Pas de réponse de la base"; draw(true); }); }
+  function loadA() { return Promise.all([F.readPath("priv/ech"), F.readPath("priv/echctl")]).then(function (r) { var o = F.dec(r[0]) || {}; DAYS = o; CTL = F.dec(r[1]) || {}; draw(true); publier(); }, function (e) { err = e.message || "Pas de réponse de la base"; draw(true); }); }
   function save(c, v) { var old = CTL[c]; if (v) CTL[c] = v; else delete CTL[c]; draw(true);
-    return F.rest(v ? "PUT" : "DELETE", "priv/echctl/" + c, v || undefined).catch(function (e) { if (old) CTL[c] = old; else delete CTL[c]; draw(true); toast("Pas enregistré : " + e.message); }); }
+    return F.rest(v ? "PUT" : "DELETE", "priv/echctl/" + c, v || undefined).then(publier).catch(function (e) { if (old) CTL[c] = old; else delete CTL[c]; draw(true); toast("Pas enregistré : " + e.message); }); }
 
   document.addEventListener("click", function (e) {
     var go = e.target.closest && e.target.closest("[data-ech-go]"); if (go) { V = "joueur"; comp = day = ""; J = go.dataset.echGo; return; }
     var b = e.target.closest && e.target.closest("#ecRoot button"); if (!b) return; var d = b.dataset, L;
     if (d.echT) { V = d.echT; draw(true); } else if (d.echD != null) { day = d.echD; draw(true); } else if (d.echOn) {
       var on = !DAYS[d.echOn].on; DAYS[d.echOn].on = on; draw(true);
-      F.rest("PUT", "priv/ech/" + d.echOn + "/on", on).catch(function (e3) { DAYS[d.echOn].on = !on; draw(true); toast("Pas enregistré : " + e3.message); });
+      F.rest("PUT", "priv/ech/" + d.echOn + "/on", on).then(publier).catch(function (e3) { DAYS[d.echOn].on = !on; draw(true); toast("Pas enregistré : " + e3.message); });
     } else if (d.echCp != null) { comp = d.echCp; day = ""; draw(true); } else if (d.echF) { filt = d.echF; cur = ""; draw(true); } else if (d.echC) { cur = d.echC; draw(true); } else if (d.echRe != null) { lastH = ""; load(); }
     else if (d.echV != null) {
       L = pts(true).filter(function (x) { return x.c === cur; })[0]; if (!L) return;
@@ -307,6 +329,8 @@
   F.db.collection("nat").onSnapshot(function (sn) { sn.docs.forEach(function (d) { if (d.id === "a") nat = JSON.parse(JSON.stringify(d.data())); }); draw(); });
   W.ECH = { draw: function () { if (!asked) { asked = true; load(); } draw(); } };
   if (document.getElementById("ecRoot")) W.ECH.draw();
+  /* admin : la copie des visiteurs est vérifiée à chaque visite, même sans ouvrir la page */
+  F.isAdmin().then(function (a) { if (a) setTimeout(function () { if (!asked) { asked = true; load(); } }, 5000); });
   /* la fiche est redessinée à chaque nouvelle donnée : on remet le bloc */
   var pf = document.getElementById("pfBody");
   if (pf && W.MutationObserver) new MutationObserver(function (l) { if (l.some(function (x) { return !(x.target.closest && x.target.closest(".ech-pf")); })) decoPf(); }).observe(pf, { childList: true, subtree: true });

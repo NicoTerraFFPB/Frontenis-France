@@ -344,8 +344,12 @@
   started.then(function (a) {
     if (!a || W.M30_NOSTREAM) return;
     loadJournal();
-    /* durée des échanges (page #echanges, admin seul) */
-    try { var x = document.createElement("script"); x.src = "/v2/echanges.js?v=7"; x.async = true; (document.body || document.head).appendChild(x); } catch (e) {}
+  });
+  /* durée des échanges (page #echanges, fiches, duel) : toujours pour l'admin, à la demande pour un visiteur */
+  started.then(function (a) {
+    if (W.M30_NOSTREAM) return; var fait = false;
+    function ech() { if (fait || !(a || /^#(echanges|joueur-|comparateur-|club30-joueur-)/.test(location.hash))) return; fait = true; try { var x = document.createElement("script"); x.src = "/v2/echanges.js?v=8"; x.async = true; (document.body || document.head).appendChild(x); } catch (e) {} }
+    W.addEventListener("hashchange", ech); ech();
   });
 
   /* ---------- présence : combien de personnes sont sur le site en ce moment ----------
