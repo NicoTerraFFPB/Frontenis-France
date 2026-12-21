@@ -212,7 +212,7 @@
   function open() { if (!box) { box = document.createElement("div"); box.id = "mj"; document.body.appendChild(box); } document.documentElement.style.overflow = "hidden"; }
   function close() { if (box) { box.remove(); box = null; } cur = null; document.documentElement.style.overflow = ""; }
   function shell(inner) {
-    return '<div class="w"><div class="top"><span class="lg"><b>30</b><i>m</i> FRANCE</span><button class="x" data-a="quit">Fermer</button></div>' + inner + "</div>";
+    return '<div class="w"><div class="top"><span class="lg"><b>30</b><i>m</i> FRANCE</span><button class="x" data-a="quit">' + (cur === "adm" ? "‹ Admin" : "Fermer") + "</button></div>" + inner + "</div>";
   }
 
   /* ---------- écrans joueur ---------- */
@@ -573,7 +573,7 @@
   }
   function act(a, btn) {
     say();
-    if (a === "quit") { location.hash = cur === "adm" ? "parametres" : "accueil"; return; }
+    if (a === "quit") { location.hash = cur === "adm" ? "admin" : "accueil"; return; }
     if (a === "toSignup") { step = "signup"; draw(); return; }
     if (a === "toReset") { step = "reset"; draw(); return; }
     if (a === "toLogin") { step = "login"; draw(); return; }
@@ -660,9 +660,9 @@
   /* ---------- espace admin : #admin-joueurs ---------- */
   var users = null, aTimer = 0, aMsg = "", aMsgAt = 0;
   function admin() {
-    box.innerHTML = shell(head("Réservé à l'admin", "Espace joueurs", "Chargement des comptes joueurs…")); bind();
+    box.innerHTML = shell(head("Réservé à l'admin", "Comptes et demandes", "Chargement des comptes joueurs…")); bind();
     F.isAdmin().then(function (ok) {
-      if (!ok) { box.innerHTML = shell(head("Réservé à l'admin", "Espace joueurs", 'Connecte-toi d\'abord : <a href="#connexion">connexion admin</a>.')); bind(); return; }
+      if (!ok) { box.innerHTML = shell(head("Réservé à l'admin", "Comptes et demandes", 'Connecte-toi d\'abord : <a href="#connexion">connexion admin</a>.')); bind(); return; }
       aLoad(); clearInterval(aTimer); aTimer = setInterval(function () { if (cur === "adm" && !document.hidden) aLoad(); }, 20000);
     });
   }
@@ -672,16 +672,15 @@
   }
   function aDraw(err) {
     if (!box || cur !== "adm") return;
-    try { aDraw2(err); } catch (e) { box.innerHTML = shell(head("Réservé à l'admin", "Espace joueurs", "") + '<div class="card"><p class="er">Erreur d\'affichage : ' + esc(e && e.message) + "</p></div>"); bind(); }
+    try { aDraw2(err); } catch (e) { box.innerHTML = shell(head("Réservé à l'admin", "Comptes et demandes", "") + '<div class="card"><p class="er">Erreur d\'affichage : ' + esc(e && e.message) + "</p></div>"); bind(); }
   }
   function aDraw2(err) {
     var ids = Object.keys(users || {}), req = [], ph = [], ok = [];
     ids.forEach(function (k) { var u = users[k]; u._id = k; if (u.pid) { ok.push(u); if (u.photo_att) ph.push(u); } else if (u.req && u.status !== "refuse") req.push(u); });
     var opts = function (sel) { return '<option value="">— choisir une fiche —</option>' + players.slice().sort(function (a, b) { return norm(a.last).localeCompare(norm(b.last)); }).map(function (p) { return '<option value="' + esc(p.id) + '"' + (p.id === sel ? " selected" : "") + ">" + esc((p.last || "").toUpperCase() + " " + (p.first || "")) + "</option>"; }).join(""); };
-    var h = head("Réservé à l'admin", "Espace joueurs", "Comptes joueurs, demandes et validations. Adresse à donner aux joueurs : <b>30mfrance.fr/#mon-espace</b>.") +
+    var h = head("Réservé à l'admin", "Comptes et demandes", "Valide ici les comptes, les inscriptions et les photos. Adresse à donner aux joueurs : <b>30mfrance.fr/#mon-espace</b>.") +
       (err ? '<div class="card" style="border-color:#FF8A96"><p class="er">Ça n\'a pas marché : ' + esc(err) + "</p></div>" : "") +
       (aMsg && Date.now() - aMsgAt < 10000 ? '<div class="card" style="border-color:#2ECC71"><p class="ms">' + esc(aMsg) + "</p></div>" : "") +
-      '<div class="card"><b>Bouton « Mon espace » (porte de vestiaire)</b><p>' + (siteOpen ? "Visible pour tout le monde." : "Caché : seul toi le vois (avec un point jaune).") + '</p><button class="b ' + (siteOpen ? "o" : "ok") + '" data-open="' + (siteOpen ? "0" : "1") + '">' + (siteOpen ? "Le cacher de nouveau" : "Le rendre visible pour tout le monde") + "</button></div>" +
       '<div class="card"><b>Demandes à valider (' + req.length + ")</b>" + (req.length ? req.map(function (u) {
         var r = u.req || {}, nv = r.type === "nouveau";
         return '<div class="li"><div><b>' + esc(u.name || u.email) + '</b><p style="font-size:13px">' + esc(u.email || "") + "</p></div><p>" + (nv ? "Demande une nouvelle fiche : <b>" + esc((r.first || "") + " " + (r.last || "")) + "</b>" : "Dit être : <b>" + esc(pName(pById(r.pid)) || r.pid) + "</b>") + "</p>" +
@@ -710,8 +709,6 @@
         "Inscription validée : " + pName(pById(r.pid)) + " et " + pName(pById(r.mate)) + " sont inscrits.", b);
     }; });
     box.querySelectorAll("[data-ino]").forEach(function (b) { b.onclick = function () { var r = IL[+b.dataset.ino]; go(F.rest("PATCH", "users/" + r.uid + "/insc/" + r.tk, { status: "refuse", maj: Date.now() }), "Demande d'inscription refusée.", b); }; });
-    var ob = box.querySelector("[data-open]");
-    if (ob) ob.onclick = function () { var v = ob.dataset.open === "1"; if (v && !confirm("Rendre le bouton « Mon espace » visible pour tous les visiteurs ?")) return; go(F.rest("PATCH", "pub/siteconf/site", { espace: v }), v ? "Le bouton « Mon espace » est visible pour tout le monde." : "Le bouton « Mon espace » est de nouveau caché.", ob); };
     box.querySelectorAll("[data-link]").forEach(function (b) { b.onclick = function () { var id = b.dataset.link, v = box.querySelector('[data-sel="' + id + '"]').value; if (!v) { alertMsg("Choisis d'abord la fiche à relier dans la liste."); return; } go(F.rest("PATCH", "users/" + id, { pid: v, status: "ok", req: null, linked_at: Date.now() }), "Validé : le compte est relié à la fiche de " + (pName(pById(v)) || v) + ". Le joueur voit sa fiche dans les 10 secondes.", b); }; });
     box.querySelectorAll("[data-ref]").forEach(function (b) { b.onclick = function () { go(F.rest("PATCH", "users/" + b.dataset.ref, { status: "refuse" }), "Demande refusée.", b); }; });
     box.querySelectorAll("[data-new]").forEach(function (b) { b.onclick = function () {

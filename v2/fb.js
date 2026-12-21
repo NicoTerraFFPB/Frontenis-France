@@ -305,7 +305,7 @@
   /* espace joueurs : module à part, chargé après l'appli (sans effet sur elle s'il échoue) */
   (function () {
     var done = false;
-    function go() { if (done || W.M30_NOSTREAM) return; done = true; try { var s = document.createElement("script"); s.src = "/v2/joueurs.js?v=12"; s.async = true; (document.body || document.head).appendChild(s); } catch (e) {} }
+    function go() { if (done || W.M30_NOSTREAM) return; done = true; try { var s = document.createElement("script"); s.src = "/v2/joueurs.js?v=13"; s.async = true; (document.body || document.head).appendChild(s); } catch (e) {} }
     /* sans attendre la fin du chargement des images : l'espace joueurs doit s'ouvrir tout de suite */
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { setTimeout(go, 300); }); else setTimeout(go, 300);
     W.addEventListener("hashchange", function () { if (/^#(mon-espace|admin-joueurs)$/.test(location.hash)) go(); });
@@ -379,12 +379,12 @@
       '<button class="go" type="submit">Se connecter</button><button class="no" type="button">Annuler</button><p class="er" role="alert"></p></form>';
     document.body.appendChild(d);
     var f = d.querySelector("form"), er = d.querySelector(".er"), go = d.querySelector(".go");
-    d.querySelector(".no").onclick = function () { location.hash = "accueil"; d.remove(); };
+    d.querySelector(".no").onclick = function () { location.hash = "30m"; d.remove(); };
     f.onsubmit = function (e) {
       e.preventDefault(); er.textContent = ""; go.disabled = true; go.textContent = "Connexion…";
       signIn(f.e.value.trim(), f.p.value).then(function (u) {
         if (u !== C.adminUid) { signOut(); throw new Error("NOT_ADMIN"); }
-        location.hash = "accueil"; location.reload();
+        location.hash = "admin"; location.reload();
       }).catch(function (x) {
         var m = String(x && x.message);
         er.textContent = /INVALID_LOGIN|INVALID_PASSWORD|EMAIL_NOT_FOUND/.test(m) ? "E-mail ou mot de passe incorrect." : /NOT_ADMIN/.test(m) ? "Ce compte n'est pas administrateur." : /TOO_MANY/.test(m) ? "Trop d'essais : patiente quelques minutes." : "Connexion impossible (" + m + ").";
