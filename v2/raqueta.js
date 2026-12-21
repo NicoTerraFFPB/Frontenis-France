@@ -1,5 +1,6 @@
 /* Raqueta Rank : cote de forme des joueurs de frontenis.
    - carte sur la fiche joueur Frontenis France (#joueur-<id>) et sur la fiche Club 30 (#club30-joueur-<id>)
+   - onglet Raqueta Rank de la rubrique Stats (#raqueta)
    - page dédiée dans le Club 30 : #club30-raqueta (+ lien dans le menu du Club 30)
    Tant que RQR_PUBLIC est false : les visiteurs voient le logo et un aperçu flouté (aucune vraie valeur dans la page),
    l'admin voit les vraies cotes. Calcul identique à /v2/forme.html. */
@@ -309,7 +310,12 @@
     var html = pageHtml(); if (main._rq === html && main.querySelector(".rqr-page")) return;
     main._rq = html; main.innerHTML = html;
   }
-  function refresh() { try { compute(); } catch (e) { if (W.console) console.error(e); } decoFF(); decoC30(); }
+  /* rubrique Stats de Frontenis France (#raqueta, admin seul pour l'instant) : même page, liens vers les fiches Frontenis */
+  function decoStats() {
+    var r = document.getElementById("ecRoot"); if (!r || r.dataset.k !== "raqueta" || !OUT) return;
+    var html = pageHtml().replace(/#club30-joueur-/g, "#joueur-"); if (r._rq === html) return; r._rq = html; r.innerHTML = html;
+  }
+  function refresh() { try { compute(); } catch (e) { if (W.console) console.error(e); } decoFF(); decoC30(); decoStats(); }
   var tmr = 0; function soon() { clearTimeout(tmr); tmr = setTimeout(refresh, 120); }
 
   css();
@@ -329,5 +335,5 @@
     decoC30();
   }).observe(document.body, { childList: true });
   W.addEventListener("hashchange", function () { decoFF(); setTimeout(decoC30, 60); });
-  W.RQR = { grade: grade, insigne: insigne, GRADES: GRADES, data: function () { return OUT; } };
+  W.RQR = { grade: grade, insigne: insigne, GRADES: GRADES, data: function () { return OUT; }, stats: decoStats };
 })(window);

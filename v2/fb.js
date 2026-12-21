@@ -305,7 +305,7 @@
   /* espace joueurs : module à part, chargé après l'appli (sans effet sur elle s'il échoue) */
   (function () {
     var done = false;
-    function go() { if (done || W.M30_NOSTREAM) return; done = true; try { var s = document.createElement("script"); s.src = "/v2/joueurs.js?v=13"; s.async = true; (document.body || document.head).appendChild(s); } catch (e) {} }
+    function go() { if (done || W.M30_NOSTREAM) return; done = true; try { var s = document.createElement("script"); s.src = "/v2/joueurs.js?v=14"; s.async = true; (document.body || document.head).appendChild(s); } catch (e) {} }
     /* sans attendre la fin du chargement des images : l'espace joueurs doit s'ouvrir tout de suite */
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { setTimeout(go, 300); }); else setTimeout(go, 300);
     W.addEventListener("hashchange", function () { if (/^#(mon-espace|admin-joueurs)$/.test(location.hash)) go(); });
@@ -314,6 +314,8 @@
   started.then(function (a) {
     if (!a || W.M30_NOSTREAM) return;
     try { var s = document.createElement("script"); s.src = "/v2/journal.js?v=2"; s.async = true; (document.body || document.head).appendChild(s); } catch (e) {}
+    /* durée des échanges (page #echanges, admin seul) */
+    try { var x = document.createElement("script"); x.src = "/v2/echanges.js?v=1"; x.async = true; (document.body || document.head).appendChild(x); } catch (e) {}
   });
 
   /* ---------- présence : combien de personnes sont sur le site en ce moment ----------
