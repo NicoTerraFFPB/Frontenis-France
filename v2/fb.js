@@ -331,7 +331,7 @@
   /* espace joueurs : module à part, chargé après l'appli (sans effet sur elle s'il échoue) */
   (function () {
     var done = false;
-    function go() { if (done || W.M30_NOSTREAM) return; done = true; try { var s = document.createElement("script"); s.src = "/v2/joueurs.js?v=15"; s.async = true; (document.body || document.head).appendChild(s); } catch (e) {} }
+    function go() { if (done || W.M30_NOSTREAM) return; done = true; try { var s = document.createElement("script"); s.src = "/v2/joueurs.js?v=16"; s.async = true; (document.body || document.head).appendChild(s); } catch (e) {} }
     /* sans attendre la fin du chargement des images : l'espace joueurs doit s'ouvrir tout de suite */
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { setTimeout(go, 300); }); else setTimeout(go, 300);
     W.addEventListener("hashchange", function () { if (/^#(mon-espace|admin-joueurs|marque|table-marque)$/.test(location.hash)) go(); });
@@ -344,6 +344,12 @@
   started.then(function (a) {
     if (!a || W.M30_NOSTREAM) return;
     loadJournal();
+  });
+  /* inscriptions et paiements : chargé dans l'Admin seulement (et par joueurs.js quand une étape est ouverte au paiement) */
+  started.then(function (a) {
+    if (!a || W.M30_NOSTREAM) return; var fait = false;
+    function pay() { if (fait || !/^#(admin|parametres)/.test(location.hash)) return; fait = true; try { var x = document.createElement("script"); x.src = "/v2/paiements.js?v=1"; x.async = true; (document.body || document.head).appendChild(x); } catch (e) {} }
+    W.addEventListener("hashchange", pay); pay();
   });
   /* durée des échanges (page #echanges, fiches, duel) : toujours pour l'admin, à la demande pour un visiteur */
   started.then(function (a) {

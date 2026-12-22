@@ -94,6 +94,24 @@
             ".write": "auth != null && root.child('roles/' + auth.uid + '/from').val() <= now && root.child('roles/' + auth.uid + '/to').val() >= now && newData.child('by').val() === auth.uid && (!data.exists() || data.child('by').val() === auth.uid)"
           }
         }
+      },
+      "pay": {
+        "p": {
+          "$k": {
+            "$pid": {
+              ".read": "auth != null && root.child('users/' + auth.uid + '/pid').val() === $pid"
+            }
+          }
+        },
+        "d": {
+          "$k": {
+            "$pid": {
+              ".read": "auth != null && root.child('users/' + auth.uid + '/pid').val() === $pid || (auth != null && data.exists() && data.child('mate').val() === root.child('users/' + auth.uid + '/pid').val())",
+              ".write": "auth != null && root.child('users/' + auth.uid + '/pid').val() === $pid && (!newData.exists() || root.child('pub/pay/' + $k).exists())",
+              ".validate": "newData.child('at').isNumber() && newData.child('mate').isString() && newData.child('mate').val().length <= 60"
+            }
+          }
+        }
       }
     },
     "users": {

@@ -303,6 +303,7 @@
     var pid = uData.pid, tids = upcoming().map(function (t) { return t.id; }), sent = uData.sent || {};
     var jobs = [call("GET", "bourse").then(function (d) { ext.bourse = d || {}; }, function () {})];
     var recv = {}, sst = {};
+    jobs.push(loadPay(pid));
     tids.forEach(function (tid) {
       var k = F.escKey(tid);
       jobs.push(call("GET", "invit/" + k + "/" + F.escKey(pid)).then(function (d) { if (d) recv[tid] = d; }, function () {}));
@@ -317,6 +318,28 @@
       badge();
     });
   }
+  /* ---------- paiement des inscriptions : rien tant qu'aucune étape n'est ouverte (pub/pay vide) ---------- */
+  function payKey(t) { return "ff_" + F.escKey(t.id); }
+  function loadPay(pid) {
+    return call("GET", "pub/pay").then(function (d) {
+      if (!d) { ext.pay = null; return; }
+      var o = { c: d, r: {}, d: {}, m: {} }, me_ = F.escKey(pid), js = [];
+      if (!W.M30PAY) js.push(new Promise(function (ok) { var s = document.createElement("script"); s.src = "/v2/paiements.js?v=1"; s.onload = s.onerror = ok; document.head.appendChild(s); }));
+      tours.forEach(function (t) {
+        var k = payKey(t), mate = d[k] && teamWith(t, pid); if (!mate) return;
+        js.push(call("GET", "priv/pay/p/" + k + "/" + me_).then(function (x) { if (x) o.r[k] = x; }, function () {}));
+        js.push(call("GET", "priv/pay/d/" + k + "/" + me_).then(function (x) { if (x) o.d[k] = x; }, function () {}));
+        if (d[k].per === "equipe") js.push(call("GET", "priv/pay/d/" + k + "/" + F.escKey(mate)).then(function (x) { if (x) o.m[k] = x; }, function () {}));
+      });
+      return Promise.all(js).then(function () { ext.pay = o; });
+    }, function () {});
+  }
+  function payCard(t, mate) {
+    var k = payKey(t), P = ext.pay, c = P && P.c[k]; if (!c || !W.M30PAY || !mate) return "";
+    W.M30PAY.css(); var o = P.m[k] && !P.d[k];
+    return '<div data-payk="' + esc(k) + '" data-paym="' + esc(mate) + '">' + W.M30PAY.card({ name: t.name || "Circuit Open", date: t.date, mate: pName(pById(mate)), cfg: c, rec: P.r[k], other: o, st: W.M30PAY.stOf(P.r[k], P.d[k] || P.m[k]) }) + "</div>";
+  }
+  function payLine(t) { var c = ext.pay && ext.pay.c[payKey(t)]; if (!c || !W.M30PAY) return ""; W.M30PAY.css(); return W.M30PAY.price(c); }
   function pendingInv() {
     var out = [];
     Object.keys(ext.recv).forEach(function (tid) { var r = ext.recv[tid]; Object.keys(r || {}).forEach(function (f) { if (r[f] && r[f].status === "attente") out.push({ tid: tid, from: F.unescKey(f), at: r[f].at || 0, note: r[f].note || "" }); }); });
@@ -330,6 +353,7 @@
     Object.keys(ins).forEach(function (k) { var r = ins[k]; if (!r || !r.maj) return; var tid = F.unescKey(k);
       if (r.status === "ok") out.push({ at: r.maj, ic: "ok", t: "Ton inscription à " + esc(tn(tid)) + " avec <b>" + esc(pName(pById(r.partner)) || "ton partenaire") + "</b> est validée", go: "acc" });
       if (r.status === "refuse") out.push({ at: r.maj, ic: "no", t: "Ta demande d'inscription à " + esc(tn(tid)) + " n'a pas été acceptée", go: "acc" }); });
+    if (ext.pay) tours.forEach(function (t) { var r = ext.pay.r[payKey(t)]; if (!r) return; if (r.st === "remb" ? r.rat : r.at) out.push({ at: r.st === "remb" ? r.rat : r.at, ic: "ok", t: "Ton inscription à " + esc(t.name || "l'étape") + (r.st === "remb" ? " est remboursée" : " est réglée"), go: "acc" }); });
     Object.keys(ext.sentSt).forEach(function (tid) { Object.keys(ext.sentSt[tid]).forEach(function (to) { var r = ext.sentSt[tid][to]; if (!r || !r.maj) return;
       if (r.status === "ok") out.push({ at: r.maj, ic: "ok", t: "<b>" + esc(pName(pById(to))) + "</b> a accepté ton invitation pour " + esc(tn(tid)), go: "acc" });
       if (r.status === "non") out.push({ at: r.maj, ic: "no", t: "<b>" + esc(pName(pById(to))) + "</b> ne peut pas jouer avec toi à " + esc(tn(tid)), go: "bourse" }); }); });
@@ -407,13 +431,15 @@
       '<div><b>' + (d ? (st.w || 0) + '<small>/' + (st.j || 0) + "</small>" : "–") + '</b><span>victoires' + (st.pct != null ? " · " + st.pct + " %" : "") + '</span></div><div><b>' + (best ? ord(best.place) : "–") + '</b><span>' + (best ? "meilleur résultat" : "pas encore de résultat") + "</span></div></div>" +
       (d && d.nat ? '<div class="mj-line">' + IC.trophy + "National A · " + esc(d.nat.team) + (d.nat.rank ? " · " + d.nat.rank + (d.nat.rank === 1 ? "er" : "e") : "") + "</div>" : "") +
       '<span class="mj-more">Toutes mes stats ' + IC.arrow + "</span></a>";
+    /* inscriptions à régler (seulement si l'organisation a ouvert le paiement) */
+    if (ext.pay) tours.forEach(function (t) { var r = ext.pay.r[payKey(t)], e = lastDay(t.date); if (r && e && Date.now() > +e + 2 * 864e5) return; h += payCard(t, teamWith(t, pid)); });
     /* inscriptions ouvertes */
     openTours().forEach(function (t) {
       var mate = teamWith(t, pid), rq = ins[F.escKey(t.id)] || ins[t.id], r = REG[t.stage], end = r ? new Date(r.to[0], r.to[1], r.to[2]) : null;
       if (mate || (rq && rq.status === "attente")) return;
       h += '<div class="mj-cta"><div class="mj-cta-h"><span class="mj-live">Inscriptions ouvertes</span>' + (end ? '<span class="mj-pill">' + jMinus(end) + "</span>" : "") + "</div>" +
         "<h2>" + esc(t.name || "Circuit Open") + "</h2><span>" + esc(t.date || "") + (t.place ? " · " + esc(t.place) : "") + "</span>" + (end ? '<span class="mj-sub">Clôture le ' + end.getDate() + " " + MOIS2[end.getMonth()] + "</span>" : "") +
-        '<div class="mj-ins">' + mateSelect(t) + '<button class="b g" data-ask="' + esc(t.id) + '">Inscrire mon équipe ' + IC.arrow + "</button></div>" +
+        payLine(t) + '<div class="mj-ins">' + mateSelect(t) + '<button class="b g" data-ask="' + esc(t.id) + '">Inscrire mon équipe ' + IC.arrow + "</button></div>" +
         '<button class="mj-link" data-tab="bourse">Pas de partenaire ? Va dans la bourse aux partenaires ' + IC.arrow + "</button></div>";
     });
     /* prochaines compétitions */
@@ -527,7 +553,7 @@
   /* la page d'attente vérifie toute seule toutes les 10 s si l'admin a validé */
   setInterval(function () {
     if (cur !== "me" || !me || !uData || document.hidden) return;
-    if (uData.pid) { var before = JSON.stringify([uData, ext.recv, ext.sentSt, ext.bourse]); loadUser().then(loadExtra).then(function () { if (JSON.stringify([uData, ext.recv, ext.sentSt, ext.bourse]) !== before && !(document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && box && box.contains(document.activeElement))) draw(); }); return; }
+    if (uData.pid) { var before = JSON.stringify([uData, ext.recv, ext.sentSt, ext.bourse, ext.pay]); loadUser().then(loadExtra).then(function () { if (JSON.stringify([uData, ext.recv, ext.sentSt, ext.bourse, ext.pay]) !== before && !(document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && box && box.contains(document.activeElement))) draw(); }); return; }
     if (!uData.req) return;
     loadUser().then(function () { if (uData && (uData.pid || uData.status === "refuse")) { say(); draw(); } });
   }, 15000);
@@ -559,6 +585,10 @@
       e.preventDefault(); var tid = b.dataset.ask, sel = box.querySelector('[data-mate="' + tid + '"]'), mate = sel && sel.value;
       if (!mate) { say("Choisis d'abord ton partenaire."); return; }
       busy(b, true); call("PUT", "users/" + me.uid + "/insc/" + F.escKey(tid), { partner: mate, at: Date.now(), status: "attente" }).then(loadUser).then(function () { draw(); say("", "Demande envoyée. Tu seras prévenu ici quand elle sera validée."); }, function (er) { busy(b, false); say(errMsg(er)); });
+    }; });
+    box.querySelectorAll("[data-payk] [data-pya]").forEach(function (b) { b.onclick = function (e) {
+      e.preventDefault(); var w = b.closest("[data-payk]"), p = "priv/pay/d/" + w.dataset.payk + "/" + F.escKey(uData.pid), y = b.dataset.pya === "decl"; busy(b, true);
+      (y ? call("PUT", p, { at: Date.now(), mate: w.dataset.paym }) : call("DELETE", p)).then(loadExtra).then(function () { draw(); say("", y ? "C'est noté. L'organisation vérifie ton paiement." : "C'est noté."); }, function (er) { busy(b, false); say(errMsg(er)); });
     }; });
     box.querySelectorAll("[data-cancel]").forEach(function (b) { b.onclick = function (e) {
       e.preventDefault(); busy(b, true); call("DELETE", "users/" + me.uid + "/insc/" + F.escKey(b.dataset.cancel)).then(loadUser).then(function () { draw(); say("", "Demande annulée."); }, function (er) { busy(b, false); say(errMsg(er)); });
