@@ -15,7 +15,8 @@
   var PRIV = { birth: 1, todo: 1, pps_prive: 1, gallery: 1, files3d: 1 };
   var SKEY = "m30-admin";
   var DB = String(C.dbUrl || "").replace(/\/+$/, "");
-  function root(col) { return PRIV[col] ? "priv" : "pub"; }
+  /* pps_* : collections gardées pour l'admin (rien n'en est public) */
+  function root(col) { return PRIV[col] || /^pps_/.test(String(col)) ? "priv" : "pub"; }
   function base(col) { return root(col) + "/" + escKey(col); }
 
   /* ---------- encodage (Firebase n'aime ni les tableaux vides, ni null, ni certaines clés) ---------- */
@@ -286,8 +287,10 @@
   var db = {
     collection: function (col) {
       return {
-        get: function () { return readPath(base(col)).then(function (v) { return snapOf(col, v); }); },
+        get: function () { return root(col) === "priv" && !isAdmin ? Promise.resolve(snapOf(col, null)) : readPath(base(col)).then(function (v) { return snapOf(col, v); }); },
         onSnapshot: function (fn, err) {
+          /* donnée réservée à l'admin : réponse vide, sans rien demander à la base */
+          if (root(col) === "priv" && !isAdmin) { setTimeout(function () { try { fn(snapOf(col, null)); } catch (e) {} }, 0); return function () {}; }
           return stream(root(col)).sub(col, function (node) { try { fn(snapOf(col, node)); } catch (e) { if (W.console) console.error(e); } }, err);
         },
         doc: function (id) { return docRef(col, id); }
@@ -298,12 +301,14 @@
 
   /* âges publics : calculés côté admin à partir des dates de naissance (qui restent privées) */
   function ageOf(d) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(d || "")); if (!m) return null; var n = new Date(), a = n.getFullYear() - +m[1] - ((n.getMonth() + 1 < +m[2] || (n.getMonth() + 1 === +m[2] && n.getDate() < +m[3])) ? 1 : 0); return a >= 5 && a < 100 ? a : null; }
+  /* âge affiché sur le site : adultes seulement (l'âge d'un mineur reste privé) */
+  function agePublic(a) { return a != null && a >= 18 ? a : null; }
   function watchAges() {
-    stream("pub").sub("ages", function (node) { agesPub = {}; if (node) Object.keys(node).forEach(function (k) { agesPub[unescKey(k)] = node[k]; }); });
+    stream("pub").sub("ages", function (node) { agesPub = {}; if (node) Object.keys(node).forEach(function (k) { if (agePublic(node[k]) != null) agesPub[unescKey(k)] = node[k]; }); });
     if (!isAdmin) return;
     stream("priv").sub("birth", function (node) {
       var want = {};
-      if (node) Object.keys(node).forEach(function (k) { var b = dec(node[k]); var a = ageOf(b && b.d); if (a != null) want[k] = a; });
+      if (node) Object.keys(node).forEach(function (k) { var b = dec(node[k]); var a = agePublic(ageOf(b && b.d)); if (a != null) want[k] = a; });
       var cur = stream("pub").peek([escKey("ages")]) || {}, ops = {}, n = 0;
       Object.keys(want).forEach(function (k) { if (cur[k] !== want[k]) { ops[k] = want[k]; n++; } });
       Object.keys(cur).forEach(function (k) { if (!(k in want)) { ops[k] = null; n++; } });
@@ -327,11 +332,11 @@
     }
   };
   W.claude = { use: function (name) { return started.then(function () { return api[name] ? api[name]() : null; }); } };
-  W.M30FB = { enc: enc, dec: dec, escKey: escKey, unescKey: unescKey, base: base, rest: rest, token: token, signIn: signIn, signOut: signOut, isAdmin: function () { return started; }, readPath: readPath, ageOf: ageOf, db: db, cfg: C, setMarq: setMarq, marq: function () { return marq; } };
+  W.M30FB = { enc: enc, dec: dec, escKey: escKey, unescKey: unescKey, base: base, rest: rest, token: token, signIn: signIn, signOut: signOut, isAdmin: function () { return started; }, readPath: readPath, ageOf: ageOf, agePublic: agePublic, db: db, cfg: C, setMarq: setMarq, marq: function () { return marq; } };
   /* espace joueurs : module à part, chargé après l'appli (sans effet sur elle s'il échoue) */
   (function () {
     var done = false;
-    function go() { if (done || W.M30_NOSTREAM) return; done = true; try { var s = document.createElement("script"); s.src = "/v2/joueurs.js?v=16"; s.async = true; (document.body || document.head).appendChild(s); } catch (e) {} }
+    function go() { if (done || W.M30_NOSTREAM) return; done = true; try { var s = document.createElement("script"); s.src = "/v2/joueurs.js?v=17"; s.async = true; (document.body || document.head).appendChild(s); } catch (e) {} }
     /* sans attendre la fin du chargement des images : l'espace joueurs doit s'ouvrir tout de suite */
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { setTimeout(go, 300); }); else setTimeout(go, 300);
     W.addEventListener("hashchange", function () { if (/^#(mon-espace|admin-joueurs|marque|table-marque)$/.test(location.hash)) go(); });
@@ -381,7 +386,7 @@
     function chip() {
       if (!el) {
         el = document.createElement("div"); el.id = "m30pres"; el.setAttribute("role", "status");
-        el.style.cssText = "position:fixed;right:max(10px,env(safe-area-inset-right,0px));top:max(10px,env(safe-area-inset-top,0px));z-index:2147483500;font:700 12px/1.2 system-ui,sans-serif;padding:6px 10px;border-radius:999px;box-shadow:0 2px 10px rgba(0,0,0,.35);pointer-events:none;color:#fff";
+        el.style.cssText = "position:fixed;right:max(10px,env(safe-area-inset-right,0px));bottom:max(10px,env(safe-area-inset-bottom,0px));z-index:2147483200;font:700 12px/1.2 system-ui,sans-serif;padding:6px 10px;border-radius:999px;box-shadow:0 2px 10px rgba(0,0,0,.35);pointer-events:none;color:#fff";
         document.body.appendChild(el);
       }
       return el;
@@ -398,6 +403,8 @@
         });
         if (!cleaned && n) { cleaned = true; rest("PATCH", "presence", old).catch(function () {}); }
         var c = chip(), bg = tot >= 90 ? "#C8102E" : tot >= 70 ? "#E8A317" : "#1E7A4C";
+        /* grand écran : au-dessus de la barre du bas du Live */
+        c.style.bottom = /^#jour-j/.test(location.hash) && W.innerWidth > 1000 ? "76px" : "max(10px,env(safe-area-inset-bottom,0px))";
         c.hidden = false; c.style.background = bg; c.style.color = tot >= 70 && tot < 90 ? "#0B1628" : "#fff";
         c.textContent = "👁 " + tot + " en ligne · " + live + " sur le Live" + (tot >= 90 ? " · limite 100 !" : tot >= 70 ? " · proche de la limite" : "");
         c.title = "Visiteurs actifs depuis 2 min 30 (limite de l'offre gratuite Firebase : 100 connexions simultanées)";

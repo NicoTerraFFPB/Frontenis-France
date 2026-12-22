@@ -19,7 +19,7 @@ async def main():
         else:
             opts["channel"] = "chrome"
         b = await p.chromium.launch(**opts)
-        pg = await (await b.new_context(viewport={"width": 1280, "height": 900})).new_page()
+        pg = await (await b.new_context(viewport={"width": 1280, "height": 900}, locale="fr-FR", timezone_id="Europe/Paris")).new_page()
         await pg.goto(URL + "#saison", wait_until="domcontentloaded", timeout=60000)
         data = None
         for _ in range(60):

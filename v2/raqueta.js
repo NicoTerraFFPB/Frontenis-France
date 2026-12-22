@@ -252,6 +252,8 @@
   }
   function decoFF() {
     var m = /^#joueur-([A-Za-z0-9_-]+)$/.exec(location.hash || ""), body = document.getElementById("pfBody"); if (!m || !body || !body.firstElementChild) return;
+    /* joueur inconnu, ou liste pas encore arrivée : pas de carte */
+    if (!players.some(function (p) { return p.id === m[1]; })) { var w0 = body.querySelector(".rqr-wrap"); if (w0) w0.remove(); return; }
     var html = card(m[1], true), main = body.querySelector(".pf2-main");
     if (main) {
       /* fiche joueur actuelle (pf2) : la carte en tête du contenu, avant les attributs */

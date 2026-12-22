@@ -262,7 +262,7 @@
       '<div class="row"><button class="b o" data-a="toSignup">Créer mon compte</button><button class="b o" data-a="toReset">Mot de passe oublié</button></div></div>' +
       '<p style="font-size:13px">Pas besoin de compte pour suivre les résultats et le Live.</p>';
   }
-  function consent() { return '<label class="chk"><input type="checkbox" name="c" required><span>J\'accepte que mon nom, ma photo (une fois validée), mon âge, ma main forte, mon club et ma présentation apparaissent sur 30mfrance.fr. Ma date de naissance et mon e-mail restent privés. <a href="/donnees-personnelles/" target="_blank" rel="noopener">En savoir plus</a></span></label>'; }
+  function consent() { return '<label class="chk"><input type="checkbox" name="c" required><span>J\'accepte que mon nom, ma photo (une fois validée), mon âge (si je suis majeur), ma main forte, mon club et ma présentation apparaissent sur 30mfrance.fr. Ma date de naissance et mon e-mail restent privés. <a href="/donnees-personnelles/" target="_blank" rel="noopener">En savoir plus</a></span></label>'; }
   function vSignup() {
     return head("Espace joueurs", "Créer mon compte") +
       '<div class="card"><button class="b g" data-a="google">' + G + 'Créer avec Google</button><div class="sep">ou</div>' +
@@ -543,7 +543,7 @@
       '<form class="card" data-f="prof"><b>Mes infos</b><span style="font-size:13px;font-weight:600;color:#B9C6DA">Main forte</span><div class="seg"><button type="button" data-hand="D" class="' + (hand === "D" ? "on" : "") + '">Droitier</button><button type="button" data-hand="G" class="' + (hand === "G" ? "on" : "") + '">Gaucher</button></div>' +
       '<label>Club<input name="club" maxlength="60" value="' + esc(p.club || "") + '"></label>' +
       '<label>Présentation (300 caractères max.)<textarea name="bio" maxlength="300">' + esc(p.bio || "") + "</textarea></label>" +
-      '<label>Date de naissance (privée : seul ton âge s\'affiche)<input name="b" type="date" value="' + esc(birthCache || "") + '"></label>' +
+      '<label>Date de naissance (privée : seul ton âge s\'affiche, si tu es majeur)<input name="b" type="date" value="' + esc(birthCache || "") + '"></label>' +
       '<button class="b r" type="submit">Enregistrer</button></form>' +
       '<button class="b o" data-a="out">Se déconnecter</button>' + delBtn();
   }
@@ -690,7 +690,7 @@
       if (b !== (birthCache || "")) {
         var age = F.ageOf(b);
         if (b && age == null) { busy(btn, false); say("Date de naissance invalide."); return; }
-        ops.push(call(b ? "PUT" : "DELETE", "priv/birth/" + pid, b ? { d: b } : undefined).then(function () { birthCache = b; return call(age != null ? "PUT" : "DELETE", "pub/ages/" + pid, age != null ? age : undefined); }));
+        ops.push(call(b ? "PUT" : "DELETE", "priv/birth/" + pid, b ? { d: b } : undefined).then(function () { birthCache = b; var pa = F.agePublic ? F.agePublic(age) : age >= 18 ? age : null; return call(pa != null ? "PUT" : "DELETE", "pub/ages/" + pid, pa != null ? pa : undefined); }));
       }
       if (!ops.length) { busy(btn, false); say("", "Rien à modifier."); return; }
       Promise.all(ops).then(function () { busy(btn, false); say("", "Enregistré."); }, function (e) { busy(btn, false); say(errMsg(e)); });
@@ -868,5 +868,5 @@
   route(); decorateProfile();
 
   /* Raqueta Rank (cote de forme) : module à part, sans effet sur le reste s'il échoue */
-  try { var rq = document.createElement("script"); rq.src = "/v2/raqueta.js?v=11"; rq.async = true; (document.body || document.head).appendChild(rq); } catch (e) {}
+  try { var rq = document.createElement("script"); rq.src = "/v2/raqueta.js?v=12"; rq.async = true; (document.body || document.head).appendChild(rq); } catch (e) {}
 })(window);

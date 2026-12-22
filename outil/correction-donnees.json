@@ -1,11 +1,87 @@
 {
-  "note": "Corrections ponctuelles de la base, appliquées par la GitHub Action « Correction de données » à chaque modification de ce fichier. Une correction déjà en place n'est pas réécrite.",
-  "corrections": [
-    {
-      "id": "2026-12-20-video1-j1",
-      "but": "J1 National A (19 déc.) : le direct a été coupé ; 1re vidéo (parties 1 à 3) lancée à 08:56:05 (calée sur ses chapitres YouTube)",
-      "chemin": "pub/nat/a/vd/d0/pv",
-      "valeur": {"__a": 1, "i0": {"u": "https://youtube.com/live/6xrUmPa8sQo", "s": "08:56:05"}}
+ "note": "Corrections ponctuelles de la base, appliquées par la GitHub Action « Correction de données » à chaque modification de ce fichier. Une correction déjà en place n'est pas réécrite.",
+ "corrections": [
+  {
+   "id": "2026-12-20-video1-j1",
+   "but": "J1 National A (19 déc.) : le direct a été coupé ; 1re vidéo (parties 1 à 3) lancée à 08:56:05 (calée sur ses chapitres YouTube)",
+   "chemin": "pub/nat/a/vd/d0/pv",
+   "valeur": {
+    "__a": 1,
+    "i0": {
+     "u": "https://youtube.com/live/6xrUmPa8sQo",
+     "s": "08:56:05"
     }
-  ]
+   }
+  },
+  {
+   "id": "2026-12-22-club-j01",
+   "but": "Nom du club écrit en entier",
+   "chemin": "pub/players/j01/club",
+   "ancien": "Bfc",
+   "valeur": "Biarritz Frontenis Club"
+  },
+  {
+   "id": "2026-12-22-club-j05",
+   "but": "Faute de frappe dans le nom du club",
+   "chemin": "pub/players/j05/club",
+   "ancien": "Biarritz Feontenis Club",
+   "valeur": "Biarritz Frontenis Club"
+  },
+  {
+   "id": "2026-12-22-lieu-e2",
+   "but": "Même écriture partout",
+   "chemin": "pub/tournaments/etape-2/place",
+   "ancien": "Portet sur Garonne",
+   "valeur": "Portet-sur-Garonne"
+  },
+  {
+   "id": "2026-12-22-lieu-na-j4",
+   "but": "Même écriture que l'étape 4",
+   "chemin": "pub/nat/a/days/i4/place",
+   "ancien": "Biarritz - Fal",
+   "valeur": "Biarritz Fal"
+  },
+  {
+   "id": "2026-12-22-note-na-bis",
+   "but": "La note publique ne dit plus pourquoi les parties sont décalées",
+   "chemin": "pub/nat/a/days/i6/note",
+   "ancien": "Phase retour · parties de BFC 1 décalées (absence le 24 avril), date à fixer",
+   "valeur": "Phase retour · parties de rattrapage, date à fixer"
+  },
+  {
+   "id": "2026-12-22-note-na-fin",
+   "but": "« Phase finale » n'est plus écrit deux fois",
+   "chemin": "pub/nat/a/days/i8/note",
+   "ancien": "Phase finale - 1/4 et 1/2",
+   "valeur": "Quarts et demi-finales"
+  },
+  {
+   "id": "2026-12-22-couleur-b4",
+   "but": "Biarritz 3 et Biarritz 4 avaient le même rouge",
+   "chemin": "pub/nat/a/tcol/tmxdcguo2tcp",
+   "ancien": "#ff0000",
+   "valeur": "#22c55e"
+  },
+  {
+   "id": "2026-12-22-article-valence",
+   "but": "Discipline retirée du texte public",
+   "chemin": "pub/intl/nvalence2612/txt",
+   "remplace": [
+    [
+     "sur le tournoi en baline mur à gauche :",
+     "sur un autre tournoi mur à gauche :"
+    ]
+   ]
+  },
+  {
+   "id": "2026-12-22-pps-prive",
+   "but": "Données réservées à l'admin",
+   "deplace": true
+  },
+  {
+   "id": "2026-12-22-ages",
+   "but": "L'âge des joueurs mineurs n'est plus public",
+   "ages_mineurs": true
+  }
+ ]
 }

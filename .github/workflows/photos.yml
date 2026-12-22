@@ -1,0 +1,35 @@
+name: Photos en fichiers
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  push:
+    branches: [main]
+    paths: ["outil/photos.py"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: sauvegarde-depot
+  cancel-in-progress: false
+jobs:
+  photos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Ranger les photos en fichiers
+        run: |
+          pip install --quiet google-auth requests
+          python outil/photos.py fichiers
+      - name: Enregistrer
+        run: |
+          git config user.name "sauvegarde-30m"
+          git config user.email "frontenisfrance@users.noreply.github.com"
+          git add -A photos
+          git diff --cached --quiet || (git commit -m "Photos en fichiers du $(date -u +%F)" && (git push || (git pull --rebase && git push)))
+      - name: Remplacer les photos de la base par leur adresse
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+        run: python outil/photos.py base

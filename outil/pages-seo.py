@@ -228,7 +228,7 @@ page("/joueurs/", "Joueurs de frontenis · saison %s · 30m FRANCE" % SAISON,
      "Les %d joueurs du haut niveau français de frontenis : Circuit Open et Championnat de France National A, saison %s. Résultats et fiches." % (len(lst), SAISON),
      '<div class="hero"><span class="k">Saison %s</span><h1>Les joueurs</h1><p class="sub">%d joueurs du Circuit Open et du National A.</p></div><section><div class="grid">%s</div></section>'
      % (SAISON, len(lst), "".join('<a class="card" href="/joueurs/%s/"><b>%s</b><small>%s</small></a>' % (
-         slugs[p["id"]], e(p["name"]), e(" · ".join(x for x in [p.get("club"), ("%d pts" % p["total"]) if p.get("total") else ""] if x) or "Frontenis")) for p in lst)),
+         slugs[p["id"]], e(p["name"]), e(" · ".join(x for x in [p.get("club"), ("%d pts" % p["total"]) if p.get("total") else ""] if x))) for p in lst)),
      "j")
 
 # ---------- Circuit Open ----------
