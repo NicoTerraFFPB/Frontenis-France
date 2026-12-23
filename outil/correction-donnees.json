@@ -82,6 +82,34 @@
    "id": "2026-12-22-ages",
    "but": "L'âge des joueurs mineurs n'est plus public",
    "ages_mineurs": true
+  },
+  {
+   "id": "2026-12-23-perol-j25",
+   "but": "Nom avec son accent, comme confirmé par Nicolas",
+   "chemin": "pub/players/j25/last",
+   "ancien": "PEROL",
+   "valeur": "PÉROL"
+  },
+  {
+   "id": "2026-12-23-perol-j28",
+   "but": "Nom avec son accent, comme confirmé par Nicolas",
+   "chemin": "pub/players/j28/last",
+   "ancien": "PEROL",
+   "valeur": "PÉROL"
+  },
+  {
+   "id": "2026-12-23-perol-equipe-p1",
+   "but": "Nom avec son accent, comme confirmé par Nicolas",
+   "chemin": "pub/nat/a/teams/tmx4pclofjko/p1",
+   "ancien": "Tom PEROL",
+   "valeur": "Tom PÉROL"
+  },
+  {
+   "id": "2026-12-23-perol-equipe-p2",
+   "but": "Nom avec son accent, comme confirmé par Nicolas",
+   "chemin": "pub/nat/a/teams/tmx4pclofjko/p2",
+   "ancien": "Léo PEROL",
+   "valeur": "Léo PÉROL"
   }
  ]
 }
