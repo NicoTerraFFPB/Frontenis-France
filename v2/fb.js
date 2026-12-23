@@ -118,10 +118,36 @@
   function adminReady() {
     if (!ready) ready = refresh ? renew().then(function () { return uid === C.adminUid; }, function (e) {
       if (/TOKEN_EXPIRED|INVALID_REFRESH_TOKEN|USER_DISABLED|USER_NOT_FOUND|NO_SESSION/.test(String(e && e.message))) signOut();
+      else if (refresh) admWait();
       return false;
     }) : Promise.resolve(false);
     return ready;
   }
+
+  /* page ouverte sans réseau par l'admin : elle s'affiche en lecture, puis se recharge dès que la connexion admin repasse */
+  var admOff = false;
+  function admWait() {
+    if (admOff) return; admOff = true;
+    var go = function () { renew().then(function () { location.reload(); }, function () {}); };
+    W.addEventListener("online", go); setInterval(go, 15000);
+  }
+
+  /* ---------- hors réseau : dernières données publiques gardées sur l'appareil (montrées en lecture seule, jamais à l'admin connecté) ---------- */
+  var PKEY = "m30-pub", kept = null, keptT = 0, bar = null;
+  function keep(tree) {
+    if (!tree) return; clearTimeout(keptT);
+    keptT = setTimeout(function () { try { var o = JSON.stringify({ at: Date.now(), d: tree }); if (o.length < 1500000) localStorage.setItem(PKEY, o); } catch (e) {} }, 4000);
+  }
+  function keptGet() { if (!kept) try { kept = JSON.parse(localStorage.getItem(PKEY) || "null"); } catch (e) {} return kept && kept.d ? kept : null; }
+  function offBar() {
+    var S = streams.pub, k = keptGet(), off = navigator.onLine === false, wait = S && !S.loaded && S.cache, on = !isAdmin && (wait || (off && S && S.loaded)) && !/^#(attente|jour-j[^/]*-salle)/.test(location.hash) && !document.documentElement.classList.contains("tm");
+    if (!on) { if (bar) bar.hidden = true; return; }
+    if (!bar) { bar = document.createElement("div"); bar.id = "m30off"; bar.setAttribute("role", "status"); bar.style.cssText = "position:fixed;left:16px;right:16px;width:fit-content;margin:0 auto;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:9500;box-sizing:border-box;padding:9px 16px;border-radius:18px;background:#FFD60A;color:#0B1628;font:600 14px/1.3 -apple-system,BlinkMacSystemFont,Barlow,system-ui,sans-serif;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.4);pointer-events:none"; document.body.appendChild(bar); }
+    var at = wait ? k && k.at : S.seen, d = at ? new Date(at) : null;
+    bar.textContent = (off ? "Hors réseau" : "Connexion difficile") + (d ? " · données du " + d.toLocaleDateString("fr-FR", { day: "numeric", month: "short" }) + " à " + d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : "") + (admOff ? " · admin en attente du réseau" : "");
+    bar.hidden = false;
+  }
+  setInterval(offBar, 3000); W.addEventListener("online", function () { setTimeout(offBar, 1500); }); W.addEventListener("offline", offBar);
 
   /* ---------- REST ---------- */
   function url(path, t) { return DB + "/" + path + ".json" + (t ? "?auth=" + encodeURIComponent(t) : ""); }
@@ -141,7 +167,11 @@
   function readPath(path) {
     /* délai max 15 s : une requête bloquée ne doit pas occuper une connexion du navigateur indéfiniment */
     var go = function (t) { var ac = W.AbortController ? new AbortController() : null, tm = setTimeout(function () { if (ac) ac.abort(); }, 15000); return fetch(url(path, t), { cache: "no-store", signal: ac ? ac.signal : undefined }).then(function (r) { clearTimeout(tm); return r; }, function (e) { clearTimeout(tm); var x = new Error("Pas de réponse de la base"); x.code = "unavailable"; throw x; }).then(function (r) { if (!r.ok) { var e = new Error("HTTP " + r.status); e.code = r.status === 401 ? "permission-denied" : "unavailable"; throw e; } return r.json(); }); };
-    return isAdmin || (marqTok && /^marque\//.test(path)) ? token().then(go) : go(null);
+    return isAdmin || (marqTok && /^marque\//.test(path)) ? token().then(go) : go(null).catch(function (e) {
+      /* visiteur sans réseau : dernière version gardée */
+      var k = /^pub\//.test(path) && e && e.code === "unavailable" ? keptGet() : null, v = k ? getAt(k.d, split(path).slice(1)) : undefined;
+      if (v === undefined) throw e; return clone(v);
+    });
   }
 
   /* ---------- flux en direct (un par racine : pub, pubi, priv) ---------- */
@@ -164,7 +194,10 @@
       });
       clearTimeout(S.tm); S.tm = setTimeout(flush, 25);
     }
-    function flush() { S.subs.forEach(function (s) { if (s.dirty || !s.sent) { s.dirty = false; s.sent = true; s.emit(); } }); }
+    /* pas de réponse : on montre les dernières données gardées, remplacées dès que la base répond */
+    function useKept() { started.then(function (a) { if (a || S.loaded || S.cache) return; var k = keptGet(); if (!k) return; S.cache = k.d; S.subs.forEach(function (s) { s.emit(); }); offBar(); }); }
+    if (name === "pub") setTimeout(useKept, navigator.onLine === false ? 50 : 4000);
+    function flush() { if (name === "pub" && S.loaded) { S.seen = Date.now(); keep(S.tree); if (S.cache) { S.cache = null; setTimeout(offBar, 0); } } S.subs.forEach(function (s) { if (s.dirty || !s.sent) { s.dirty = false; s.sent = true; s.emit(); } }); }
     function open() {
       if (S.es || document.hidden || S.denied) return;
       if (sseBad()) { S.fast = true; startPoll(); return; }
@@ -234,8 +267,9 @@
     });
     W.addEventListener("online", function () { if (S.fast) pollOnce(true); else if (!S.es) { S.retry = 0; open(); } });
     S.sub = function (col, emit, err) {
-      var s = { parts: [escKey(col)], emit: function () { if (S.loaded && (!S.poll || S.done[s.parts[0]])) emit(getAt(S.tree, s.parts)); else s.sent = false; }, err: err, dirty: true, sent: false };
+      var s = { parts: [escKey(col)], emit: function () { if (S.loaded && (!S.poll || S.done[s.parts[0]])) emit(getAt(S.tree, s.parts)); else { s.sent = false; if (S.cache) emit(getAt(S.cache, s.parts)); } }, err: err, dirty: true, sent: false };
       S.subs.push(s);
+      if (S.cache && !S.loaded) setTimeout(function () { if (!S.loaded) s.emit(); }, 0);
       if (S.poll) pollCol(s.parts[0], true);
       if (S.loaded && !S.poll) { clearTimeout(S.tm); S.tm = setTimeout(flush, 0); } else open();
       return function () { S.subs = S.subs.filter(function (x) { return x !== s; }); };
@@ -336,7 +370,7 @@
   /* espace joueurs : module à part, chargé après l'appli (sans effet sur elle s'il échoue) */
   (function () {
     var done = false;
-    function go() { if (done || W.M30_NOSTREAM) return; done = true; try { var s = document.createElement("script"); s.src = "/v2/joueurs.js?v=17"; s.async = true; (document.body || document.head).appendChild(s); } catch (e) {} }
+    function go() { if (done || W.M30_NOSTREAM) return; done = true; try { var s = document.createElement("script"); s.src = "/v2/joueurs.js?v=18"; s.async = true; (document.body || document.head).appendChild(s); } catch (e) {} }
     /* sans attendre la fin du chargement des images : l'espace joueurs doit s'ouvrir tout de suite */
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { setTimeout(go, 300); }); else setTimeout(go, 300);
     W.addEventListener("hashchange", function () { if (/^#(mon-espace|admin-joueurs|marque|table-marque)$/.test(location.hash)) go(); });
@@ -359,8 +393,18 @@
   /* durée des échanges (page #echanges, fiches, duel) : toujours pour l'admin, à la demande pour un visiteur */
   started.then(function (a) {
     if (W.M30_NOSTREAM) return; var fait = false;
-    function ech() { if (fait || !(a || /^#(echanges|joueur-|comparateur-|club30-joueur-)/.test(location.hash))) return; fait = true; try { var x = document.createElement("script"); x.src = "/v2/echanges.js?v=8"; x.async = true; (document.body || document.head).appendChild(x); } catch (e) {} }
+    function ech() { if (fait || !(a || /^#(echanges|joueur-|comparateur-|club30-joueur-)/.test(location.hash))) return; fait = true; try { var x = document.createElement("script"); x.src = "/v2/echanges.js?v=9"; x.async = true; (document.body || document.head).appendChild(x); } catch (e) {} }
     W.addEventListener("hashchange", ech); ech();
+  });
+
+  /* ---------- copie du site sur l'appareil, pour l'ouvrir sans réseau (sw.js) : page d'accueil du site seulement ---------- */
+  if (!W.M30_NOSTREAM && location.pathname === "/" && "serviceWorker" in navigator && !W.obsstudio) W.addEventListener("load", function () {
+    setTimeout(function () {
+      navigator.serviceWorker.register("/sw.js").then(function () { return navigator.serviceWorker.ready; }).then(function (r) {
+        var u = performance.getEntriesByType("resource").map(function (x) { return x.name; }).filter(function (x) { return x.indexOf(location.origin + "/v2/") === 0 || /^https:\/\/fonts\.(googleapis|gstatic)\.com\//.test(x); });
+        if (r.active) r.active.postMessage({ t: "garder", u: u });
+      }).catch(function () {});
+    }, 5000);
   });
 
   /* ---------- présence : combien de personnes sont sur le site en ce moment ----------

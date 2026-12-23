@@ -2,6 +2,8 @@ name: Sauvegarde Firebase et pages Google
 on:
   schedule:
     - cron: "37 3 * * *"
+    - cron: "17 11 * * *" # horaires modifiés dans la journée : calendriers et aperçus à jour
+    - cron: "17 17 * * *"
   workflow_dispatch:
 permissions:
   contents: write
@@ -25,10 +27,12 @@ jobs:
         run: |
           pip install --quiet playwright
           python outil/extraire-seo.py https://30mfrance.fr/ /tmp/seo.json
+          python outil/apercus.py /tmp/seo.json . || echo "aperçus : échec, les anciens sont gardés"
+          python outil/calendriers.py /tmp/seo.json . || echo "calendriers : échec, les anciens sont gardés"
           python outil/pages-seo.py /tmp/seo.json .
       - name: Enregistrer si quelque chose a changé
         run: |
           git config user.name "sauvegarde-30m"
           git config user.email "frontenisfrance@users.noreply.github.com"
-          git add sauvegarde-firebase/pub.json sitemap.xml joueurs circuit-open national-a 2>/dev/null || git add sauvegarde-firebase/pub.json
+          git add sauvegarde-firebase/pub.json sitemap.xml joueurs circuit-open national-a l calendrier 2>/dev/null || git add sauvegarde-firebase/pub.json
           git diff --cached --quiet || (git commit -m "Sauvegarde Firebase et pages Google du $(date -u +%F)" && git push)

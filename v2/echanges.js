@@ -18,7 +18,7 @@
   var F = W.M30FB; if (!F || W.ECH) return;
   var ARRET = 5, LONG = 60;
   var ADM = false, DAYS = null, CTL = {}, nat = null, tours = {}, players = {}, comp = "", err = "", files = {}, V = "bilan", M = "", J = "", cur = "", curF = "", filt = "todo", day = "";
-  var COMPS = [["", "TCC"], ["open", "Circuit Open"], ["nat", "National A"], ["natb", "National B"]];
+  var COMPS = [["", "Toutes"], ["open", "Circuit Open"], ["nat", "National A"], ["natb", "National B"]];
   function $(s) { return document.querySelector(s); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function dur(s) { s = Math.round(s); return s < 60 ? s + " s" : Math.floor(s / 60) + " min " + ("0" + s % 60).slice(-2); }
@@ -246,7 +246,7 @@
   }
   function cote() {
     if (comp !== "open") return ""; return Object.keys(DAYS).filter(function (d) { var D = DAYS[d]; return D.comp === "open" && (!day || D.tid === day) && (aside(d) || D.on); }).map(function (d) { var D = DAYS[d], off = aside(d);
-      return '<div class="ech-c ech-cote"><p class="ech-n">' + esc(D.lab) + " : " + (off ? "mise de côté. Elle ne compte ni dans TCC ni dans les fiches joueurs (découpage sans table de marque, un peu moins sûr)." : "comptée dans TCC et dans les fiches joueurs.") + '</p><button type="button" class="ech-btn" data-ech-on="' + d + '">' + (off ? "Compter cette étape" : "Mettre de côté") + "</button></div>"; }).join("");
+      return '<div class="ech-c ech-cote"><p class="ech-n">' + esc(D.lab) + " : " + (off ? "mise de côté. Elle ne compte ni dans « Toutes » ni dans les fiches joueurs (découpage sans table de marque, un peu moins sûr)." : "comptée dans « Toutes » et dans les fiches joueurs.") + '</p><button type="button" class="ech-btn" data-ech-on="' + d + '">' + (off ? "Compter cette étape" : "Mettre de côté") + "</button></div>"; }).join("");
   }
   function html() {
     if (err) return '<div class="ech-c"><h3>Données illisibles</h3><p class="ech-n">' + esc(err) + '</p><button type="button" class="ech-btn" data-ech-re>Réessayer</button></div>';

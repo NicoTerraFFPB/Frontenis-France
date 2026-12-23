@@ -67,7 +67,7 @@
           me = u; uData = null; ext = { bourse: {}, recv: {}, sentSt: {}, at: 0 }; birthCache = null; tab = "acc";
           try { if (u) localStorage.setItem("m30-joueur", "1"); else localStorage.removeItem("m30-joueur"); } catch (e) {}
           if (u) loadUser().then(loadRole).then(function () { if (first) { first = false; ok(auth); } draw(); if (uData && uData.pid) loadExtra().then(function () { if (cur === "me") draw(); }); });
-          else { role = null; if (F.setMarq) F.setMarq(null); W.dispatchEvent(new CustomEvent("m30-marq", { detail: null })); if (first) { first = false; ok(auth); } draw(); badge(); }
+          else { pubMe(); role = null; if (F.setMarq) F.setMarq(null); W.dispatchEvent(new CustomEvent("m30-marq", { detail: null })); if (first) { first = false; ok(auth); } draw(); badge(); }
         });
       });
     });
@@ -105,7 +105,15 @@
     var soon = Date.now() < role.from, d = new Date(role.from);
     return '<a class="mj-season" href="#marque" style="background:#C8102E"><span class="k" style="color:#fff">Table de marque</span><h2 style="margin:6px 0 0">' + esc(role.lab || "") + '</h2><span style="color:#fff">' + (soon ? "Ton accès s'ouvre le " + d.toLocaleDateString("fr-FR", { day: "numeric", month: "long" }) + "." : "Tu peux saisir les scores.") + '</span><span class="mj-more" style="color:#fff">Ouvrir ' + IC.arrow + "</span></a>";
   }
-  function loadUser() { return call("GET", "users/" + me.uid).then(function (d) { uData = d || {}; }, function () { uData = {}; }); }
+  function loadUser() { return call("GET", "users/" + me.uid).then(function (d) { uData = d || {}; pubMe(); }, function () { uData = {}; }); }
+  /* accueil Frontenis : fiche du joueur connecté et état de ses demandes d'inscription (rien d'autre ne sort d'ici) */
+  function pubMe() {
+    var o = null, s;
+    if (me && uData && uData.pid) { o = { pid: uData.pid, insc: {} }; Object.keys(uData.insc || {}).forEach(function (k) { if (uData.insc[k]) o.insc[F.unescKey(k)] = uData.insc[k].status || ""; }); }
+    s = JSON.stringify(o); if (s === JSON.stringify(W.M30ME === undefined ? 0 : W.M30ME)) return;
+    W.M30ME = o; try { if (o) localStorage.setItem("m30-me", s); else localStorage.removeItem("m30-me"); } catch (e) {}
+    W.dispatchEvent(new Event("m30-me"));
+  }
   function errMsg(e) {
     var c = (e && (e.code || e.message)) || "";
     if (/invalid-login|wrong-password|user-not-found|invalid-credential/.test(c)) return "E-mail ou mot de passe incorrect.";
@@ -219,6 +227,19 @@
     "#mj .mj-sm{flex:none;height:38px;padding:0 14px;border-radius:12px;border:0;background:#FFEB7A;color:#0B1628;font:800 14px Barlow,sans-serif;cursor:pointer}#mj .mj-sm.off{background:rgba(255,255,255,.1);color:#fff;font-weight:700}",
     "#mj .mj-nt{display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:16px;background:rgba(255,255,255,.04);border:0;color:#fff;text-align:left;font:inherit;cursor:pointer}#mj .mj-nt.new{background:rgba(255,235,122,.08);box-shadow:inset 3px 0 0 #FFEB7A}",
     "#mj .mj-ni{width:40px;height:40px;flex:none;border-radius:12px;display:grid;place-items:center;font-size:18px;background:rgba(255,255,255,.08)}#mj .mj-ni.ok{color:#6BE39B}#mj .mj-ni.no{color:#FF8A96}",
+    /* 23 déc. : même style que le reste du site (halos, verre, titres sport). L'écran admin garde le sien. */
+    "#mj.mj-v{background:radial-gradient(90vmax 80vmax at -10% -10%,rgba(0,85,164,.75),transparent 62%),radial-gradient(80vmax 80vmax at 110% 110%,rgba(200,16,46,.6),transparent 62%),#060B16;background-attachment:fixed;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',Barlow,system-ui,sans-serif}",
+    "#mj.mj-v h1{font:italic 800 46px/.92 'Barlow Condensed','Arial Narrow',sans-serif}#mj.mj-v h2{font-style:italic;font-weight:800}#mj.mj-v .mj-hero2 h1{font-size:40px}",
+    "#mj.mj-v .k{font:600 14px/1.2 inherit;font-family:inherit;letter-spacing:0;text-transform:none;color:rgba(235,240,250,.68)}#mj.mj-v p{color:rgba(235,240,250,.72)}",
+    "#mj.mj-v :is(.card,.mj-season,.mj-next,.mj-it,.mj-sk,.mj-nt,.mj-invite){background:rgba(255,255,255,.07);border:0;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.14),inset 0 1px 0 rgba(255,255,255,.08)}#mj.mj-v .card{border-radius:22px}",
+    "#mj.mj-v .mj-nt.new{box-shadow:inset 3px 0 0 #FFD60A,inset 0 0 0 .5px rgba(255,255,255,.14)}#mj.mj-v .mj-duo .av{border-color:#1A2440}",
+    "#mj.mj-v :is(.b,.x,.mj-sm){border-radius:26px;font-family:inherit;font-weight:600}#mj.mj-v .b.o{border:0;background:rgba(255,255,255,.12)}#mj.mj-v .x{border-radius:22px;background:rgba(255,255,255,.12)}#mj.mj-v .row .b{padding:0 12px;line-height:1.15;font-size:15px}",
+    "#mj.mj-v :is(input,textarea,select){background:rgba(0,0,0,.28);border-color:rgba(255,255,255,.2);border-radius:14px;font-family:inherit}#mj.mj-v label{font-size:14px;color:rgba(235,240,250,.8)}#mj.mj-v select option{background:#13203A;color:#fff}",
+    "#mj.mj-v .mj-hi b{font:italic 800 27px/1 'Barlow Condensed','Arial Narrow',sans-serif}#mj.mj-v .mj-g2 b,#mj.mj-v .mj-cd>b,#mj.mj-v .mj-dt b{font-family:ui-rounded,'SF Pro Rounded',-apple-system,BlinkMacSystemFont,Barlow,sans-serif}#mj.mj-v .mj-g2 b{font-size:34px}#mj.mj-v .mj-dt b{font-size:20px}#mj.mj-v .mj-cd>b{font-size:36px}",
+    "#mj.mj-v .mj-tb{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));padding:7px;border:0;border-radius:30px;background:rgba(20,28,50,.86);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.18),0 10px 30px rgba(0,0,0,.4)}#mj.mj-v .mj-tb button{border-radius:24px;font-family:inherit}#mj.mj-v .mj-tb button.on{background:rgba(255,255,255,.12)}",
+    "@media (min-width:640px){#mj.mj-v .mj-tb{left:50%;right:auto;width:524px}}",
+    "#mj .mj-op{display:flex;align-items:center;gap:12px;padding:14px 18px;border-radius:22px;background:linear-gradient(135deg,#E11D3F,#B00C28)}#mj .mj-op i{flex:none;width:9px;height:9px;border-radius:50%;background:#fff}#mj .mj-op b{display:block;font:italic 800 24px/1 'Barlow Condensed','Arial Narrow',sans-serif;text-transform:uppercase}#mj .mj-op small{display:block;margin-top:3px;font-size:14px;font-weight:600}",
+    "#mj .csub{margin:0;--fx-mut:rgba(235,240,250,.68);--fx-sep:rgba(255,255,255,.1);--fx-glass:rgba(255,255,255,.07);--fx-edge:rgba(255,255,255,.14)}",
     "@media print{#mj,.mj-door,.mj-fl{display:none}}"
   ].join("");
   document.head.appendChild(css);
@@ -229,7 +250,7 @@
     var h = (location.hash || "").replace(/^#/, "");
     var want = h === "mon-espace" ? "me" : h === "admin-joueurs" ? "adm" : null;
     if (!want) { close(); return; }
-    cur = want; open();
+    cur = want; open(); box.classList.toggle("mj-v", want === "me");
     if (want === "me") { draw(); getAuth().then(draw, function () { msg.er = "Impossible de charger la connexion. Vérifie ta connexion internet."; draw(); }); }
     else admin();
   }
@@ -255,7 +276,9 @@
   function head(k, t, p) { return '<div style="display:flex;flex-direction:column;gap:8px"><span class="k">' + k + "</span><h1>" + t + "</h1>" + (p ? "<p>" + p + "</p>" : "") + "</div>"; }
   var G = '<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.8 6C12.3 13.6 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4 7.1-10 7.1-17.5z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.3.8-4.7l-7.8-6C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.7l7.8-6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.4 0-11.7-4.1-13.6-9.8l-7.8 6C6.6 42.6 14.6 48 24 48z"/></svg>';
   function vLogin() {
-    return head("Espace joueurs", "Connexion", "Ton espace pour compléter ta fiche, suivre tes stats et ton palmarès.") +
+    var ot = openTours()[0], or = ot && REG[ot.stage], oe = or ? new Date(or.to[0], or.to[1], or.to[2]) : null;
+    return head("Espace joueurs", "Connexion", ot ? "Connecte-toi pour inscrire ton équipe, suivre tes stats et ton palmarès." : "Ton espace pour compléter ta fiche, suivre tes stats et ton palmarès.") +
+      (ot ? '<div class="mj-op"><i></i><span><b>Étape ' + esc(ot.stage || "") + (ot.place ? " · " + esc(ot.place) : "") + "</b><small>Inscriptions ouvertes" + (oe ? " jusqu'au " + oe.getDate() + " " + MOIS2[oe.getMonth()] : "") + "</small></span></div>" : "") +
       '<div class="card"><button class="b g" data-a="google">' + G + 'Continuer avec Google</button><div class="sep">ou</div>' +
       '<form data-f="login" style="display:flex;flex-direction:column;gap:12px"><label>E-mail<input name="e" type="email" autocomplete="email" required></label>' +
       '<label>Mot de passe<input name="p" type="password" autocomplete="current-password" required></label><button class="b r" type="submit">Se connecter</button></form>' +
@@ -465,7 +488,8 @@
     if (g.length) {
       CAL = g;
       h += '<span class="k mj-sec">Mes prochaines parties (' + g.length + ")</span>";
-      if (withH.length > 1) h += '<button class="b o mj-calall" data-calall="1">' + IC.cal + "Ajouter mes " + withH.length + " parties à mon calendrier</button>";
+      var cs = W.M30CAL ? W.M30CAL("joueur-" + pid, "S'abonner à mes parties", "Si un horaire change, ton agenda se met à jour") : "";
+      if (cs) h += cs; else if (withH.length > 1) h += '<button class="b o mj-calall" data-calall="1">' + IC.cal + "Ajouter mes " + withH.length + " parties à mon calendrier</button>";
       h += '<div class="mj-list">' + g.map(function (x, i) {
         var ev = calOf(x);
         return '<div class="mj-it mj-gm"><div class="mj-dt"><b>' + esc(x.h ? x.h.replace(/^0(?=\d)/, "").replace(":", "h").replace(/h00$/, "h") : "–") + "</b><span>" + esc((x.day && x.dt ? x.day.slice(0, 3) + ". " : "") + (x.dt || x.day || "")) + '</span></div><div class="mj-tx"><b>Contre ' + esc(x.opp) + "</b><span>" + esc(x.comp + " · " + x.round) + "</span></div>" +

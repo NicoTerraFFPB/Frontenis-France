@@ -110,7 +110,14 @@ footer a{color:var(--mut)}
 """
 
 
-def page(path, title, desc, body, active="", ld=None):
+# image d'aperçu propre à chaque page (outil/apercus.py), sinon l'image générale
+try:
+    APER = json.load(open(os.path.join(ROOT, "l", "etat.json"), encoding="utf-8")).get("h") or {}
+except Exception:
+    APER = {}
+
+
+def page(path, title, desc, body, active="", ld=None, img=""):
     url = SITE + path
     h = ['<!doctype html><html lang="fr"><head><meta charset="utf-8">',
          '<meta name="viewport" content="width=device-width,initial-scale=1">',
@@ -119,7 +126,7 @@ def page(path, title, desc, body, active="", ld=None):
          '<link rel="canonical" href="%s">' % e(url),
          '<meta property="og:type" content="website"><meta property="og:site_name" content="30m FRANCE">',
          '<meta property="og:title" content="%s"><meta property="og:description" content="%s">' % (e(title), e(desc)),
-         '<meta property="og:url" content="%s"><meta property="og:image" content="%s/og.png">' % (e(url), SITE),
+         '<meta property="og:url" content="%s"><meta property="og:image" content="%s">' % (e(url), SITE + ("/l/img/%s.jpg?v=%s" % (img, APER[img]) if img in APER else "/og.png")),
          '<meta name="theme-color" content="#0B1628"><link rel="icon" href="/favicon-32.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">',
          "<style>%s</style>" % CSS]
     if ld:
@@ -221,7 +228,7 @@ for p in act:
     ld = {"@context": "https://schema.org", "@type": "Person", "name": p["name"], "url": SITE + "/joueurs/%s/" % s, "knowsAbout": "Frontenis"}
     if p.get("club"):
         ld["memberOf"] = {"@type": "SportsOrganization", "name": p["club"]}
-    page("/joueurs/%s/" % s, "%s · Frontenis · 30m FRANCE" % p["name"], desc, "".join(b), "j", ld)
+    page("/joueurs/%s/" % s, "%s · Frontenis · 30m FRANCE" % p["name"], desc, "".join(b), "j", ld, "joueur-" + p["id"])
 
 lst = sorted(act, key=lambda p: nom_tri(p["name"]))
 page("/joueurs/", "Joueurs de frontenis · saison %s · 30m FRANCE" % SAISON,
@@ -264,12 +271,12 @@ for t in stages:
           "organizer": {"@type": "Organization", "name": "Frontenis France", "url": SITE + "/"}}
     if d_iso:
         ld["startDate"] = d_iso
-    page("/circuit-open/etape-%s/" % n, "Circuit Open · étape %s · %s · frontenis · 30m FRANCE" % (n, lieu), desc, "".join(b), "o", ld)
+    page("/circuit-open/etape-%s/" % n, "Circuit Open · étape %s · %s · frontenis · 30m FRANCE" % (n, lieu), desc, "".join(b), "o", ld, "open-%s" % n)
     cards.append('<a class="card" href="/circuit-open/etape-%s/"><b>Étape %s · %s</b><small>%s · %s</small></a>' % (n, e(n), e(lieu), e(t.get("date", "")), e(summ)))
 page("/circuit-open/", "Circuit Open de frontenis · saison %s · 30m FRANCE" % SAISON,
      "Le Circuit Open de frontenis %s : %d étapes, classement général, résultats et direct." % (SAISON, len(stages)),
      '<div class="hero"><span class="k">Saison %s</span><h1>Circuit Open</h1><p class="sub">Les étapes du circuit, leurs résultats et le classement.</p><p><a class="cta" href="/#open-classement">Classement général en direct</a></p></div><section><div class="grid">%s</div></section>'
-     % (SAISON, "".join(cards)), "o")
+     % (SAISON, "".join(cards)), "o", None, "open")
 
 # ---------- National A ----------
 N = D["nat"]
@@ -303,7 +310,7 @@ if N["teams"]:
         ld["location"] = {"@type": "Place", "name": first["place"], "address": first.get("addr") or first["place"]}
     page("/national-a/", "Championnat de France National A de frontenis %s · 30m FRANCE" % SAISON,
          "Championnat de France National A de frontenis %s : %d équipes, classement, calendrier des journées et résultats en direct." % (SAISON, len(N["teams"])),
-         "".join(b), "n", ld)
+         "".join(b), "n", ld, "nat-a")
 
 # ---------- nettoyage des anciennes pages ----------
 for top in ("joueurs", "circuit-open"):

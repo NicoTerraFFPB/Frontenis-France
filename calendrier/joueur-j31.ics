@@ -1,0 +1,198 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//30m FRANCE//Calendrier//FR
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Frontenis · Robin TOURON
+X-WR-TIMEZONE:Europe/Paris
+REFRESH-INTERVAL;VALUE=DURATION:PT6H
+X-PUBLISHED-TTL:PT6H
+BEGIN:VTIMEZONE
+TZID:Europe/Paris
+BEGIN:DAYLIGHT
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+TZNAME:CEST
+DTSTART:19700329T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+TZNAME:CET
+DTSTART:19701025T030000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:etape-2-j31@30mfrance.fr
+DTSTAMP:20261223T133821Z
+SEQUENCE:0
+DTSTART;VALUE=DATE:20270123
+DTEND;VALUE=DATE:20270125
+TRANSP:TRANSPARENT
+SUMMARY:Frontenis · Circuit Open\, étape 2 · Portet-sur-Garonne
+LOCATION:Portet-sur-Garonne
+DESCRIPTION:Avec Pablo ETCHEVERRIA. Horaires dès le tirage : https://30mf
+ rance.fr/#open-2
+URL:https://30mfrance.fr/#open-2
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Frontenis · Circuit Open\, étape 2 · Portet-sur-Garonne
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:nat-mmxj47fux4t0mm@30mfrance.fr
+DTSTAMP:20261223T133821Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270220T113000
+DTEND;TZID=Europe/Paris:20270220T123000
+SUMMARY:Frontenis contre Pilotari Club Tarbais - Chêne Vert 1
+LOCATION:Portet-sur-Garonne
+DESCRIPTION:Championnat National A · Journée 2 · Portet-sur-Garonne\nHo
+ raires et résultats : https://30mfrance.fr/#joueur-j31
+URL:https://30mfrance.fr/#joueur-j31
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Frontenis contre Pilotari Club Tarbais - Chêne Vert 1
+TRIGGER:-PT1H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:nat-mmxj47fux55iay@30mfrance.fr
+DTSTAMP:20261223T133821Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270220T163000
+DTEND;TZID=Europe/Paris:20270220T173000
+SUMMARY:Frontenis contre Biarritz Frontenis Club 3
+LOCATION:Portet-sur-Garonne
+DESCRIPTION:Championnat National A · Journée 2 · Portet-sur-Garonne\nHo
+ raires et résultats : https://30mfrance.fr/#joueur-j31
+URL:https://30mfrance.fr/#joueur-j31
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Frontenis contre Biarritz Frontenis Club 3
+TRIGGER:-PT1H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:nat-mmxj47fuxz36mn@30mfrance.fr
+DTSTAMP:20261223T133821Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270221T100000
+DTEND;TZID=Europe/Paris:20270221T110000
+SUMMARY:Frontenis contre Pilotari Club Briviste 1
+LOCATION:Portet-sur-Garonne
+DESCRIPTION:Championnat National A · Journée 3 · Portet-sur-Garonne\nHo
+ raires et résultats : https://30mfrance.fr/#joueur-j31
+URL:https://30mfrance.fr/#joueur-j31
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Frontenis contre Pilotari Club Briviste 1
+TRIGGER:-PT1H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:nat-mmxj47fuxvl7pg@30mfrance.fr
+DTSTAMP:20261223T133821Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270221T120000
+DTEND;TZID=Europe/Paris:20270221T130000
+SUMMARY:Frontenis contre Biarritz Frontenis Club 1
+LOCATION:Portet-sur-Garonne
+DESCRIPTION:Championnat National A · Journée 3 · Portet-sur-Garonne\nHo
+ raires et résultats : https://30mfrance.fr/#joueur-j31
+URL:https://30mfrance.fr/#joueur-j31
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Frontenis contre Biarritz Frontenis Club 1
+TRIGGER:-PT1H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:nat-mmxj47fuxzc8wx@30mfrance.fr
+DTSTAMP:20261223T133821Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270327T100000
+DTEND;TZID=Europe/Paris:20270327T110000
+SUMMARY:Frontenis contre Pilotari Club Briviste 1
+LOCATION:Biarritz Fal
+DESCRIPTION:Championnat National A · Journée 4 · Biarritz Fal\nHoraires
+  et résultats : https://30mfrance.fr/#joueur-j31
+URL:https://30mfrance.fr/#joueur-j31
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Frontenis contre Pilotari Club Briviste 1
+TRIGGER:-PT1H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:nat-mmxj47fux60c4g@30mfrance.fr
+DTSTAMP:20261223T133821Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270327T150000
+DTEND;TZID=Europe/Paris:20270327T160000
+SUMMARY:Frontenis contre Biarritz Frontenis Club 3
+LOCATION:Biarritz Fal
+DESCRIPTION:Championnat National A · Journée 4 · Biarritz Fal\nHoraires
+  et résultats : https://30mfrance.fr/#joueur-j31
+URL:https://30mfrance.fr/#joueur-j31
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Frontenis contre Biarritz Frontenis Club 3
+TRIGGER:-PT1H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:nat-mmxj47fuxouljd@30mfrance.fr
+DTSTAMP:20261223T133821Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270424T123000
+DTEND;TZID=Europe/Paris:20270424T133000
+SUMMARY:Frontenis contre Pilotari Club Briviste 2
+LOCATION:Le Haillan
+DESCRIPTION:Championnat National A · Journée 5 · Le Haillan\nHoraires e
+ t résultats : https://30mfrance.fr/#joueur-j31
+URL:https://30mfrance.fr/#joueur-j31
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Frontenis contre Pilotari Club Briviste 2
+TRIGGER:-PT1H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:nat-mmxj47fux1c04s@30mfrance.fr
+DTSTAMP:20261223T133821Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270619T103000
+DTEND;TZID=Europe/Paris:20270619T113000
+SUMMARY:Frontenis contre Biarritz Frontenis Club 2
+LOCATION:Tarbes
+DESCRIPTION:Championnat National A · Journée 6 · Tarbes\nHoraires et r
+ ésultats : https://30mfrance.fr/#joueur-j31
+URL:https://30mfrance.fr/#joueur-j31
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Frontenis contre Biarritz Frontenis Club 2
+TRIGGER:-PT1H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:nat-mmxj47fuxvjgf9@30mfrance.fr
+DTSTAMP:20261223T133821Z
+SEQUENCE:0
+DTSTART;TZID=Europe/Paris:20270619T123000
+DTEND;TZID=Europe/Paris:20270619T133000
+SUMMARY:Frontenis contre Pilotari Club Tarbais - Chêne Vert 1
+LOCATION:Tarbes
+DESCRIPTION:Championnat National A · Journée 6 · Tarbes\nHoraires et r
+ ésultats : https://30mfrance.fr/#joueur-j31
+URL:https://30mfrance.fr/#joueur-j31
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Frontenis contre Pilotari Club Tarbais - Chêne Vert 1
+TRIGGER:-PT1H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

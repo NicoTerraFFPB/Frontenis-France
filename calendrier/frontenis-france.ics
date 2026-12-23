@@ -1,0 +1,330 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//30m FRANCE//Calendrier//FR
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Frontenis France
+X-WR-TIMEZONE:Europe/Paris
+REFRESH-INTERVAL;VALUE=DURATION:PT6H
+X-PUBLISHED-TTL:PT6H
+BEGIN:VTIMEZONE
+TZID:Europe/Paris
+BEGIN:DAYLIGHT
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+TZNAME:CEST
+DTSTART:19700329T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+TZNAME:CET
+DTSTART:19701025T030000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:ff-Circuit-Open-tape-1@30mfrance.fr
+DTSTAMP:20261223T133821Z
+SEQUENCE:0
+DTSTART;VALUE=DATE:20261121
+DTEND;VALUE=DATE:20261123
+TRANSP:TRANSPARENT
+SUMMARY:Frontenis · Circuit Open · Étape 1 · Brive
+LOCATION:Brive
+DESCRIPTION:Horaires\, résultats et direct : https://30mfrance.fr/#open-1
+URL:https://30mfrance.fr/#open-1
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Frontenis · Circuit Open · Étape 1 · Brive
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ff-insc-National-A-Journ-e-1@30mfrance.fr
+DTSTAMP:20261223T133821Z
+SEQUENCE:0
+DTSTART;VALUE=DATE:20261207
+DTEND;VALUE=DATE:20261208
+TRANSP:TRANSPARENT
+SUMMARY:Dernier jour d'inscription · National A · Journée 1
+DESCRIPTION:Inscription depuis Mon espace : https://30mfrance.fr/#mon-espa
+ ce
+URL:https://30mfrance.fr/#mon-espace
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Dernier jour d'inscription · National A · Journée 1
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ff-National-A-Journ-e-1@30mfrance.fr
+DTSTAMP:20261223T133821Z
+SEQUENCE:0
+DTSTART;VALUE=DATE:20261219
+DTEND;VALUE=DATE:20261220
+TRANSP:TRANSPARENT
+SUMMARY:Frontenis · National A · Journée 1 · Brive
+LOCATION:Brive
+DESCRIPTION:Horaires\, résultats et direct : https://30mfrance.fr/#nat-a
+URL:https://30mfrance.fr/#nat-a
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Frontenis · National A · Journée 1 · Brive
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ff-National-A-Journ-e-1-bis@30mfrance.fr
+DTSTAMP:20261223T133821Z
+SEQUENCE:0
+DTSTART;VALUE=DATE:20261220
+DTEND;VALUE=DATE:20261221
+TRANSP:TRANSPARENT
+SUMMARY:Frontenis · National A · Journée 1 bis · Brive
+LOCATION:Brive
+DESCRIPTION:Horaires\, résultats et direct : https://30mfrance.fr/#nat-a
+URL:https://30mfrance.fr/#nat-a
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Frontenis · National A · Journée 1 bis · Brive
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ff-insc-Circuit-Open-tape-2@30mfrance.fr
+DTSTAMP:20261223T133821Z
+SEQUENCE:0
+DTSTART;VALUE=DATE:20270109
+DTEND;VALUE=DATE:20270110
+TRANSP:TRANSPARENT
+SUMMARY:Dernier jour d'inscription · Circuit Open · Étape 2
+DESCRIPTION:Inscription depuis Mon espace : https://30mfrance.fr/#mon-espa
+ ce
+URL:https://30mfrance.fr/#mon-espace
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Dernier jour d'inscription · Circuit Open · Étape 2
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ff-Circuit-Open-tape-2@30mfrance.fr
+DTSTAMP:20261223T133821Z
+SEQUENCE:0
+DTSTART;VALUE=DATE:20270123
+DTEND;VALUE=DATE:20270125
+TRANSP:TRANSPARENT
+SUMMARY:Frontenis · Circuit Open · Étape 2 · Portet-sur-Garonne
+LOCATION:Portet-sur-Garonne
+DESCRIPTION:Horaires\, résultats et direct : https://30mfrance.fr/#open-2
+URL:https://30mfrance.fr/#open-2
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Frontenis · Circuit Open · Étape 2 · Portet-sur-Garonne
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ff-National-A-Journ-e-2@30mfrance.fr
+DTSTAMP:20261223T133821Z
+SEQUENCE:0
+DTSTART;VALUE=DATE:20270220
+DTEND;VALUE=DATE:20270221
+TRANSP:TRANSPARENT
+SUMMARY:Frontenis · National A · Journée 2 · Portet-sur-Garonne
+LOCATION:Portet-sur-Garonne
+DESCRIPTION:Horaires\, résultats et direct : https://30mfrance.fr/#nat-a
+URL:https://30mfrance.fr/#nat-a
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Frontenis · National A · Journée 2 · Portet-sur-Garonne
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ff-insc-Circuit-Open-tape-3@30mfrance.fr
+DTSTAMP:20261223T133821Z
+SEQUENCE:0
+DTSTART;VALUE=DATE:20270220
+DTEND;VALUE=DATE:20270221
+TRANSP:TRANSPARENT
+SUMMARY:Dernier jour d'inscription · Circuit Open · Étape 3
+DESCRIPTION:Inscription depuis Mon espace : https://30mfrance.fr/#mon-espa
+ ce
+URL:https://30mfrance.fr/#mon-espace
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Dernier jour d'inscription · Circuit Open · Étape 3
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ff-National-A-Journ-e-3@30mfrance.fr
+DTSTAMP:20261223T133821Z
+SEQUENCE:0
+DTSTART;VALUE=DATE:20270221
+DTEND;VALUE=DATE:20270222
+TRANSP:TRANSPARENT
+SUMMARY:Frontenis · National A · Journée 3 · Portet-sur-Garonne
+LOCATION:Portet-sur-Garonne
+DESCRIPTION:Horaires\, résultats et direct : https://30mfrance.fr/#nat-a
+URL:https://30mfrance.fr/#nat-a
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Frontenis · National A · Journée 3 · Portet-sur-Garonne
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ff-Circuit-Open-tape-3@30mfrance.fr
+DTSTAMP:20261223T133821Z
+SEQUENCE:0
+DTSTART;VALUE=DATE:20270306
+DTEND;VALUE=DATE:20270308
+TRANSP:TRANSPARENT
+SUMMARY:Frontenis · Circuit Open · Étape 3 · Mont
+LOCATION:Mont
+DESCRIPTION:Horaires\, résultats et direct : https://30mfrance.fr/#open-3
+URL:https://30mfrance.fr/#open-3
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Frontenis · Circuit Open · Étape 3 · Mont
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ff-National-A-Journ-e-4@30mfrance.fr
+DTSTAMP:20261223T133821Z
+SEQUENCE:0
+DTSTART;VALUE=DATE:20270327
+DTEND;VALUE=DATE:20270328
+TRANSP:TRANSPARENT
+SUMMARY:Frontenis · National A · Journée 4 · Biarritz Fal
+LOCATION:Biarritz Fal
+DESCRIPTION:Horaires\, résultats et direct : https://30mfrance.fr/#nat-a
+URL:https://30mfrance.fr/#nat-a
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Frontenis · National A · Journée 4 · Biarritz Fal
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ff-National-A-Journ-e-5@30mfrance.fr
+DTSTAMP:20261223T133821Z
+SEQUENCE:0
+DTSTART;VALUE=DATE:20270424
+DTEND;VALUE=DATE:20270425
+TRANSP:TRANSPARENT
+SUMMARY:Frontenis · National A · Journée 5 · Le Haillan
+LOCATION:Le Haillan
+DESCRIPTION:Horaires\, résultats et direct : https://30mfrance.fr/#nat-a
+URL:https://30mfrance.fr/#nat-a
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Frontenis · National A · Journée 5 · Le Haillan
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ff-National-B-Journ-e-1@30mfrance.fr
+DTSTAMP:20261223T133821Z
+SEQUENCE:0
+DTSTART;VALUE=DATE:20270501
+DTEND;VALUE=DATE:20270503
+TRANSP:TRANSPARENT
+SUMMARY:Frontenis · National B · Journée 1
+DESCRIPTION:Horaires\, résultats et direct : https://30mfrance.fr/#nat-b
+URL:https://30mfrance.fr/#nat-b
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Frontenis · National B · Journée 1
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ff-National-B-Journ-e-2@30mfrance.fr
+DTSTAMP:20261223T133821Z
+SEQUENCE:0
+DTSTART;VALUE=DATE:20270612
+DTEND;VALUE=DATE:20270614
+TRANSP:TRANSPARENT
+SUMMARY:Frontenis · National B · Journée 2
+DESCRIPTION:Horaires\, résultats et direct : https://30mfrance.fr/#nat-b
+URL:https://30mfrance.fr/#nat-b
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Frontenis · National B · Journée 2
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ff-National-A-Journ-e-6@30mfrance.fr
+DTSTAMP:20261223T133821Z
+SEQUENCE:0
+DTSTART;VALUE=DATE:20270619
+DTEND;VALUE=DATE:20270620
+TRANSP:TRANSPARENT
+SUMMARY:Frontenis · National A · Journée 6 · Tarbes
+LOCATION:Tarbes
+DESCRIPTION:Horaires\, résultats et direct : https://30mfrance.fr/#nat-a
+URL:https://30mfrance.fr/#nat-a
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Frontenis · National A · Journée 6 · Tarbes
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ff-National-A-Phases-finales@30mfrance.fr
+DTSTAMP:20261223T133821Z
+SEQUENCE:0
+DTSTART;VALUE=DATE:20270620
+DTEND;VALUE=DATE:20270621
+TRANSP:TRANSPARENT
+SUMMARY:Frontenis · National A · Phases finales · Tarbes
+LOCATION:Tarbes
+DESCRIPTION:Horaires\, résultats et direct : https://30mfrance.fr/#nat-a
+URL:https://30mfrance.fr/#nat-a
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Frontenis · National A · Phases finales · Tarbes
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ff-Finales-National-A-et-National-B@30mfrance.fr
+DTSTAMP:20261223T133821Z
+SEQUENCE:0
+DTSTART;VALUE=DATE:20270703
+DTEND;VALUE=DATE:20270704
+TRANSP:TRANSPARENT
+SUMMARY:Frontenis · Finales National A et National B
+DESCRIPTION:Horaires\, résultats et direct : https://30mfrance.fr/#nat-a
+URL:https://30mfrance.fr/#nat-a
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Frontenis · Finales National A et National B
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ff-Circuit-Open-tape-4@30mfrance.fr
+DTSTAMP:20261223T133821Z
+SEQUENCE:0
+DTSTART;VALUE=DATE:20270710
+DTEND;VALUE=DATE:20270712
+TRANSP:TRANSPARENT
+SUMMARY:Frontenis · Circuit Open · Étape 4 · Biarritz Fal
+LOCATION:Biarritz Fal
+DESCRIPTION:Horaires\, résultats et direct : https://30mfrance.fr/#open-4
+URL:https://30mfrance.fr/#open-4
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Frontenis · Circuit Open · Étape 4 · Biarritz Fal
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+END:VCALENDAR
