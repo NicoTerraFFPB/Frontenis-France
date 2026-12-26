@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>30m FRANCE · Frontenis France</title><meta name="description" content="Frontenis : résultats, classements, Live et palmarès du haut niveau français sur mur à gauche de 30 m."><meta name="robots" content="noindex,nofollow"><meta property="og:type" content="website"><meta property="og:site_name" content="30m FRANCE"><meta property="og:locale" content="fr_FR"><meta property="og:title" content="30m FRANCE"><meta property="og:description" content="Frontenis : résultats, classements, Live et palmarès du haut niveau français sur mur à gauche de 30 m."><meta property="og:url" content="https://30mfrance.fr/"><meta property="og:image" content="https://30mfrance.fr/og.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://30mfrance.fr/og.png"><meta name="theme-color" content="#0B1628"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="30m FRANCE"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>window.FB_CFG={apiKey:"AIzaSyDRuA3QNFNAgqmspizUsgmJRsKZba9kXN4",dbUrl:"https://m-france-default-rtdb.europe-west1.firebasedatabase.app",authUrl:"https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword",tokenUrl:"https://securetoken.googleapis.com/v1/token",adminUid:"el9mE60H7Gb7DYj9IW13HP0FGUq2"};</script><script src="/v2/fb.js?v=1798033101"></script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>30m FRANCE · Frontenis France</title><meta name="description" content="Frontenis : résultats, classements, Live et palmarès du haut niveau français sur mur à gauche de 30 m."><meta name="robots" content="noindex,nofollow"><meta property="og:type" content="website"><meta property="og:site_name" content="30m FRANCE"><meta property="og:locale" content="fr_FR"><meta property="og:title" content="30m FRANCE"><meta property="og:description" content="Frontenis : résultats, classements, Live et palmarès du haut niveau français sur mur à gauche de 30 m."><meta property="og:url" content="https://30mfrance.fr/"><meta property="og:image" content="https://30mfrance.fr/og.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://30mfrance.fr/og.png"><meta name="theme-color" content="#0B1628"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="30m FRANCE"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>window.FB_CFG={apiKey:"AIzaSyDRuA3QNFNAgqmspizUsgmJRsKZba9kXN4",dbUrl:"https://m-france-default-rtdb.europe-west1.firebasedatabase.app",authUrl:"https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword",tokenUrl:"https://securetoken.googleapis.com/v1/token",adminUid:"el9mE60H7Gb7DYj9IW13HP0FGUq2"};</script><script src="/v2/fb.js?v=1798269345"></script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 
 <title>Frontenis France</title>
 <meta name="claude:search" content="Application du frontenis français : résultats et classements du Circuit Open et du National A, calendrier, page Live, fiches des joueurs, palmarès et photos. Aussi appelée Frontenis France.">
@@ -8120,7 +8120,7 @@ async function start(){
   db.collection("tournaments").onSnapshot(trnOnSnap,fail("tournaments"));
 }
 document.querySelectorAll(".opl-slot").forEach(e=>{e.innerHTML=opHtml(e.dataset.k)});document.querySelectorAll(".nl-slot").forEach(e=>{e.innerHTML=nlHtml(e.dataset.k)});
-/* ---------- Accueil 30m FRANCE : aperçu privé (admin seul), adresse #30m ---------- */
+/* ---------- Accueil 30m FRANCE, adresse #30m (fronton au défilement, 26 déc. 2026) ---------- */
 (function(){
   const PPS_URL="#pps/accueil";
   /* visiteur déjà venu : l'adresse nue ouvre directement Frontenis France (seule discipline ouverte). L'accueil 30m reste à #30m. */
@@ -8134,156 +8134,110 @@ document.querySelectorAll(".opl-slot").forEach(e=>{e.innerHTML=opHtml(e.dataset.
   const can=()=>{try{return typeof natCan==="function"&&natCan()}catch(e){return false}};
   const want=()=>{const h=(location.hash||"").replace(/^#/,"");return h==="30m"||h===""};
   const pub=()=>!can();
-  const AR='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
   const PLOGO='<svg viewBox="18 34 122 136" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="m30gP" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#FAF6EC" stop-opacity="0"/><stop offset=".55" stop-color="#FAF6EC" stop-opacity=".85"/><stop offset="1" stop-color="#FAF6EC"/></linearGradient></defs><g transform="skewX(-14)"><path d="M72 46H116A30 30 0 0 1 116 106H63" fill="none" stroke="url(#m30gP)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><rect x="74" y="64" width="26" height="6" rx="3" fill="url(#m30gP)"/><rect x="74" y="82" width="26" height="6" rx="3" fill="url(#m30gP)"/><rect x="68" y="120" width="38" height="8" rx="4" fill="url(#m30gP)"/><rect x="66" y="136" width="40" height="8" rx="4" fill="url(#m30gP)"/><rect x="64" y="152" width="42" height="8" rx="4" fill="url(#m30gP)"/></g><circle cx="94" cy="76" r="10" fill="#F0B23A"/></svg>';
-  const TK=["Frontenis France","Paleta Pro Series","Club 30","30 mètres","L'élite du mur à gauche","Circuit Open","National A","5 étapes + 1 Master"];
-
-  function nextFF(){
-    try{
-      const now=new Date();now.setHours(0,0,0,0);
-      const e=sfEvents().find(x=>x.e>=now&&!x.done);if(!e)return "";
-      const live=now>=e.s&&now<=e.e;
-      return '<div class="m30-nx">'+(live?'<i class="m30-dot"></i>':'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>')+'<span>'+(live?"En ce moment : ":"Prochain : ")+'<b>'+esc(e.n)+'</b> · '+esc(sfLab(e))+(e.p?' · '+esc(e.p):'')+'</span></div>';
-    }catch(x){return ""}
+  /* ---- fronton : la caméra recule du frontis (0 m) au mur de fond (30 m) avec le défilement ----
+     Rendu 3D dans /fronton/fronton.js (chargé seulement ici). Sans 3D, l'image fixe reste derrière et la page marche quand même. */
+  const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)},mx=(a,b,k)=>a+(b-a)*k;
+  const FIN=3.25,COUL=[[.005,.020,.074],[.016,.025,.040]]; /* peinture du mur, sol */
+  let el=null,shown=false,q={},W=0,H=0,F=null,charge=false,cur=null,der=0,actif=false,garde=null,ro=null;
+  const base=()=>el.getBoundingClientRect().top+window.scrollY+q.st.offsetTop,course=()=>q.st.offsetHeight-q.sc.offsetHeight;
+  const tr=()=>cl((window.scrollY-base())/Math.max(1,course()))*FIN;
+  /* chaque arrêt dure un peu : rapide entre deux, lent sur l'arrêt */
+  const pas=t=>{t=Math.min(3,t);const i=Math.min(2,Math.floor(t)),f=t-i;return i+mx(f,f*f*(3-2*f),.75)};
+  function vue(t){
+    const p=pas(t),a=W/H,port=cl((1.25-a)/.75),k=p/3,z3=ss(0,3,p);
+    const fov=mx(mx(56,50,k),mx(74,60,k),port),T=Math.tan(fov*Math.PI/360);
+    const D=[cl(6/.84/(2*T*a),6.6,12.5),mx(14.6,16.2,port),mx(21.8,22.6,port),29.3],i=Math.min(2,Math.floor(p)),z=mx(D[i],D[i+1],p-i);
+    const y=mx(3.3,2.5,z3),x=mx(5,mx(5.9,8.2,port),ss(0,2.2,p));
+    return {x,y,z,fov,dy:mx(mx(.04,.30,z3),mx(.06,.42,z3),port)-(5.6-y)/(z*T),dx:mx(.03*k,.23*ss(0,2.4,p),port)-(5-x)/(z*T*a)};
   }
-  function ticker(){const L=pub()?TK.filter(x=>!/Paleta|Club 30|Master/.test(x)):TK;const s='<span>'+L.map(x=>esc(x)+'<i></i>').join("")+'</span>';return s+s}
+  function habiller(t){
+    const m=[ss(.62,.92,t)*(1-ss(1.32,1.6,t)),ss(1.68,1.95,t)*(1-ss(2.3,2.55,t))],c=ss(2.62,2.98,t);
+    q.ph.forEach((e,i)=>{e.style.opacity=m[i];e.style.marginBottom=(m[i]-1)*26+"px"});
+    q.ca.style.visibility=c>.01?"visible":"hidden";q.ca.inert=c<.5;
+    [...q.ca.children].forEach((e,i)=>{const o=ss(2.55+i*.09,2.78+i*.09,t);e.style.opacity=o;e.style.transform=o<1?"translateY("+(1-o)*46+"px)":""});
+    q.bas.style.opacity=Math.max(c*.8,Math.max(m[0],m[1])*.62);
+    q.hint.style.opacity=1-ss(.06,.3,t);q.hint.style.visibility=t>.32?"hidden":"visible";
+    q.mini.classList.toggle("on",t>.5);
+    const p=pas(t);q.mm.textContent=Math.round(p*10)+" m";q.mm.style.top=q.mb.style.top=p/3*100+"%";q.me.style.opacity=1-c;
+  }
+  function image(now){
+    if(!shown||!el){actif=false;return}
+    const t=tr(),dt=Math.min(.05,(now-der)/1000);der=now;
+    cur=cur==null||RM?t:cur+(t-cur)*(1-Math.exp(-dt*11));if(Math.abs(t-cur)<.0006)cur=t;
+    habiller(cur);if(F&&W&&H)F.rendre(vue(cur));
+    if(cur!==t)requestAnimationFrame(image);else actif=false;
+  }
+  const lancer=()=>{if(!actif&&shown){actif=true;der=performance.now();requestAnimationFrame(image)}};
+  function taille(){if(!shown||!q.sc)return;const w=q.sc.clientWidth,h=q.sc.clientHeight;if(!w||!h)return;if(w===W&&h===H)return lancer();W=w;H=h;if(F)F.taille(W,H,Math.min(window.devicePixelRatio||1,W<760?2:1.6));lancer()}
+  function charger(){
+    if(charge)return;charge=true;
+    const cv=q.cv;
+    import(new URL("/fronton/fronton.js",document.baseURI).href).then(m=>m.creer(cv)).then(f=>{
+      F=f;F.couleur(...COUL);W=0;taille();
+      cv.addEventListener("webglcontextlost",e=>{e.preventDefault();cv.classList.remove("on")});
+      cv.addEventListener("webglcontextrestored",()=>{lancer();cv.classList.add("on")});
+      requestAnimationFrame(()=>requestAnimationFrame(()=>cv.classList.add("on")));
+    }).catch(()=>{});
+  }
+  window.addEventListener("scroll",lancer,{passive:true});window.addEventListener("resize",taille);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)lancer()});
+
+  const FL='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+  const C30='<svg class="c30-crest " viewBox="0 0 200 200" aria-hidden="true"><rect width="200" height="200" rx="62" fill="#12302A"/><path d="M57.8 154Q50 154 43.1 151.4Q36.2 148.8 30.8 144.3Q25.4 139.7 22.3 133.9Q19.3 128.1 19.3 121.7Q19.3 112.7 33.7 112.7Q37.8 112.7 39.9 113.4Q41.9 114.1 43.2 115.9Q44.5 117.7 45.8 121Q45.8 121 46.8 122.8Q47.7 124.6 50.3 126.4Q52.9 128.2 57.9 128.2Q61.8 128.2 64.6 127.2Q67.3 126.2 68.8 124.3Q70.3 122.5 70.3 120Q70.3 117.1 68.9 115.3Q67.4 113.4 65 112.5Q62.5 111.7 59.2 111.7Q56.1 111.7 53 111.2Q50 110.8 48.1 108.2Q46.1 105.6 46.1 99.1Q46.1 92.5 48.1 90Q50 87.5 53.1 87.1Q56.2 86.7 59.4 86.7Q62.2 86.7 64.2 86.4Q66.1 86 67.1 85Q68.2 84 68.2 82.1Q68.2 80 67.1 78.4Q66 76.9 64 76.1Q62 75.4 59.2 75.4Q55.8 75.4 53.8 76.2Q51.7 77.1 50.7 78.4Q49.6 79.8 48.9 81.1Q46.1 87.2 41.6 88.4Q37 89.6 30.7 86.2Q24.5 82.4 23.6 78.2Q22.8 74.1 25.7 68.3Q25.7 68.4 26.5 66.6Q27.2 64.8 29.4 62.1Q31.6 59.4 35.2 56.6Q38.8 53.7 44.4 51.9Q50 50 57.8 50Q66.9 50 73.7 52.9Q80.5 55.8 85.2 60.4Q89.9 65 92.3 70.5Q94.7 76.1 94.7 81.5Q94.7 86.9 92.9 90.5Q91.1 94.2 88.7 96.3Q86.3 98.4 84.7 99.3Q86 100.1 88 101.8Q90 103.4 92 106Q93.9 108.6 95.3 112Q96.7 115.4 96.7 119.7Q96.7 129.7 91.6 137.4Q86.6 145.1 77.8 149.5Q69 154 57.8 154Z" fill="#F3EADB"/><ellipse cx="142.7" cy="161.0" rx="25" ry="4" fill="#F3EADB" opacity=".18"/><circle cx="142.7" cy="116.0" r="38" fill="#C8643F"/><path d="M121.7 101.0a26 26 0 0 1 30-6" fill="none" stroke="#FFF4E2" stroke-width="7" stroke-linecap="round" opacity=".9"/></svg>';
+  function prochain(){
+    try{const now=new Date();now.setHours(0,0,0,0);const e=sfEvents().find(x=>x.e>=now&&!x.done);if(!e)return "Résultats, classements et Live";
+      return (now>=e.s&&now<=e.e?"":"Prochain\u00a0: ")+String(e.n).replace(/ · /,"\u00a0· ").replace(/(Étape|Journée) /,"$1\u00a0")+"\n"+sfLab(e)+(e.p&&e.p!=="Lieu à définir"?", "+String(e.p).replace(/-/g,"\u2011"):"")}catch(x){return "Résultats, classements et Live"}
+  }
+  const direct=()=>{try{return !!liveNow()}catch(e){return false}};
+  function maj(){
+    const t=prochain(),p=el.querySelector("#f30Nx");if(p.textContent!==t)p.textContent=t;
+    const l=direct();el.classList.toggle("f30-live",l);
+    const im=el.querySelector("#f30FF"),src=document.querySelector("#logoHold img");if(!im.getAttribute("src")&&src&&src.src)im.src=src.src;
+  }
   function build(){
-    const P=pub(),LOCK='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',FAKE='<div class="m30-fake" aria-hidden="true"><i style="width:34%"></i><i class="m30-fk-t" style="width:72%"></i><i style="width:92%"></i><i style="width:80%"></i><i style="width:56%"></i><span><i></i><i></i><i></i></span><i class="m30-fk-b"></i></div>';
+    const P=pub(),SOON='<div class="f30-fk" aria-hidden="true"><i></i><i></i><i></i></div><span class="f30-bt"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Bientôt</span></div>';
     const el=document.createElement("div");el.id="v-30m";el._pub=P;el.setAttribute("aria-label","Accueil 30m FRANCE");
-    const ticks=[0,5,10,15,20,25,30].map(m=>'<i class="'+(m%10===0?"m30-bg":"")+'" style="left:'+(m/30*100)+'%"></i>').join("")+[1,2,3,4,6,7,8,9,11,12,13,14,16,17,18,19,21,22,23,24,26,27,28,29].map(m=>'<i style="left:'+(m/30*100)+'%;height:5px"></i>').join("");
-    const live=document.documentElement.classList.contains("is-live");
-    el.innerHTML=
-    '<header class="m30-top"><div class="m30-w"><a class="m30-mini" href="#30m" aria-label="30m FRANCE"><b>30</b><i>m</i>FRANCE</a>'+(P?'':'<a class="m30-adm" href="#admin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></svg>Admin</a>')+'</div></header>'+
-    '<section class="m30-hero"><span class="m30-orb m30-a"></span><span class="m30-orb m30-b"></span><span class="m30-orb m30-c"></span><canvas class="m30-court" aria-hidden="true"></canvas>'+
-      '<div class="m30-w m30-hin">'+
-        '<span class="m30-pill"><i class="m30-dot"></i>'+(P?'Le haut niveau du mur à gauche':'Frontenis · Paleta gomme creuse')+'</span>'+
-        '<h1 class="m30-h1"><span class="m30-ln"><span class="m30-n" id="m30N">30</span></span><span class="m30-ln"><span class="m30-m">m</span></span><span class="m30-ln"><span class="m30-fr">France</span></span></h1>'+
-        '<div class="m30-tri" aria-hidden="true"><i></i><i></i><i></i></div>'+
-        '<p class="m30-sig">L\'élite du <em>mur à gauche</em></p>'+
-        '<p class="m30-lead">'+(P?'Un mur de 30 mètres et une seule ambition\u00a0: faire grandir le haut niveau français.':'Deux spécialités, un même mur de 30 mètres et une seule ambition\u00a0: faire grandir le haut niveau français.')+'</p>'+
-        '<div class="m30-ctas"><button class="m30-b1" type="button" data-m30go>Choisir ma discipline<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button><span class="m30-lvs" id="m30Lv"><a class="m30-b2" href="#jour-j"><i class="m30-dot"></i>Page Live</a></span></div>'+
-        '<div class="m30-rule" aria-hidden="true"><div class="m30-rule-t">'+ticks+'<span class="m30-rule-b"></span></div><div class="m30-rule-l"><span><b>0</b> m · mur de face</span><span><b>30</b> m · mur de fond</span></div></div>'+
-      '</div>'+
-      '<button class="m30-scroll" type="button" data-m30go aria-label="Voir les disciplines"><span></span>Défiler</button>'+
-    '</section>'+
-    '<div class="m30-tick" aria-hidden="true"><div class="m30-tick-tr">'+ticker()+'</div></div>'+
-    '<section class="m30-dirs" id="m30Dirs"><div class="m30-w">'+
-      '<div class="m30-dh"><div><div class="m30-k">Trois directions</div><h2 class="m30-h2">Un mur,<br><em>trois univers</em></h2></div><p>'+(P?'Les résultats du frontenis dès aujourd\'hui. Et bientôt, du nouveau sur le mur.':'Les résultats du frontenis, le circuit de la paleta gomme creuse et l\'espace de toute la communauté.')+'</p></div>'+
-      '<div class="m30-row">'+
-        '<a class="m30-p m30-ff" href="#accueil"><div class="m30-hd"><span class="m30-idx" aria-hidden="true">01</span>'+(live?'<span class="m30-tag m30-live"><i class="m30-dot"></i>En direct</span>':'<span class="m30-tag">Saison 26/27</span>')+'</div>'+
-          '<div class="m30-vis0"><div class="m30-lg"><img alt="" id="m30FF"></div></div><div class="m30-sp">Frontenis</div><h3 class="m30-t">Frontenis France</h3>'+
-          '<p class="m30-d">Circuit Open, Championnat de France et compétitions internationales\u00a0: résultats, classements et Live.</p>'+
-          '<div class="m30-more"><div><div class="m30-chips"><span>Circuit Open</span><span>National A</span><span>National B</span><span>International</span></div><div id="m30Nx">'+nextFF()+'</div></div></div>'+
-          '<span class="m30-go">Entrer'+AR+'</span></a>'+
-        (P?'<div class="m30-p m30-xg m30-lock" role="img" aria-label="Bientôt"><div class="m30-hd"><span class="m30-idx" aria-hidden="true">02</span><span class="m30-tag">'+LOCK+'Bientôt</span></div><div class="m30-vis0"><div class="m30-lg m30-veil">'+PLOGO+'</div></div>'+FAKE+'</div>':
-        '<a class="m30-p m30-pps" href="'+PPS_URL+'"><div class="m30-hd"><span class="m30-idx" aria-hidden="true">02</span><span class="m30-tag">Dès mi-mai</span></div>'+
-          '<svg class="m30-traj" viewBox="0 0 400 180" preserveAspectRatio="none" aria-hidden="true"><path id="m30Tp" d="M-10 40Q40 60 60 150Q100 30 140 150Q180 40 220 150Q260 50 300 150Q350 10 410 120" fill="none" stroke="#F0B23A" stroke-opacity=".55" stroke-width="2.5" stroke-dasharray="2 8" stroke-linecap="round" vector-effect="non-scaling-stroke"/><circle class="m30-pb" r="7">'+(RM?'':'<animateMotion dur="4.6s" repeatCount="indefinite" rotate="0"><mpath href="#m30Tp"/></animateMotion>')+'</circle></svg>'+
-          '<div class="m30-vis0"><div class="m30-lg">'+PLOGO+'</div></div><div class="m30-sp">Paleta gomme creuse</div><h3 class="m30-t">Paleta Pro Series</h3>'+
-          '<p class="m30-d">Le circuit du tête-à-tête : 5 étapes et un Master pour réunir les meilleurs joueurs français.</p>'+
-          '<div class="m30-more"><div><div class="m30-chips"><span>5 étapes</span><span>1 Master</span><span>Cap Bilbao 2030</span></div><div class="m30-nx"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Lancement du circuit <b>mi-mai 2027</b></span></div></div></div>'+
-          '<span class="m30-go">Ouvrir le circuit'+AR+'</span></a>')+
-        (P?'<div class="m30-p m30-xy m30-lock" role="img" aria-label="Bientôt"><div class="m30-hd"><span class="m30-idx" aria-hidden="true">03</span><span class="m30-tag">'+LOCK+'Bientôt</span></div><div class="m30-vis0"><div class="m30-lg m30-veil" id="m30Lg"></div></div>'+FAKE+'</div>':
-        '<a class="m30-p m30-club" href="#club30"><div class="m30-hd"><span id="m30Lg" aria-hidden="true"></span><span class="m30-tag">Frontenis · Paleta</span></div>'+
-          '<div class="m30-vis0"><div class="m30-cv" id="m30Cv"></div></div><div class="m30-sp">Communauté</div><h3 class="m30-t m30-club30">Club <b>30</b></h3>'+
-          '<p class="m30-d">Les joueurs du frontenis et de la paleta, leurs palmarès, les photos des week-ends et nos partenaires.</p>'+
-          '<div class="m30-more"><div><div class="m30-chips"><span>Joueurs</span><span>Palmarès</span><span>Photos</span><span>Partenaires</span></div><div id="m30Cx"></div></div></div>'+
-          '<span class="m30-go">Entrer dans le Club'+AR+'</span></a>')+
-      '</div></div></section>'+
-    '<section class="m30-stats"><div class="m30-w m30-sg">'+
-      '<div class="m30-st"><b><span data-m30c="30">30</span><small>m</small></b><span>de mur à gauche, du mur de face au mur de fond</span></div>'+
-      ''+(P?'<div class="m30-st"><b><span data-m30c="3">3</span></b><span>compétitions nationales : Circuit Open, National A et National B</span></div>':'<div class="m30-st"><b><span data-m30c="2">2</span></b><span>spécialités de haut niveau sur le même terrain</span></div>')+''+
-      '<div class="m30-st"><b><span data-m30c="1">1</span></b><span>ambition : faire briller la France au plus haut niveau</span></div>'+
-    '</div></section>'+
-    '<footer class="m30-foot"><div class="m30-w"><div class="m30-big" aria-hidden="true">30<i>m</i> France</div><p>L\'élite du mur à gauche</p><nav aria-label="Les trois directions"><a href="#accueil">Frontenis France</a>'+(P?'':'<a href="'+PPS_URL+'">Paleta Pro Series</a><a href="#club30">Club 30</a>')+(P?(window.M30FB?'<a href="#connexion">Espace admin</a>':''):'<a href="#admin">Admin</a>')+'</nav></div></footer>';
+    /* visiteurs : les deux cartes suivantes ne portent aucun nom */
+    el.innerHTML='<header class="m30-top"><div class="m30-w"><a class="f30-mini" href="#30m" data-f30="0"><b>30<i>m</i> FRANCE</b></a>'+
+      '<a class="f30-lv" href="#jour-j"><i class="f30-pt" aria-hidden="true"></i>Live</a>'+
+      (P?'':'<a class="m30-adm" href="#admin" aria-label="Admin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></svg><span>Admin</span></a>')+'</div></header>'+
+    '<section class="f30-st"><div class="f30-sc"><h1 class="f30-sr">30m FRANCE, l\'élite du mur à gauche</h1>'+
+      '<canvas aria-hidden="true"></canvas><div class="f30-vg"></div><div class="f30-bas"></div>'+
+      '<p class="f30-ph"><b>2</b><span>spécialités sur la même cancha</span></p>'+
+      '<p class="f30-ph"><b>1</b><span>ambition\u00a0: faire briller la France au plus haut niveau</span></p>'+
+      '<div class="f30-me" aria-hidden="true"><i></i><em>0 m</em></div>'+
+      '<button class="f30-hint" type="button" data-f30="1">Faites défiler pour reculer<svg width="22" height="13" viewBox="0 0 20 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M2 2l8 8 8-8"/></svg></button>'+
+      '<nav class="f30-ca" aria-label="Les trois espaces">'+
+        '<a class="f30-k f30-ff" href="#accueil"><div class="f30-lo"><img id="f30FF" alt="" width="320" height="320"></div><h3>Frontenis France</h3><p id="f30Nx"></p><div class="f30-go"><span>Entrer</span>'+FL+'</div><span class="f30-bt f30-ed"><i class="f30-pt" aria-hidden="true"></i>En direct</span></a>'+
+        (P?'<div class="f30-k f30-g2 f30-lk" role="img" aria-label="Bientôt"><div class="f30-lo">'+PLOGO+'</div>'+SOON+'<div class="f30-k f30-g3 f30-lk" role="img" aria-label="Bientôt"><div class="f30-lo">'+C30+'</div>'+SOON:
+        '<a class="f30-k f30-g2" href="'+PPS_URL+'"><div class="f30-lo">'+PLOGO+'</div><h3>Paleta Pro Series</h3><p>5 étapes et 1 Master, dès la mi-mai 2027</p><div class="f30-go"><span>Ouvrir le circuit</span>'+FL+'</div></a>'+
+        '<a class="f30-k f30-g3" href="#club30"><div class="f30-lo">'+C30+'</div><h3>Club 30</h3><p>Joueurs, palmarès, photos et partenaires</p><div class="f30-go"><span>Entrer dans le Club</span>'+FL+'</div></a>')+
+      '</nav></div></section>';
     const ref=document.getElementById("noticeWrap");
     (ref&&ref.parentNode?ref.parentNode.insertBefore(el,ref.nextSibling):document.body.appendChild(el));
-    const src=document.querySelector("#logoHold img");const im=el.querySelector("#m30FF");
-    if(src&&src.src&&im)im.src=src.src;else if(im)im.parentNode.remove();
-    el.querySelectorAll("[data-m30go]").forEach(b=>b.addEventListener("click",()=>{const d=el.querySelector("#m30Dirs");if(d)d.scrollIntoView({behavior:RM?"auto":"smooth",block:"start"})}));
-    el.querySelectorAll(".m30-p").forEach(p=>p.addEventListener("pointermove",e=>{const r=p.getBoundingClientRect();p.style.setProperty("--mx",(e.clientX-r.left)+"px");p.style.setProperty("--my",(e.clientY-r.top)+"px")}));
+    const $1=s=>el.querySelector(s);
+    q={st:$1(".f30-st"),sc:$1(".f30-sc"),cv:$1("canvas"),bas:$1(".f30-bas"),ph:[...el.querySelectorAll(".f30-ph")],me:$1(".f30-me"),mb:$1(".f30-me i"),mm:$1(".f30-me em"),hint:$1(".f30-hint"),ca:$1(".f30-ca"),mini:$1(".f30-mini")};
+    el.querySelectorAll("[data-f30]").forEach(b=>b.addEventListener("click",e=>{e.preventDefault();window.scrollTo({top:base()+course()*Number(b.dataset.f30)/FIN,behavior:RM?"auto":"smooth"})}));
+    if(ro)ro.disconnect();if("ResizeObserver" in window){ro=new ResizeObserver(taille);ro.observe(q.sc)}
     return el;
   }
-
-  /* compteurs */
-  function countUp(n,to,ms){if(RM){n.textContent=to;return}const t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/ms),e=1-Math.pow(1-k,3);n.textContent=Math.round(to*e);if(k<1)requestAnimationFrame(f)};n.textContent="0";requestAnimationFrame(f)}
-
-  /* terrain en perspective + balle */
-  let raf=0,cv=null,trail=[],flashes=[],t0=0;
-  const CAM={x:38,y:5,z:7};
-  function proj(x,y,z,W,H){const f=Math.min(W,H*1.6)*.9,cx=W*.7,cy=H*.56,d=CAM.x-x;return [cx+f*(z-CAM.z)/d,cy-f*(y-CAM.y)/d,f/d]}
-  const SEG=[ /* [départ],[arrivée],hauteur d'arc,durée en s,impact */
-    [[25,1.3,6.5],[0,3.6,3],2.4,1.05,"w"],
-    [[0,3.6,3],[7,3,0],.4,.42,"w"],
-    [[7,3,0],[15,0,3.2],.8,.55,"f"],
-    [[15,0,3.2],[25,1.3,6.5],2.6,.85,""]
-  ];
-  const TOT=SEG.reduce((s,x)=>s+x[3],0)+.5;
-  function ballAt(t){
-    let a=0;for(const s of SEG){if(t<a+s[3]){const k=(t-a)/s[3],p=s[0],q=s[1];return {x:p[0]+(q[0]-p[0])*k,y:p[1]+(q[1]-p[1])*k+4*s[2]*k*(1-k),z:p[2]+(q[2]-p[2])*k,seg:s,k}}a+=s[3]}
-    const s=SEG[SEG.length-1];return {x:s[1][0],y:s[1][1],z:s[1][2],seg:null,k:1};
-  }
-  function draw(ts){
-    raf=0;if(!cv||!document.documentElement.classList.contains("m30-on"))return;
-    const dpr=Math.min(2,window.devicePixelRatio||1),W=cv.clientWidth,H=cv.clientHeight;if(!W||!H){return}
-    if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
-    const g=cv.getContext("2d");g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
-    const P=(x,y,z)=>proj(x,y,z,W,H);
-    const line=(a,b,c,w)=>{g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.strokeStyle=c;g.lineWidth=w;g.stroke()};
-    /* mur de face */
-    const fw=[P(0,0,0),P(0,10,0),P(0,10,11),P(0,0,11)];
-    g.beginPath();fw.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fillStyle="rgba(0,85,164,.16)";g.fill();g.strokeStyle="rgba(255,255,255,.28)";g.lineWidth=1.5;g.stroke();
-    line(P(0,1,0),P(0,1,11),"rgba(200,16,46,.7)",2); /* bande basse */
-    /* mur à gauche */
-    const lw=[P(0,0,0),P(0,10,0),P(31,10,0),P(31,0,0)];
-    g.beginPath();lw.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();
-    const gr=g.createLinearGradient(lw[2][0],0,lw[0][0],0);gr.addColorStop(0,"rgba(255,255,255,.07)");gr.addColorStop(1,"rgba(255,255,255,.02)");g.fillStyle=gr;g.fill();
-    line(P(0,10,0),P(31,10,0),"rgba(255,255,255,.22)",1.5);
-    /* sol et lignes de cuadros */
-    line(P(0,0,0),P(31,0,0),"rgba(255,255,255,.35)",1.5);
-    line(P(0,0,11),P(31,0,11),"rgba(255,255,255,.12)",1);
-    g.font="600 13px 'Barlow Condensed',sans-serif";g.textAlign="center";
-    for(let i=1;i<=7;i++){const x=i*4;const a=P(x,0,0),b=P(x,0,11),c=P(x,3.2,0);line(a,b,"rgba(255,255,255,"+(i===5?.3:.12)+")",i===5?1.5:1);line(a,c,"rgba(255,255,255,.14)",1);const n=P(x,3.8,0);g.fillStyle="rgba(255,255,255,.35)";g.font="700 "+Math.max(10,Math.min(30,n[2]*.9))+"px 'Barlow Condensed',sans-serif";g.fillText(String(i),n[0],n[1])}
-    /* balle */
-    if(!t0)t0=ts;let t=((ts-t0)/1000)%TOT;if(RM)t=.55;
-    const b=ballAt(t);
-    if(b.seg&&b.seg[4]&&b.k>.97&&!flashes.some(f=>f.s===b.seg&&ts-f.t<400))flashes.push({s:b.seg,t:ts,x:b.x,y:b.y,z:b.z});
-    flashes=flashes.filter(f=>ts-f.t<700);
-    flashes.forEach(f=>{const p=P(f.x,f.y,f.z),k=(ts-f.t)/700;g.beginPath();g.arc(p[0],p[1],(6+40*k)*p[2]/40,0,7);g.strokeStyle="rgba(255,235,122,"+(1-k)*.8+")";g.lineWidth=2;g.stroke()});
-    const bp=P(b.x,b.y,b.z);
-    /* ombre */
-    const sp=P(b.x,0,b.z);g.beginPath();g.ellipse(sp[0],sp[1],Math.max(3,bp[2]*.32),Math.max(1,bp[2]*.1),0,0,7);g.fillStyle="rgba(0,0,0,"+Math.max(.08,.4-b.y*.06)+")";g.fill();
-    trail.push(bp);if(trail.length>16)trail.shift();
-    trail.forEach((p,i)=>{const k=i/trail.length;g.beginPath();g.arc(p[0],p[1],Math.max(1.5,p[2]*.16*k),0,7);g.fillStyle="rgba(255,235,122,"+k*.35+")";g.fill()});
-    const r=Math.max(3,bp[2]*.2);
-    const rg=g.createRadialGradient(bp[0],bp[1],0,bp[0],bp[1],r*3.2);rg.addColorStop(0,"rgba(255,235,122,.55)");rg.addColorStop(1,"rgba(255,235,122,0)");g.fillStyle=rg;g.beginPath();g.arc(bp[0],bp[1],r*3.2,0,7);g.fill();
-    g.beginPath();g.arc(bp[0],bp[1],r,0,7);g.fillStyle="#FFF6C8";g.fill();
-    if(!RM&&!document.hidden)raf=requestAnimationFrame(draw);
-  }
-  function startCourt(el){cv=el.querySelector(".m30-court");trail=[];if(!raf)raf=requestAnimationFrame(draw)}
-
-  let el=null,shown=false,io=null;
   function show(){
-    if(el&&el._pub!==pub()){el.remove();el=null;shown=false}
+    if(el&&el._pub!==pub()){
+      /* connexion admin reconnue après coup : on ne change que les cartes et le bandeau, le fronton déjà chargé est gardé */
+      const y=window.scrollY,cv=q.cv,old=el;el=build();q.cv.replaceWith(cv);q.cv=cv;old.remove();if(shown){window.scrollTo(0,y);W=0;taille()}
+    }
     if(!el)el=build();
-    else{const nx=el.querySelector("#m30Nx");if(nx){const h=nextFF();if(nx.innerHTML!==h)nx.innerHTML=h}}
     document.documentElement.classList.add("m30-on");
-    if(shown)return;shown=true;
-    try{window.scrollTo(0,0)}catch(e){}
-    el.classList.remove("m30-in");void el.offsetWidth;
-    requestAnimationFrame(()=>el.classList.add("m30-in"));
-    countUp(el.querySelector("#m30N"),30,1100);
-    el.querySelectorAll(".m30-p").forEach(p=>p.classList.remove("m30-vis"));
-    el.querySelectorAll("[data-m30c]").forEach(n=>n.dataset.done="");
-    if(io)io.disconnect();
-    if("IntersectionObserver" in window&&!RM){
-      io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const t=e.target;io.unobserve(t);
-        if(t.classList.contains("m30-row"))t.querySelectorAll(".m30-p").forEach(p=>p.classList.add("m30-vis"));
-        else if(t.dataset.m30c&&!t.dataset.done){t.dataset.done="1";countUp(t,Number(t.dataset.m30c),1200)}}),{threshold:.2});
-      io.observe(el.querySelector(".m30-row"));el.querySelectorAll("[data-m30c]").forEach(n=>io.observe(n));
-    }else el.querySelectorAll(".m30-p").forEach(p=>p.classList.add("m30-vis"));
-    startCourt(el);
+    maj();
+    if(shown)return;shown=true;cur=null;
+    /* 1re visite : contre le frontis ; ensuite on revient là où on était (devant les cartes) */
+    try{window.scrollTo(0,garde==null?0:garde)}catch(e){}
+    charger();W=0;taille();
   }
-  function hide(){if(!shown&&!document.documentElement.classList.contains("m30-on"))return;shown=false;document.documentElement.classList.remove("m30-on");if(raf){cancelAnimationFrame(raf);raf=0}}
+  function hide(){if(!shown&&!document.documentElement.classList.contains("m30-on"))return;shown=false;document.documentElement.classList.remove("m30-on")}
+  /* la position est notée au moment du clic, avant que la page suivante ne remonte en haut */
+  document.addEventListener("click",e=>{if(shown&&e.target.closest&&e.target.closest("#v-30m a[href]:not([data-f30])"))garde=window.scrollY},true);
   function addMenu(){
     const dd=document.querySelector("#gnAdm .gn-dd");
     /* entrée de menu « aperçu » retirée (11 déc.) */
@@ -8293,7 +8247,6 @@ document.querySelectorAll(".opl-slot").forEach(e=>{e.innerHTML=opHtml(e.dataset.
     if(want())show();else hide();
   }
   window.addEventListener("hashchange",()=>setTimeout(check,0));
-  document.addEventListener("visibilitychange",()=>{if(!document.hidden&&shown&&!raf&&cv)raf=requestAnimationFrame(draw)});
   setInterval(check,700);
   setTimeout(check,50);
 })();
@@ -12476,220 +12429,63 @@ function ffMusicEngine(ctx,out){
 @media (prefers-reduced-motion:reduce){#wsTicker .tk-tr,#wsTicker,.rc{animation:none}}
 </style>
 <style id="m30-css">
-/* ---------- Accueil 30m FRANCE (v1, aperçu privé : visible par l'admin seul, adresse #30m) ---------- */
+/* ---------- Accueil 30m FRANCE : fronton réaliste au défilement (26 déc. 2026) ---------- */
+@font-face{font-family:"Titre 30m";font-weight:800;font-display:swap;src:url("/fronton/titre.woff2") format("woff2")}
 #v-30m{display:none}
 html.m30-on #v-30m{display:block}
 html.m30-on body>.flag,html.m30-on #gnav,html.m30-on #noticeWrap,html.m30-on .view,html.m30-on #saveDot,html.m30-on #wsTicker{display:none!important}
 html.m30-on{--gnh:0px}
-html.m30-on body{background:#070F1C}
-#v-30m{--ink:#070F1C;--navy:#0B1628;--red:#C8102E;--blue:#0055A4;--yel:#FFEB7A;--ice:#B9C6DA;--mute:#8FA3C2;--pps:#123F33;--ocre:#F0B23A;--creme:#FAF6EC;--brick:#B8301F;
-  --out:cubic-bezier(.23,1,.32,1);--move:cubic-bezier(.77,0,.175,1);
-  color:#fff;background:var(--ink);font-family:var(--f-body);overflow:hidden;min-height:100vh}
-#v-30m a{color:inherit;text-decoration:none}
-#v-30m *{box-sizing:border-box}
-.m30-w{max-width:1240px;margin-inline:auto;padding-inline:max(20px,env(safe-area-inset-left,0px))}
-
-/* barre du haut */
-.m30-top{position:absolute;inset:0 0 auto;z-index:5;padding-top:env(safe-area-inset-top,0px)}
-.m30-top .m30-w{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:18px}
-.m30-mini{font-family:var(--f-display);font-weight:700;font-size:22px;letter-spacing:.02em;display:flex;align-items:baseline;gap:6px}
-.m30-mini b{font-size:26px}.m30-mini i{font-style:normal;font-size:18px;color:var(--ice)}
-.m30-priv{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:7px 12px;border-radius:999px;background:rgba(255,235,122,.12);color:var(--yel);border:1px solid rgba(255,235,122,.3);white-space:nowrap}
-.m30-priv svg{flex:none}
-
-/* héros */
-.m30-hero{position:relative;min-height:min(100vh,860px);display:flex;align-items:center;isolation:isolate;padding-block:110px 90px;background:radial-gradient(120% 90% at 75% 40%,#10213D 0%,#070F1C 65%)}
-.m30-court{position:absolute;inset:0;width:100%;height:100%;z-index:-2;opacity:.9;-webkit-mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.25) 30%,#000 62%);mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.25) 30%,#000 62%)}
-#v-30m h1,#v-30m h2,#v-30m h3,#v-30m p{border:0;padding:0;background-color:transparent;text-wrap:balance}
-#v-30m h2::after,#v-30m h3::after{display:none}
-.m30-orb{position:absolute;border-radius:50%;z-index:-3;pointer-events:none;filter:blur(10px)}
-.m30-orb.m30-a{width:720px;height:720px;right:-160px;top:-260px;background:radial-gradient(circle,rgba(200,16,46,.42),transparent 62%);animation:m30dr 13s ease-in-out infinite alternate}
-.m30-orb.m30-b{width:640px;height:640px;left:-240px;bottom:-320px;background:radial-gradient(circle,rgba(0,85,164,.5),transparent 62%);animation:m30dr 15s ease-in-out infinite alternate-reverse}
-.m30-orb.m30-c{width:380px;height:380px;left:45%;top:55%;background:radial-gradient(circle,rgba(240,178,58,.16),transparent 65%);animation:m30dr 11s ease-in-out infinite alternate}
-@keyframes m30dr{to{transform:translate(-70px,50px)}}
-.m30-hero::after{content:"";position:absolute;inset:auto 0 0;height:160px;background:linear-gradient(transparent,var(--ink));z-index:-1;pointer-events:none}
-.m30-hin{position:relative;width:100%}
-.m30-pill{display:inline-flex;align-items:center;gap:10px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);border-radius:999px;padding:7px 15px 7px 12px;font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#DCE4F0;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-.m30-dot{width:8px;height:8px;border-radius:50%;background:#FF5A6E;animation:m30pu 1.8s infinite;flex:none}
-@keyframes m30pu{0%{box-shadow:0 0 0 0 rgba(255,90,110,.6)}70%{box-shadow:0 0 0 10px rgba(255,90,110,0)}100%{box-shadow:0 0 0 0 rgba(255,90,110,0)}}
-.m30-h1{margin:26px 0 0;font-family:var(--f-display);font-weight:700;text-transform:uppercase;line-height:.8;display:flex;flex-wrap:wrap;align-items:flex-end;gap:0 .12em;color:#fff}
-.m30-h1 .m30-ln{display:inline-block;overflow:hidden;padding:.06em .04em 0;margin:0 -.04em}
-.m30-h1 .m30-ln>span{display:inline-block;transform:translateY(105%);transition:transform 1s var(--out)}
-.m30-in .m30-h1 .m30-ln>span{transform:none}
-.m30-in .m30-h1 .m30-ln:nth-child(2)>span{transition-delay:.08s}.m30-in .m30-h1 .m30-ln:nth-child(3)>span{transition-delay:.18s}
-.m30-n{font-size:clamp(130px,24vw,300px);letter-spacing:-.04em;font-variant-numeric:tabular-nums;transform:skewX(-8deg);background:linear-gradient(180deg,#fff 30%,#C9D4E6);-webkit-background-clip:text;background-clip:text;color:transparent;display:inline-block;min-width:1.05em}
-.m30-m{font-size:clamp(70px,12vw,150px);text-transform:none;color:#FF6F7F;transform:skewX(-8deg);display:inline-block;margin-left:-.06em}
-.m30-fr{font-size:clamp(56px,10.5vw,138px);letter-spacing:.05em;padding-bottom:.06em}
-.m30-tri{display:flex;height:6px;width:0;max-width:340px;margin:22px 0 0;border-radius:3px;overflow:hidden;transition:width 1.2s var(--move) .5s}
-.m30-in .m30-tri{width:min(340px,70%)}
-.m30-tri i{flex:1}.m30-tri i:nth-child(1){background:#0055A4}.m30-tri i:nth-child(2){background:#fff}.m30-tri i:nth-child(3){background:#EF4135}
-.m30-sig{margin:22px 0 0;font-family:var(--f-display);font-weight:600;font-size:clamp(24px,3.4vw,40px);letter-spacing:.06em;text-transform:uppercase;color:var(--ice);opacity:0;transform:translateY(14px);transition:opacity .8s var(--out) .75s,transform .8s var(--out) .75s}
-.m30-sig em{font-style:normal;color:var(--yel)}
-.m30-in .m30-sig{opacity:1;transform:none}
-.m30-lead{max-width:46ch;margin:14px 0 0;font-size:clamp(16px,1.5vw,18px);line-height:1.55;color:var(--ice);opacity:0;transition:opacity .8s var(--out) .95s}
-.m30-in .m30-lead{opacity:1}
-.m30-ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px;opacity:0;transform:translateY(14px);transition:opacity .8s var(--out) 1.1s,transform .8s var(--out) 1.1s}
-.m30-in .m30-ctas{opacity:1;transform:none}
-.m30-b1,.m30-b2{display:inline-flex;align-items:center;gap:10px;min-height:50px;padding:15px 24px;border-radius:14px;font-weight:700;font-size:16px;border:0;cursor:pointer;font-family:inherit;transition:transform .25s var(--out),box-shadow .25s,background-color .2s}
-.m30-b1{background:var(--red);color:#fff;box-shadow:0 12px 30px rgba(200,16,46,.4)}
-.m30-b2{background:rgba(255,255,255,.06);color:#fff;border:1px solid rgba(255,255,255,.22)}
-@media (hover:hover){.m30-b1:hover{transform:translateY(-2px);box-shadow:0 18px 40px rgba(200,16,46,.5)}.m30-b2:hover{background:rgba(255,255,255,.13)}}
-.m30-b1:active,.m30-b2:active{transform:scale(.97)}
-.m30-b1 svg{transition:transform .3s var(--out)}
-@media (hover:hover){.m30-b1:hover svg{transform:translateY(3px)}}
-
-/* règle des 30 mètres */
-.m30-rule{position:relative;margin-top:46px;max-width:560px;opacity:0;transition:opacity .8s var(--out) 1.3s}
-.m30-in .m30-rule{opacity:1}
-.m30-rule-t{position:relative;height:30px;border-bottom:2px solid rgba(255,255,255,.35)}
-.m30-rule-t i{position:absolute;bottom:0;width:2px;height:10px;background:rgba(255,255,255,.35);transform:translateX(-1px)}
-.m30-rule-t i.m30-bg{height:18px;background:rgba(255,255,255,.7)}
-.m30-rule-b{position:absolute;bottom:-8px;left:0;width:14px;height:14px;border-radius:50%;background:var(--yel);box-shadow:0 0 18px rgba(255,235,122,.8);transform:translateX(-7px)}
-.m30-in .m30-rule-b{animation:m30run 3.2s var(--move) 1.6s infinite alternate}
-@keyframes m30run{from{left:0}to{left:100%}}
-.m30-rule-l{display:flex;justify-content:space-between;margin-top:10px;font-family:var(--f-display);font-weight:600;font-size:14px;letter-spacing:.12em;color:var(--mute)}
-.m30-rule-l b{color:#fff;font-weight:700}
-
-.m30-scroll{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--mute);background:none;border:0;cursor:pointer;font-family:inherit}
-.m30-scroll span{width:24px;height:38px;border:2px solid rgba(255,255,255,.3);border-radius:12px;position:relative}
-.m30-scroll span::after{content:"";position:absolute;left:50%;top:7px;width:4px;height:8px;margin-left:-2px;border-radius:2px;background:#fff;animation:m30sc 1.8s var(--out) infinite}
-@keyframes m30sc{0%{transform:translateY(0);opacity:1}80%{transform:translateY(12px);opacity:0}100%{opacity:0}}
-
-/* bandeau défilant */
-.m30-tick{position:relative;z-index:2;background:var(--red);transform:rotate(-2deg) scale(1.04);margin:-10px 0 0;padding:14px 0;overflow:hidden;box-shadow:0 20px 40px rgba(200,16,46,.25)}
-.m30-tick-tr{display:flex;width:max-content;animation:m30mq 34s linear infinite}
-.m30-tick-tr span{display:flex;align-items:center;gap:28px;padding-right:28px;font-family:var(--f-display);font-weight:700;font-size:clamp(22px,2.6vw,30px);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
-.m30-tick-tr span i{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--yel);flex:none}
-@keyframes m30mq{to{transform:translateX(-50%)}}
-
-/* les 3 directions */
-.m30-dirs{padding-block:96px 40px}
-.m30-k{font-family:var(--f-display);font-weight:600;font-size:15px;letter-spacing:.2em;text-transform:uppercase;color:#FF8A96}
-.m30-h2{color:#fff;font-family:var(--f-display);font-weight:700;text-transform:uppercase;font-size:clamp(40px,6vw,72px);line-height:.92;margin:12px 0 0}
-.m30-h2 em{font-style:normal;background:linear-gradient(90deg,#FF6F7F,#FFB36B);-webkit-background-clip:text;background-clip:text;color:transparent}
-.m30-dh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px 40px;margin-bottom:40px}
-.m30-dh p{max-width:40ch;margin:0;color:var(--ice);font-size:17px}
-.m30-row{display:flex;gap:16px;height:640px}
-.m30-p{--mx:50%;--my:50%;position:relative;flex:1 1 0;min-width:0;border-radius:28px;overflow:hidden;isolation:isolate;display:flex;flex-direction:column;padding:28px 30px 30px;color:#fff;transition:flex-grow .7s var(--move),transform .6s var(--out),box-shadow .4s;box-shadow:0 30px 60px rgba(0,0,0,.35);opacity:0;transform:translateY(50px)}
-.m30-p.m30-vis{opacity:1;transform:none;transition:flex-grow .7s var(--move),transform .9s var(--out),opacity .9s var(--out),box-shadow .4s}
-.m30-p:nth-child(2).m30-vis{transition-delay:0s,.12s,.12s,0s}.m30-p:nth-child(3).m30-vis{transition-delay:0s,.24s,.24s,0s}
-.m30-p::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(420px circle at var(--mx) var(--my),rgba(255,255,255,.16),transparent 60%);opacity:0;transition:opacity .4s}
-@media (hover:hover) and (min-width:961px){
-  .m30-row:hover .m30-p{flex-grow:.8}
-  .m30-row .m30-p:hover{flex-grow:1.55}
-  .m30-p:hover::before{opacity:1}
+html.m30-on body{background:#071019}
+#v-30m{--ti:"Titre 30m","Barlow Condensed","Arial Narrow",sans-serif;--fi:Barlow,system-ui,sans-serif;color:#fff;background:#071019;font:16px/1.5 var(--fi);margin-top:calc(-1*env(safe-area-inset-top,0px))}
+#v-30m *{box-sizing:border-box;min-width:0}#v-30m a{color:inherit;text-decoration:none}#v-30m p,#v-30m h1,#v-30m h3{margin:0;padding:0;border:0;background:none;color:inherit}
+#v-30m :focus-visible{outline:3px solid #FFE45C;outline-offset:3px;border-radius:14px}
+.f30-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#v-30m .m30-top{position:fixed;inset:0 0 auto;z-index:40;padding:calc(12px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px));pointer-events:none}
+#v-30m .m30-top .m30-w{display:flex;align-items:center;justify-content:flex-end;gap:8px;max-width:none;margin:0;padding:0}#v-30m .m30-top a{pointer-events:auto}
+#v-30m .f30-mini{margin-right:auto;font:800 25px/44px var(--ti);white-space:nowrap;text-shadow:0 1px 10px #0009;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}.f30-mini b{font-weight:800}.f30-mini i{font-style:normal;color:#FF5A66}#v-30m .f30-mini.on{opacity:1;visibility:visible}
+#v-30m .f30-lv,#v-30m .m30-adm,#v-30m .mj-d30{position:relative;margin:0;display:inline-flex;align-items:center;gap:8px;height:44px;min-height:44px;padding:0 16px;border-radius:99px;font:600 15px/1 var(--fi);white-space:nowrap;background:rgba(7,16,25,.62);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.18);color:#fff!important}
+#v-30m .f30-lv:hover,#v-30m .mj-d30:hover{background:rgba(7,16,25,.88)}
+#v-30m .m30-adm{background:#FFEB7A;border-color:#FFEB7A;color:#0B1628!important}#v-30m .m30-adm svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.f30-pt{flex:none;width:9px;height:9px;border-radius:50%;background:#8FA3B5}.f30-live .f30-pt{background:#FF3B47;animation:f30pt 2s infinite}@keyframes f30pt{0%{box-shadow:0 0 0 0 #FF3B4799}70%,100%{box-shadow:0 0 0 9px #FF3B4700}}
+.f30-st{position:relative;height:460vh}
+.f30-sc{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#0b1526 url("/fronton/affiche-l.jpg") center/cover}
+@media (max-aspect-ratio:1/1){.f30-sc{background-image:url("/fronton/affiche-p.jpg")}}
+.f30-sc canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .5s}.f30-sc canvas.on{opacity:1}
+.f30-vg{position:absolute;inset:0;pointer-events:none;background:linear-gradient(#0710195c,#07101900 17%),radial-gradient(120% 95% at 50% 42%,#0000 58%,#03070b8f)}
+.f30-bas{position:absolute;inset:35% 0 0;background:linear-gradient(#07101900,#071019d9 62%,#071019f2);opacity:0;pointer-events:none}
+#v-30m .f30-ph{position:absolute;left:50%;bottom:9vh;bottom:9svh;width:min(980px,calc(100% - 40px));transform:translateX(-50%);display:flex;align-items:center;gap:clamp(14px,2.4vw,30px);justify-content:center;opacity:0;pointer-events:none;text-shadow:0 2px 24px #000c,0 1px 3px #000a;font-family:var(--ti);font-weight:800}
+.f30-ph b{flex:none;font-weight:800;font-size:clamp(116px,19vw,250px);line-height:.74}.f30-ph span{font-size:clamp(33px,5.4vw,70px);line-height:.98;text-wrap:balance;max-width:11.5em}
+.f30-hint{position:absolute;left:0;right:0;bottom:22px;margin:auto;width:max-content;display:flex;flex-direction:column;align-items:center;gap:7px;font:600 15px/1.5 var(--fi);text-shadow:0 1px 8px #000;background:none;border:0;color:#fff;cursor:pointer;min-height:44px;padding:0 20px}
+.f30-hint svg{animation:f30dn 1.7s ease-in-out infinite}@keyframes f30dn{50%{transform:translateY(6px)}}
+.f30-me{position:absolute;right:16px;top:50%;margin-top:-17vh;height:34vh;width:46px;pointer-events:none;text-shadow:0 1px 6px #000c}
+.f30-me::before{content:"";position:absolute;right:4px;top:0;bottom:0;width:2px;background:#ffffff66;border-radius:2px}
+.f30-me i{position:absolute;right:0;top:0;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:#FFE45C;box-shadow:0 0 0 3px #0006}
+.f30-me em{position:absolute;right:18px;font:800 19px/1 var(--ti);transform:translateY(-50%);white-space:nowrap}
+.f30-ca{position:absolute;inset:auto 0 0;margin:auto;width:min(1120px,100%);padding:0 16px max(18px,2.6vh,env(safe-area-inset-bottom,0px));display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr));visibility:hidden}
+.f30-k{position:relative;display:flex;flex-direction:column;gap:12px;padding:22px;border-radius:26px;min-height:min(330px,42vh);overflow:hidden;opacity:0;border:1px solid #ffffff2b;box-shadow:0 24px 50px -18px #000c}
+.f30-lo{height:86px;display:flex;align-items:center}.f30-lo>*{height:100%;width:auto;border-radius:18px}
+#v-30m .f30-k h3{font:800 36px/.95 var(--ti);letter-spacing:0;text-transform:none}.f30-k p{font-size:15.5px;line-height:1.42;color:#ffffffd9!important;text-wrap:pretty}#f30Nx{white-space:pre-line}
+.f30-go{margin-top:auto;display:flex;align-items:center;gap:8px;font-weight:600}.f30-go svg{transition:transform .2s}
+a.f30-k{transition:border-color .2s,filter .2s}@media (hover:hover){a.f30-k:hover{border-color:#ffffff8c;filter:brightness(1.1)}a.f30-k:hover .f30-go svg{transform:translateX(5px)}}
+.f30-ff{background:linear-gradient(150deg,#1B4DB0,#0B2459 62%,#081a3f)}.f30-g2{background:linear-gradient(150deg,#1d5a43,#0E3427 65%,#0a271d)}.f30-g3{background:linear-gradient(150deg,#D27449,#A84A29 65%,#8a3a1f)}
+.f30-lk{user-select:none;-webkit-user-select:none}.f30-lk .f30-lo{filter:blur(1.5px);opacity:.34}
+.f30-fk{display:flex;flex-direction:column;gap:12px;filter:blur(8px);opacity:.75}.f30-fk i{height:13px;border-radius:8px;background:#fff;opacity:.45;width:88%}.f30-fk i:first-child{height:30px;width:68%;opacity:.75}.f30-fk i:last-child{width:52%}
+.f30-bt{position:absolute;top:22px;right:20px;display:flex;align-items:center;gap:7px;padding:8px 14px;border-radius:99px;background:#ffffff2b;font-weight:600;font-size:14px;line-height:1.4}
+.f30-ed{display:none}.f30-live .f30-ed{display:flex}
+@media (max-width:759px){
+ #v-30m .f30-ph{bottom:12vh;bottom:12svh;gap:14px;justify-content:flex-start}.f30-ph b{font-size:128px}.f30-ph span{font-size:35px}
+ .f30-ca{grid-template-columns:minmax(0,1fr);gap:10px;padding:0 14px max(16px,env(safe-area-inset-bottom,0px))}
+ .f30-k{min-height:92px;display:grid;grid-template-columns:62px minmax(0,1fr) 20px;gap:2px 12px;padding:13px 12px 13px 14px;border-radius:22px;align-items:center}
+ .f30-lo{height:62px;grid-row:1/3}.f30-lo>*{width:62px;object-fit:contain;border-radius:16px}#v-30m .f30-k h3{font-size:27px;align-self:end}.f30-k p{font-size:13.5px;line-height:1.3;align-self:start;grid-column:2}
+ .f30-go{grid-column:3;grid-row:1/3;margin:0}.f30-go span{display:none}
+ .f30-k.f30-lk{grid-template-columns:62px minmax(0,1fr) auto}.f30-fk{grid-row:1/3;gap:9px;filter:blur(7px)}.f30-fk i{height:10px}.f30-fk i:first-child{height:20px}.f30-fk i:last-child{display:none}.f30-lk .f30-bt{position:static;grid-row:1/3;padding:7px 12px}
+ .f30-live .f30-ed{top:8px;right:10px;padding:3px 10px;font-size:12px}
+ .f30-me{right:12px;height:26vh;margin-top:-17vh}
 }
-.m30-p:active{transform:scale(.985)}
-.m30-hd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
-.m30-vis0{flex:1 0 auto;display:flex;align-items:flex-end;min-height:20px}
-.m30-idx{font-family:var(--f-display);font-weight:700;font-size:96px;line-height:1;color:transparent;-webkit-text-stroke:1.5px rgba(255,255,255,.28);letter-spacing:-.02em;transition:transform .7s var(--out)}
-@media (hover:hover){.m30-p:hover .m30-idx{transform:translateX(8px)}}
-.m30-tag{margin-top:8px;display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.14);white-space:nowrap}
-.m30-tag.m30-live{background:var(--red);color:#fff}
-.m30-tag .m30-dot{background:#fff}
-.m30-lg{height:84px;margin:12px 0 14px;display:flex;align-items:flex-end}
-.m30-lg img{height:84px;width:auto;border-radius:18px;background:#fff;padding:6px;box-shadow:0 12px 30px rgba(0,0,0,.3)}
-.m30-lg svg{height:84px;width:auto;overflow:visible}
-.m30-sp{font-size:13px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;opacity:.75}
-.m30-t{color:inherit;font-family:var(--f-display);font-weight:700;text-transform:uppercase;font-size:clamp(36px,3.3vw,50px);line-height:.92;margin:8px 0 0}
-.m30-club30{white-space:nowrap}
-.m30-d{margin:14px 0 0;font-size:16px;line-height:1.5;max-width:34ch;opacity:.86;color:inherit}
-.m30-more{display:grid;grid-template-rows:0fr;transition:grid-template-rows .6s var(--move)}
-.m30-more>div{overflow:hidden;min-height:0}
-@media (hover:hover) and (min-width:961px){.m30-p:hover .m30-more{grid-template-rows:1fr}}
-@media (hover:none),(max-width:960px){.m30-more{grid-template-rows:1fr}}
-.m30-chips{display:flex;flex-wrap:wrap;gap:8px;padding-top:16px}
-.m30-chips span{font-size:13px;font-weight:700;padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.12);white-space:nowrap}
-.m30-nx{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:14px;font-weight:600;padding:10px 14px;border-radius:12px;background:rgba(0,0,0,.22);max-width:100%}
-.m30-nx b{font-weight:800}
-.m30-go{display:inline-flex;align-items:center;justify-content:space-between;gap:16px;margin-top:22px;padding:16px 20px;border-radius:16px;font-weight:800;font-size:16px;background:#fff;color:var(--ink);transition:gap .4s var(--out),transform .25s var(--out)}
-.m30-go svg{flex:none;transition:transform .4s var(--out)}
-@media (hover:hover){.m30-p:hover .m30-go svg{transform:translateX(6px)}}
-
-#v-30m .m30-p{color:#fff}
-#v-30m .m30-p.m30-pps{color:var(--creme)}
-#v-30m .m30-p.m30-club{color:#0B1628}
-/* panneau 1 : Frontenis France */
-.m30-p.m30-ff{background:linear-gradient(160deg,#12305E 0%,#0B1628 55%,#1A0C18 100%)}
-.m30-p.m30-ff::after{content:"";position:absolute;inset:-40% -60%;z-index:-2;background:repeating-linear-gradient(115deg,transparent 0 46px,rgba(0,85,164,.18) 46px 58px,transparent 58px 104px,rgba(200,16,46,.16) 104px 116px);animation:m30st 16s linear infinite}
-@keyframes m30st{to{transform:translateX(220px)}}
-.m30-p.m30-ff .m30-go{color:#0B1628}
-.m30-p.m30-ff .m30-sp{color:#FF8A96;opacity:1}
-/* panneau 2 : Paleta Pro Series */
-.m30-p.m30-pps{background:radial-gradient(120% 80% at 80% 0%,#1E5A49 0%,#123F33 50%,#0C2C24 100%);color:var(--creme)}
-.m30-p.m30-pps .m30-sp{color:var(--ocre);opacity:1}
-.m30-p.m30-pps .m30-chips span{background:rgba(250,246,236,.12)}
-.m30-p.m30-pps .m30-go{background:var(--ocre);color:#123F33}
-.m30-traj{position:absolute;left:0;right:0;top:120px;height:170px;z-index:-1;opacity:.9}
-.m30-traj .m30-pb{fill:var(--ocre);filter:drop-shadow(0 0 8px rgba(240,178,58,.8))}
-/* panneau 3 : Club 30 */
-.m30-p.m30-club{background:var(--yel);color:#0B1628}
-.m30-p.m30-club .m30-idx{-webkit-text-stroke-color:rgba(11,22,40,.25)}
-.m30-p.m30-club .m30-tag{background:#0B1628;color:var(--yel)}
-.m30-p.m30-club .m30-chips span{background:rgba(11,22,40,.09)}
-.m30-p.m30-club .m30-go{background:#0B1628;color:#fff}
-.m30-p.m30-club .m30-sp{color:#C8102E;opacity:1}
-.m30-p.m30-club::before{background:radial-gradient(420px circle at var(--mx) var(--my),rgba(255,255,255,.55),transparent 60%)}
-.m30-bub{position:absolute;inset:0;z-index:-1;pointer-events:none}
-.m30-bub i{position:absolute;border-radius:50%;display:grid;place-items:center;font-family:var(--f-display);font-weight:700;font-style:normal;color:var(--yel);background:#0B1628;box-shadow:0 10px 24px rgba(11,22,40,.25);animation:m30fl 6s ease-in-out infinite alternate}
-.m30-bub i.m30-o{background:transparent;border:2px solid rgba(11,22,40,.28);box-shadow:none}
-.m30-bub i.m30-r{background:#C8102E;color:#fff}
-@keyframes m30fl{to{transform:translateY(-16px)}}
-.m30-club30 b{background:#0B1628;color:var(--yel);padding:2px 12px 0;border-radius:12px;transform:skewX(-8deg);display:inline-block;margin-left:4px}
-
-/* chiffres */
-.m30-stats{padding-block:50px 30px}
-.m30-sg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.m30-st{border-top:1px solid rgba(255,255,255,.14);padding-top:22px}
-.m30-st b{display:block;font-family:var(--f-display);font-weight:700;font-size:clamp(64px,8vw,108px);line-height:.9;font-variant-numeric:tabular-nums}
-.m30-st b small{font-size:.45em;color:#FF6F7F;margin-left:4px}
-.m30-st>span{display:block;margin-top:10px;color:var(--ice);font-size:16px;max-width:26ch}
-
-/* pied */
-.m30-foot{padding-block:60px calc(50px + env(safe-area-inset-bottom,0px));text-align:center}
-.m30-foot .m30-big{font-family:var(--f-display);font-weight:700;text-transform:uppercase;font-size:clamp(70px,16vw,220px);line-height:.85;letter-spacing:-.01em;background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,0));-webkit-background-clip:text;background-clip:text;color:transparent;user-select:none}
-.m30-foot .m30-big i{font-style:normal;text-transform:none}
-.m30-foot p{margin:18px 0 0;color:var(--mute);font-size:14px;letter-spacing:.06em}
-.m30-foot nav{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 22px;margin-top:14px;font-weight:700;font-size:15px}
-.m30-foot nav a{opacity:.8}.m30-foot nav a:hover{opacity:1}
-
-/* téléphone et tablette */
-@media (max-width:960px){
-  .m30-row{flex-direction:column;height:auto}
-  .m30-p{min-height:0;flex:none}
-  .m30-p.m30-club .m30-vis0{min-height:170px}
-  .m30-p.m30-pps .m30-vis0{min-height:120px}
-  .m30-court{opacity:.55}
-}
-@media (max-width:640px){
-  .m30-hero{min-height:0;padding-block:96px 80px}
-  .m30-priv .m30-pl{display:none}
-  .m30-sg{grid-template-columns:minmax(0,1fr)}
-  .m30-p{padding:24px;border-radius:22px;min-height:440px}
-  .m30-idx{font-size:76px}
-  .m30-scroll{display:none}
-  .m30-dirs{padding-top:70px}
-}
-@media (prefers-reduced-motion:reduce){
-  #v-30m *,#v-30m *::before,#v-30m *::after{animation:none!important;transition:opacity .3s!important}
-  #v-30m .m30-h1 .m30-ln>span,#v-30m .m30-sig,#v-30m .m30-ctas,#v-30m .m30-p{transform:none!important}
-  #v-30m .m30-tri{width:min(340px,70%)}
-}
-</style><style id="m30-lock-css">
-#v-30m .m30-p.m30-lock{cursor:default;pointer-events:none;user-select:none}
-#v-30m .m30-p.m30-lock .m30-vis0{min-height:120px;padding:0}
-#v-30m .m30-lock .m30-veil{opacity:.3;filter:blur(1.5px)}
-#v-30m .m30-p.m30-xy .m30-veil{opacity:.35}
-#v-30m .m30-p.m30-xg{background:radial-gradient(120% 80% at 80% 0%,#1E5A49 0%,#123F33 50%,#0C2C24 100%);color:#FAF6EC}
-#v-30m .m30-p.m30-xy{background:var(--yel);color:#0B1628;border-radius:36px}
-#v-30m .m30-p.m30-xy .m30-tag{background:#12302A;color:#F3EADB}
-#v-30m .m30-p.m30-xy .m30-idx{-webkit-text-stroke-color:rgba(11,22,40,.25)}
-#v-30m .m30-lock .m30-tag{gap:6px}
-.m30-fake{display:flex;flex-direction:column;gap:12px;margin-top:16px;filter:blur(9px);opacity:.75}
-.m30-fake i{display:block;height:13px;border-radius:8px;background:currentColor;opacity:.45}
-.m30-fake i.m30-fk-t{height:30px;opacity:.75}
-.m30-fake span{display:flex;gap:8px}.m30-fake span i{width:70px;height:28px;border-radius:999px}
-.m30-fake i.m30-fk-b{height:52px;border-radius:16px;margin-top:10px;opacity:.6}
+@media (max-width:520px){#v-30m .m30-w:has(.m30-adm) .mj-d30,#v-30m .m30-w:has(.m30-adm:not(.mj-mq)) .m30-adm{width:44px;padding:0;justify-content:center}#v-30m .m30-w:has(.m30-adm) .mj-d30 span,#v-30m .m30-adm span{display:none}#v-30m .mj-d30{padding:0 13px 0 11px}}
+@media (max-width:374px){#v-30m .mj-d30{width:44px;padding:0;justify-content:center}#v-30m .mj-d30 span{display:none}}
+@media (max-height:560px) and (min-width:760px){.f30-k{min-height:0;padding:14px 18px;gap:6px}.f30-lo{height:48px}#v-30m .f30-k h3{font-size:26px}.f30-k p{font-size:14px;line-height:1.3}}
+@media (prefers-reduced-motion:reduce){#v-30m *{animation:none!important;transition:none!important}}
 </style><style>@media print{html.m30-on .view{display:none!important}#v-30m *{animation:none!important;transition:none!important;opacity:1!important;transform:none!important}}
 </style>
 <!-- ===== Paleta Pro Series : aperçu privé (admin seul), adresses #pps/… ===== -->

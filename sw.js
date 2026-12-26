@@ -30,6 +30,6 @@ self.addEventListener("fetch", e => {
   /* photos : le nom du fichier change avec son contenu, la copie est donc toujours bonne */
   if (moi && u.pathname.startsWith("/photos/")) { e.respondWith(caches.match(q, { cacheName: P }).then(r => r || fetch(q).then(x => copie(P, q, x)))); return; }
   if (/^https:\/\/fonts\.gstatic\.com$/.test(u.origin)) { e.respondWith(caches.match(q.url, { cacheName: C }).then(r => r || fetch(q))); return; }
-  if (u.origin === "https://fonts.googleapis.com" || (moi && (/^\/v2\/[a-z-]+\.js$/.test(u.pathname) || u.pathname === "/l/etat.json" || /^\/(logo|medailles)\//.test(u.pathname) || /^\/[a-z0-9-]+\.(png|svg|webmanifest)$/.test(u.pathname))))
+  if (u.origin === "https://fonts.googleapis.com" || (moi && (/^\/v2\/[a-z-]+\.js$/.test(u.pathname) || u.pathname === "/l/etat.json" || /^\/(logo|medailles|fronton)\//.test(u.pathname) || /^\/[a-z0-9-]+\.(png|svg|webmanifest)$/.test(u.pathname))))
     e.respondWith(fetch(q).then(r => moi ? copie(C, q, r) : r).catch(async x => (await caches.match(q.url, { cacheName: C })) || Promise.reject(x)));
 });
